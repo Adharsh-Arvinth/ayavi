@@ -1,14 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
-  "installCommand": "true",
-  "buildCommand": "node scripts/build-vercel.mjs --require-origin",
-  "outputDirectory": "dist/vercel",
-  "routes": [
-    {
-      "src": "(/.*)",
-      "dest": "${AYAVI_ORIGIN}$1",
-      "env": ["AYAVI_ORIGIN"]
+  "framework": "flask",
+  "functions": {
+    "app.py": {
+      "includeFiles": "{*.html,*.js,style.css,assets/**}"
     }
-  ]
+  }
 }

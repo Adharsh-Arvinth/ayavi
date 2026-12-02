@@ -64,26 +64,27 @@
       {% if store.phone %}<p>{{ store.phone }}</p>{% endif %}
       {% if store.address %}<p class="cms-public-copy">{{ store.address }}</p>{% endif %}
       <p><a class="text-link" href="{{ store.instagram_profile }}">@{{ store.instagram }} ↗</a></p>
-      <form class="commerce-form" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="contact">
+      {% if catalog_only %}<p>Online ordering and contact forms are currently unavailable.</p>
+      {% else %}<form class="commerce-form" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="contact">
         <label for="name">Name</label><input id="name" name="name" maxlength="100" autocomplete="name" required>
         <label for="email">Email</label><input id="email" name="email" type="email" maxlength="254" autocomplete="email" required>
         <label for="message">How can we help?</label><textarea id="message" name="message" rows="4" maxlength="1500" required></textarea>
         <button class="button" type="submit">Send to the studio</button>
-      </form>
+      </form>{% endif %}
     </section><aside class="order-summary"><h2>Ordering and fit</h2>
       <details><summary>Size guide</summary><p>Check the size and colour options on each product page. Measure your bust and hips at their fullest point and your natural waist. <a class="text-link" href="https://www.instagram.com/stories/highlights/18170939995486811/">See the studio’s size chart ↗</a></p></details>
       <details><summary>Delivery</summary><p>{{ store.shipping }}</p></details>
       <details><summary>Returns and exchanges</summary><p>{{ store.returns }}</p></details>
-      <a class="text-link" href="/track">Track a request ↗</a>
+      {% if not catalog_only %}<a class="text-link" href="/track">Track a request ↗</a>{% endif %}
     </aside></div>
-    <section class="inquiry account-form" id="updates" aria-labelledby="updates-title">
+    {% if not catalog_only %}<section class="inquiry account-form" id="updates" aria-labelledby="updates-title">
       <h2 id="updates-title">Studio updates</h2>
       <p>Leave your email for future collection and restock updates.</p>
       <form method="post" class="commerce-form"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="subscribe">
       <label for="updates-email">Email</label><input id="updates-email" name="email" type="email" maxlength="254" autocomplete="email" required>
       <label class="check-label"><input type="checkbox" name="consent" value="yes" required> I agree to receive collection and restock updates.</label>
       <button class="button" type="submit">Sign up for updates</button></form>
-    </section>
+    </section>{% endif %}
   {% endif %}
 </main>
 {% include 'site-footer.html' %}

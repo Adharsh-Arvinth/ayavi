@@ -27,7 +27,6 @@ The first launch writes `admin-setup-code.txt` inside the private data directory
 | `AYAVI_PUBLIC_URL` | Flask | Approved canonical HTTPS origin. Keep empty for private staging. Setting it enables public catalog SEO routes. |
 | `AYAVI_PORT` | Flask | Listen port, default 3000. |
 | `AYAVI_LOCAL_HTTP` | Flask | Set to 1 for local HTTP only. Omit in HTTPS. |
-| `AYAVI_ORIGIN` | Vercel build and routing | HTTPS address of the persistent Flask origin, with no path or trailing slash. Use separate values for Preview and Production. |
 
 ## Release verification
 
@@ -35,7 +34,6 @@ The first launch writes `admin-setup-code.txt` inside the private data directory
 python -m unittest discover -s tests -v
 python -m compileall -q server.py catalog.py scripts tests
 for file in *.js scripts/*.mjs tests/*.cjs; do node --check "$file" || exit 1; done
-node scripts/build-vercel.mjs
 python scripts/build.py
 ```
 
@@ -43,7 +41,9 @@ The last command produces `dist/AYAVI-storefront.zip` without database files, en
 
 ## GitHub and Vercel
 
-This is a Flask application with SQLite on a persistent volume. Vercel Functions do not provide a persistent writable database volume. The supplied `vercel.json` uses Vercel as an HTTPS storefront proxy and leaves Flask and the database on a persistent backend. Use one active Flask origin per database. To run Flask across multiple instances or fully on Vercel, migrate to a managed database and object storage first.
+Vercel runs `app.py` in read-only catalog mode. It renders the source catalog, photos, lookbook, collection filters, and product details from a fresh temporary database. Account, order, checkout, newsletter, and admin routes are unavailable. It does not load customer data or save submitted information.
+
+The full storefront uses `server.py` and SQLite on a persistent volume. Use one active Flask origin per database. To run the full storefront across multiple instances or fully on Vercel, migrate to a managed database and object storage first.
 
 After reviewing and authorizing publication:
 
@@ -55,9 +55,8 @@ After reviewing and authorizing publication:
    ```
 
 2. Start the Flask release on a host with a durable private volume. The supplied Dockerfile runs as non-root. Mount that volume at `/var/lib/ayavi` and grant UID 10001 write access. Set `AYAVI_SECRET_KEY`, leave `AYAVI_LOCAL_HTTP` unset, and terminate HTTPS at the host’s reverse proxy. Use a separate host or isolated volume for preview. Use host-level rate limits and restrict direct origin access when your hosting configuration supports it.
-3. In Vercel, connect the GitHub repository to the AYAVI project and select the repository root. Use the Other framework preset and protect previews. Set `AYAVI_ORIGIN` under Preview to the protected staging backend and under Production to the production backend. Never point either value back at Vercel’s own URL. The build stops with a configuration error if the origin is missing or malformed.
-4. Deploy a preview branch and test the cross-origin rewrites from the preview URL. Check cookie handling, POST redirects, uploaded images, CSRF, all account states, and origin proxy limits. Verify the preview cannot access production data.
-5. After approval, set `AYAVI_PUBLIC_URL` on the production backend to the approved customer-facing domain. Connect the domain in Vercel only when authorized. Promote the reviewed build and verify canonical URLs, robots, sitemap, HTTPS, account access, and the request lifecycle. Keep a rollback to the previous Git revision and a tested database backup.
+3. Serve the full application through the host’s HTTPS reverse proxy. Use separate preview and production databases. Verify cookies, POST redirects, uploaded images, CSRF, account access, and the request lifecycle before receiving customer data.
+4. Set `AYAVI_PUBLIC_URL` on the production backend to the approved customer-facing origin. Verify canonical URLs, robots, sitemap and HTTPS. Keep a rollback to the previous Git revision and a tested database backup.
 
 ## Merchant integrations
 

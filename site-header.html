@@ -4,13 +4,14 @@
   <a class="brand" href="/" aria-label="{{ store.brand }} home"><img src="{{ store.logo_url }}" alt="" width="56" height="56"><span>{{ store.brand }}</span></a>
   <nav class="desktop-nav" aria-label="Main navigation">{% for item in store.navigation %}<a href="{{ item.destination }}">{{ item.label }}</a>{% endfor %}</nav>
   <div class="header-actions">
+    {% if catalog_only %}<a class="desktop-action" href="/support">Client services</a>{% else %}
     <a class="desktop-action" href="/saved">Saved</a>
-    <a class="desktop-action" href="/profile">Account</a>
+    <a class="desktop-action" href="/profile">Account</a>{% endif %}
     <details class="mobile-menu">
       <summary>Menu</summary>
       <nav aria-label="Mobile navigation">
         {% for item in store.navigation %}<a href="{{ item.destination }}">{{ item.label }}</a>{% endfor %}
-        <a href="/saved">Saved designs</a><a href="/profile">Account</a><a href="/support">Client services</a>
+        {% if not catalog_only %}<a href="/saved">Saved designs</a><a href="/profile">Account</a>{% endif %}<a href="/support">Client services</a>
       </nav>
     </details>
   </div>

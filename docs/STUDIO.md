@@ -34,6 +34,6 @@ A website reference and the garment selections are stored in **Instagram enquiri
 
 The Flask server uses a persistent private SQLite volume for CMS revisions, collections, variants, inventory, media, settings, enquiry records and audit events. The Phase 2 schema migrates the original products, gallery photos and legacy uploaded media without replacing the account or request tables.
 
-Use Vercel as the public-facing rewrite layer only when the demo is approved. Configure `AYAVI_ORIGIN` to a persistent HTTPS Flask origin and keep the canonical domain setting empty for an unindexed demonstration. Preview and production origins must use separate databases and signing keys. Do not use Vercel's temporary filesystem for media or SQLite. Follow [deployment instructions](DEPLOYMENT.md).
+Vercel serves the read-only catalog. Serve the full studio through a persistent HTTPS Flask host with separate preview and production databases and signing keys. Follow [deployment instructions](DEPLOYMENT.md).
 
 For future payments, provision the merchant account and server secrets separately, such as `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET`. These names are reserved guidance and have no effect in the demo. Implement server-side totals, stock reservations, signed webhook verification, idempotent status updates and refund handling before activating a gate. Obtain explicit approval before enabling live mode or changing domains.

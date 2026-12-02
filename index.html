@@ -74,7 +74,7 @@
     <img src="{{ section.image[0] if section.image else '/assets/catalog/Dfv5y0ak-ak-02-800.webp' }}" alt="{{ section.image[3] if section.image else 'Manjal Veyil Chanderi set in soft yellow' }}" width="640" height="800" loading="lazy">
     <div><p class="eyebrow">The studio</p><h2>{{ section.heading }}</h2><p>{{ section.subtitle }}</p>
     <div class="highlights">
-      {% if section.cta %}<a href="{{ section.url }}"><span>{{ section.cta }}</span><span aria-hidden="true">↗</span></a>{% endif %}
+      {% if section.cta and not catalog_only %}<a href="{{ section.url }}"><span>{{ section.cta }}</span><span aria-hidden="true">↗</span></a>{% endif %}
       <a href="/about"><span>About {{ store.brand }}</span><span aria-hidden="true">↗</span></a>
       <a href="/support"><span>Fit, delivery and client services</span><span aria-hidden="true">↗</span></a>
     </div></div>

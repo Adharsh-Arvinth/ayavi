@@ -29,6 +29,7 @@ import cms
 from catalog import PRODUCT_SIZES, PRODUCTS, REQUEST_SIZES
 
 ROOT = Path(__file__).resolve().parent
+CATALOG_ONLY = os.environ.get('AYAVI_CATALOG_ONLY') == '1'
 PRIVATE = Path(os.environ.get('AYAVI_DATA', ROOT.parent / '.ayavi-private'))
 PRIVATE.mkdir(mode=0o700, parents=True, exist_ok=True)
 
@@ -122,12 +123,24 @@ with app.app_context():
             expires INTEGER NOT NULL
         );
     """)
-    if not db().execute("SELECT 1 FROM users WHERE role='admin'").fetchone():
+    if not CATALOG_ONLY and not db().execute("SELECT 1 FROM users WHERE role='admin'").fetchone():
         private_secret('admin-setup-code.txt')
 
 @app.before_request
 def load_user():
     g.user = None
+    if CATALOG_ONLY:
+        catalog_endpoints = {
+            'home', 'shop', 'piece_page', 'assets', 'lookbook_data', 'robots', 'sitemap',
+            'support', 'cms.public_collection', 'cms.public_information',
+        }
+        public_files = {'style.css', 'app.js', 'shop.js', 'photo-viewer.js'}
+        if request.method not in ('GET', 'HEAD') or not (
+            request.endpoint in catalog_endpoints
+            or request.endpoint == 'public_file' and request.view_args.get('name') in public_files
+        ):
+            abort(404)
+        return
     if session.get('sid'):
         user = db().execute("""
             SELECT users.* FROM sessions JOIN users ON users.id=sessions.user_id
@@ -166,11 +179,12 @@ def protect(response):
 
 @app.context_processor
 def template_values():
-    if 'csrf' not in session and request.endpoint != 'home':
+    if not CATALOG_ONLY and 'csrf' not in session and request.endpoint != 'home':
         session['csrf'] = secrets.token_urlsafe(32)
     return {'csrf': session.get('csrf'), 'designs': display_titles(), 'sizes': SIZES, 'states': STATES,
             'store': cms.site_content(), 'money': cms.money,
-            'public_url': PUBLIC_URL, 'decode_items': json.loads, 'bag_count': sum(row['quantity'] for row in session.get('bag', []))}
+            'public_url': PUBLIC_URL, 'catalog_only': CATALOG_ONLY,
+            'decode_items': json.loads, 'bag_count': sum(row['quantity'] for row in session.get('bag', []))}
 
 def limit(scope, key, maximum):
     bucket = int(time.time() // 900)
