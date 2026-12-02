@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ask AYAVI about restocks, sizing, and made-to-order clothing.">
+<title>Order | AYAVI</title>
+<link rel="stylesheet" href="/style.css?v=collection-depth-2">
+<script src="collection.js" defer></script>
+<script src="order.js" defer></script>
+</head>
+<body>
+<header class="masthead" id="top">
+  <a class="brand" href="/" aria-label="AYAVI home"><img src="/assets/ayavi-logo.webp" alt="" width="56" height="56"><span>AYAVI</span></a>
+  <nav aria-label="Main navigation"><a href="index.html#lookbook">Lookbook</a><a href="index.html#studio">The studio</a></nav>
+  <a class="order" href="/profile">Account</a>
+</header>
+<main class="order-page">
+  <div class="order-heading"><p class="eyebrow">Made to order</p><h1>Find your fit.</h1><p class="lede">Ask about a restock or tell AYAVI what you’d like made.</p></div>
+  <section class="order-collection" aria-labelledby="choose-design">
+    <h2 id="choose-design">Choose a design</h2>
+    <ul class="order-pieces">
+      {% for slug, (code, fabric) in pieces.items() %}
+      <li>
+        <a href="{{ url_for('order_page', design=code) }}" {% if code == selected %}aria-current="true"{% endif %}>
+          <img src="/assets/instagram/{{ code }}-01.webp" alt="" width="480" height="600">
+          <strong>{{ designs[code] }}</strong>
+          <span>{{ fabric }}</span>
+        </a>
+        <a class="text-link" href="{{ url_for('piece_page', slug=slug) }}">View photos <span class="sr-only">of {{ designs[code] }}</span> ↗</a>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  <div class="order-layout">
+    <figure class="order-image">
+      <img id="order-image" src="/assets/instagram/{{ selected if selected != 'custom' else 'DgUCJYjkyoT' }}-01.webp" alt="{{ designs[selected] if selected != 'custom' else 'AYAVI collection reference' }}" width="800" height="1000">
+      <figcaption id="order-caption">{{ designs[selected] }}</figcaption>
+    </figure>
+    <section class="inquiry" aria-labelledby="inquiry-title">
+      <h2 id="inquiry-title">Start an enquiry</h2>
+      <p>The three featured sets are marked sold out on Instagram. You can ask about a restock or a custom piece.</p>
+      {% if g.user and g.user.role == 'customer' %}
+      <form id="inquiry-form" method="post">
+        <input name="csrf" type="hidden" value="{{ csrf }}">
+        <input name="submission" type="hidden" value="{{ submission }}">
+        <div class="form-fields">
+          <div><label for="piece">Design</label><select id="piece" name="piece">
+            <option value="DgUCJYjkyoT"{% if selected == 'DgUCJYjkyoT' %} selected{% endif %}>Vellai Pura</option>
+            <option value="Df909jZE3UU"{% if selected == 'Df909jZE3UU' %} selected{% endif %}>Sevvanam</option>
+            <option value="Dfv5y0ak-ak"{% if selected == 'Dfv5y0ak-ak' %} selected{% endif %}>Manjal Veyil</option>
+            <option value="custom"{% if selected == 'custom' %} selected{% endif %}>Custom piece or another design</option>
+          </select></div>
+          <div><label for="size">Size</label><select id="size" name="size">
+            <option>Help me choose</option>
+            <option>XXS</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option>
+            <option>Custom measurements</option>
+          </select></div>
+        </div>
+        <a class="text-link" href="https://www.instagram.com/stories/highlights/18170939995486811/">View AYAVI’s size chart ↗</a>
+        <label>Fit or custom details <span class="optional">(optional)</span><textarea name="notes" rows="3" maxlength="500" placeholder="Tell AYAVI what fit, fabric, or details you have in mind."></textarea></label>
+        <label for="city">Delivery city or postcode</label><input id="city" name="city" maxlength="100" required autocomplete="address-level2">
+        <button class="button" type="submit">Submit order request <span aria-hidden="true">↘</span></button>
+      </form>
+      {% elif g.user %}
+      <p>Customer orders are submitted from customer accounts.</p>
+      {% else %}
+      <a class="button" href="{{ url_for('login_public', next='order', design=selected) }}">Sign in to order</a>
+      {% endif %}
+    </section>
+  </div>
+  <section class="order-faq" aria-labelledby="order-faq-title">
+    <h2 id="order-faq-title">Before you order</h2>
+    <details><summary>Sizing and measurements</summary><p>AYAVI lists XXS–XXL for the featured sets. For a custom fit, use a soft tape around the fullest part of your bust and hips, and around your natural waist. Ask AYAVI which measurements the design needs and include the units when you share them.</p></details>
+    <details><summary>Dispatch and delivery</summary><p>AYAVI lists dispatch within 12–15 days for made-to-order pieces. Confirm delivery availability, shipping cost, and the estimated arrival date for your postcode with AYAVI.</p></details>
+    <details><summary>Price, payment, and exchanges</summary><p>Confirm the piece’s price, total including shipping, payment instructions, and return or exchange terms with AYAVI before paying. Your request and its status will appear in your account. AYAVI can contact you at the email on your account.</p></details>
+  </section>
+</main>
+<footer><a class="brand" href="/"><span>AYAVI</span></a><a href="https://www.instagram.com/ayavi.in/">@ayavi.in ↗</a></footer>
+</body>
+</html>

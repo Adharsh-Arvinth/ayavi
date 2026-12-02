@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} | AYAVI</title>
+<link rel="stylesheet" href="/style.css?v=collection-depth-2">
+</head>
+<body>
+<header class="masthead">
+  <a class="brand" href="/" aria-label="AYAVI home"><img src="/assets/ayavi-logo.webp" alt="" width="56" height="56"><span>AYAVI</span></a>
+  <nav aria-label="Main navigation"><a href="/#lookbook">Lookbook</a><a href="/order.html">Order</a></nav>
+  <a class="order" href="/profile">Account</a>
+</header>
+<main class="order-page">
+  <div class="order-heading"><h1>{{ title }}</h1></div>
+  {% for message in get_flashed_messages() %}<p class="account-notice" role="status">{{ message }}</p>{% endfor %}
+  {% if view in ('login', 'register', 'setup') %}
+    <section class="inquiry account-form" aria-label="{{ title }}">
+      <form method="post">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="next" value="{{ request.args.get('next', request.form.get('next', '')) }}">
+        <input type="hidden" name="design" value="{{ request.args.get('design', request.form.get('design', '')) }}">
+        {% if view == 'setup' %}<label for="code">One-time setup code</label><input id="code" name="code" maxlength="100" required autocomplete="off">{% endif %}
+        {% if view != 'login' %}<label for="name">Name</label><input id="name" name="name" maxlength="100" required autocomplete="name">{% endif %}
+        <label for="email">Email</label><input id="email" name="email" type="email" maxlength="254" autocomplete="username" required>
+        <label for="password">Password{% if view != 'login' %} (at least 12 characters){% endif %}</label>
+        <input id="password" name="password" type="password" maxlength="128" {% if view != 'login' %}minlength="12" autocomplete="new-password"{% else %}autocomplete="current-password"{% endif %} required>
+        <button class="button" type="submit">{{ 'Sign in' if view == 'login' else 'Create account' }}</button>
+      </form>
+      {% if view == 'login' and not admin %}<a class="text-link" href="{{ url_for('register', next=request.args.get('next',''), design=request.args.get('design','')) }}">Create an account</a>{% endif %}
+      {% if view == 'register' %}<a class="text-link" href="{{ url_for('login_public', next=request.args.get('next',''), design=request.args.get('design','')) }}">Already have an account? Sign in</a>{% endif %}
+    </section>
+  {% elif view == 'profile' %}
+    <div class="account-columns">
+      <section class="inquiry account-form" aria-labelledby="profile-title">
+        <h2 id="profile-title">Account details</h2>
+        <form method="post">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <label for="name">Name</label><input id="name" name="name" value="{{ g.user.name }}" maxlength="100" autocomplete="name" required>
+          <p>Email · {{ g.user.email }}</p>
+          <details><summary>Change password</summary>
+            <label for="current-password">Current password</label><input id="current-password" name="current_password" type="password" maxlength="128" autocomplete="current-password">
+            <label for="new-password">New password (at least 12 characters)</label><input id="new-password" name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password">
+          </details>
+          <button class="button" type="submit">Save profile</button>
+        </form>
+        <form method="post" action="/sign-out"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="text-button" type="submit">Sign out</button></form>
+      </section>
+      {% if g.user.role == 'admin' %}
+        <section class="inquiry"><h2>Studio</h2><a class="button" href="/studio-admin">Open studio dashboard</a></section>
+      {% else %}
+        <section class="inquiry" id="orders" aria-labelledby="orders-title">
+          <h2 id="orders-title">Your orders</h2>
+          {% for order in orders %}
+          <article class="order-record"><h3>{{ designs[order.design] }}</h3><p><strong>{{ order.status }}</strong> · {{ order.size }}</p><p>Reference {{ order.reference }} · {{ order.created[:10] }}</p>{% if order.notes %}<p>{{ order.notes }}</p>{% endif %}</article>
+          {% else %}<p>You haven’t submitted any orders yet.</p>{% endfor %}
+          <a class="button" href="/order.html">Start an order</a>
+        </section>
+      {% endif %}
+    </div>
+  {% elif view == 'admin' %}
+    <p class="admin-links"><a class="text-link" href="#photos">Manage photos</a><a class="text-link" href="/profile">Edit studio profile</a></p>
+    <div class="account-columns">
+      <section class="inquiry" aria-labelledby="admin-orders">
+        <h2 id="admin-orders">Orders</h2>
+        {% for order in orders %}
+          <article class="order-record">
+            <h3>{{ designs[order.design] }}</h3>
+            <p>{{ order.name }} · {{ order.email }}</p>
+            <p>{{ order.size }} · {{ order.city }} · {{ order.created[:10] }}</p>
+            <p>Reference {{ order.reference }}</p>
+            {% if order.notes %}<p>{{ order.notes }}</p>{% endif %}
+            <form method="post" action="{{ url_for('update_order', order_id=order.id) }}">
+              <input type="hidden" name="csrf" value="{{ csrf }}">
+              <label for="status-{{ order.id }}">Status</label>
+              <select id="status-{{ order.id }}" name="status">{% for state in states %}<option{% if order.status == state %} selected{% endif %}>{{ state }}</option>{% endfor %}</select>
+              <button type="submit" class="button">Save status</button>
+            </form>
+          </article>
+        {% else %}<p>New orders will appear here.</p>{% endfor %}
+      </section>
+      <section class="inquiry account-form" id="photos" aria-labelledby="photos-title">
+        <h2 id="photos-title">Lookbook photos</h2>
+        <p>Photos you add appear in the chosen design’s public carousel.</p>
+        <form method="post" action="/studio-admin/photos" enctype="multipart/form-data">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <label for="design">Design</label>
+          <select id="design" name="design">{% for key, design in designs.items() if key != 'custom' %}<option value="{{ key }}">{{ design }}</option>{% endfor %}</select>
+          <label for="photo">Photo (JPG, PNG, or WebP)</label><input id="photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp" required>
+          <label for="alt">Describe the photo</label><input id="alt" name="alt" maxlength="160" required>
+          <button type="submit" class="button">Add photo</button>
+        </form>
+        <div class="admin-photos">{% for photo in photos %}<figure><img src="{{ url_for('media', photo_id=photo.id) }}" alt="{{ photo.alt }}" loading="lazy"><figcaption>{{ designs[photo.design] }}</figcaption></figure>{% endfor %}</div>
+      </section>
+    </div>
+  {% else %}
+    <p class="account-notice">{{ error_message }}</p><a class="button" href="/">Back to AYAVI</a>
+  {% endif %}
+</main>
+<footer><a class="brand" href="/"><span>AYAVI</span></a></footer>
+</body>
+</html>
