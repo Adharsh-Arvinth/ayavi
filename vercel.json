@@ -3,7 +3,7 @@
   "framework": "flask",
   "functions": {
     "app.py": {
-      "includeFiles": "{*.html,*.js,style.css,assets/**}"
+      "includeFiles": "{*.html,*.js,style.css,supabase-root-ca.crt,assets/**}"
     }
   }
 }

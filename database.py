@@ -1,7 +1,9 @@
 """Postgres connection with the store's existing transaction and row conventions."""
 import re
+from pathlib import Path
 
 from psycopg import IntegrityError, connect
+from psycopg.conninfo import conninfo_to_dict
 
 
 class Row(dict):
@@ -22,8 +24,12 @@ def postgres_query(sql):
 
 class PostgresDatabase:
     def __init__(self, url):
-        self.connection = connect(url, autocommit=True, prepare_threshold=None,
-                                  row_factory=row_factory, connect_timeout=8)
+        settings = conninfo_to_dict(url)
+        if settings.get('host', '').endswith('.pooler.supabase.com'):
+            settings.update(sslmode='verify-full', sslrootcert=str(Path(__file__).with_name('supabase-root-ca.crt')))
+        settings['connect_timeout'] = '8'
+        self.connection = connect(autocommit=True, prepare_threshold=None,
+                                  row_factory=row_factory, **settings)
         if self.connection.execute('SELECT current_schema()').fetchone()[0] not in ('ayavi', 'ayavi_preview'):
             self.connection.close()
             raise RuntimeError('AYAVI database role must use its private schema.')

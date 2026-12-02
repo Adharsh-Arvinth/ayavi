@@ -8,6 +8,7 @@ OUTPUT = ROOT / 'dist' / 'AYAVI-storefront.zip'
 source = [*ROOT.glob('*.py'), *ROOT.glob('*.js'), *ROOT.glob('*.html')]
 source += [ROOT / name for name in (
     'style.css', 'requirements.txt', '.env.example', '.gitignore', '.dockerignore', 'Dockerfile', 'vercel.json',
+    'supabase-root-ca.crt',
 )]
 for directory in ('assets', 'docs', 'scripts', 'tests', '.github'):
     source.extend(path for path in (ROOT / directory).rglob('*')
