@@ -5,44 +5,49 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="AYAVI is a made-to-order clothing studio. Explore the lookbook, custom orders, and sizing.">
 <title>AYAVI | Made-to-order clothing</title>
-<link rel="stylesheet" href="/style.css?v=collection-depth-2">
-<script src="/photo-viewer.js?v=collection-depth" defer></script>
-<script src="/app.js?v=products-only" defer></script>
+<link rel="preload" as="image" type="image/avif" imagesrcset="/assets/catalog/DgUCJYjkyoT-01-480.avif 480w, /assets/catalog/DgUCJYjkyoT-01-640.avif 640w, /assets/catalog/DgUCJYjkyoT-01-800.avif 800w" imagesizes="(max-width:650px) 80vw, 46vw" fetchpriority="high">
+<link rel="stylesheet" href="/style.css?v=editorial-4">
+<script src="/photo-viewer.js?v=editorial" defer></script>
+<script src="/app.js?v=editorial-2" defer></script>
+{% if public_url %}
+<link rel="canonical" href="{{ public_url }}/">
+<meta property="og:title" content="AYAVI | Made to order">
+<meta property="og:description" content="Discover the original AYAVI collection of Kota, Tussar and Chanderi sets.">
+<meta property="og:image" content="{{ public_url }}/assets/instagram/DgUCJYjkyoT-01.webp">
+<meta property="og:url" content="{{ public_url }}/">
+<script type="application/ld+json">{{ {'@context':'https://schema.org','@type':'Organization','name':'AYAVI','url':public_url,'logo':public_url ~ '/assets/ayavi-logo.webp','sameAs':['https://www.instagram.com/ayavi.in/']}|tojson }}</script>
+{% endif %}
+<link rel="icon" type="image/webp" href="/assets/ayavi-logo.webp">
 </head>
 <body>
-<header class="masthead" id="top">
-  <a class="brand" href="/" aria-label="AYAVI home"><img src="/assets/ayavi-logo.webp" alt="" width="56" height="56"><span>AYAVI</span></a>
-  <nav aria-label="Main navigation"><a href="#lookbook">Lookbook</a><a href="#studio">The studio</a></nav>
-  <div class="header-actions"><a class="order" href="/order.html">Order</a><a class="order" href="/profile">Account</a></div>
-</header>
-<main>
-  <section class="hero" aria-labelledby="hero-title">
+{% include 'site-header.html' %}
+<main id="main-content">
+  <section class="hero campaign" aria-labelledby="hero-title">
     <div class="intro">
-      <p class="label"><span></span> Made-to-order clothing</p>
+      <p class="label"><span></span> The AYAVI collection</p>
       <h1 id="hero-title">Soft by<br><i>nature.</i></h1>
-      <p class="lede">Comfortable pieces for everyday wear, made when you order.</p>
-      <a class="button" href="#lookbook">Explore the lookbook <span aria-hidden="true">↘</span></a>
+      <p class="lede">Kota, Tussar and Chanderi sets for the days you want to dress up a little.</p>
+      <a class="button" href="/shop">Explore the collection <span aria-hidden="true">↘</span></a>
     </div>
     <section class="art hero-showcase" aria-label="Featured designs">
       <div class="perspective">
         <div class="stack">
           <div class="back" aria-hidden="true"></div>
           <div class="showcase-slides">
-            <a class="showcase-slide is-current" href="/pieces/vellai-pura">
-              <span class="photograph"><img src="assets/instagram/DgUCJYjkyoT-01.webp" alt="" fetchpriority="high"></span>
-              <span class="photo-tag">Vellai Pura</span>
-              <span class="sr-only"> · View Kota suit set</span>
+            {% for post in posts %}
+            {% set code = post.path.split('/')[1] %}
+            {% set slug, fabric = pieces_by_code[code] %}
+            <a class="showcase-slide{% if loop.first %} is-current{% endif %}" href="{{ url_for('piece_page',slug=slug) }}"{% if not loop.first %} inert{% endif %}>
+              <span class="photograph"><picture>
+                {% if loop.first %}<source type="image/avif" srcset="/assets/catalog/{{ code }}-01-480.avif 480w, /assets/catalog/{{ code }}-01-640.avif 640w, /assets/catalog/{{ code }}-01-800.avif 800w" sizes="(max-width:650px) 80vw, 46vw">{% endif %}
+                <img src="/assets/catalog/{{ code }}-01-{{ 800 if loop.first else 640 }}.webp"
+                {% if loop.first %}srcset="/assets/catalog/{{ code }}-01-480.webp 480w, /assets/catalog/{{ code }}-01-640.webp 640w, /assets/catalog/{{ code }}-01-800.webp 800w" sizes="(max-width:650px) 80vw, 46vw" fetchpriority="high"
+                {% else %}decoding="async" fetchpriority="low"{% endif %} alt="">
+              </picture></span>
+              <span class="photo-tag">{{ designs[code] }}</span>
+              <span class="sr-only"> · View {{ fabric }}</span>
             </a>
-            <a class="showcase-slide" href="/pieces/sevvanam" inert>
-              <span class="photograph"><img src="assets/instagram/Df909jZE3UU-01.webp" alt=""></span>
-              <span class="photo-tag">Sevvanam</span>
-              <span class="sr-only"> · View Tussar kurti set</span>
-            </a>
-            <a class="showcase-slide" href="/pieces/manjal-veyil" inert>
-              <span class="photograph"><img src="assets/instagram/Dfv5y0ak-ak-01.webp" alt=""></span>
-              <span class="photo-tag">Manjal Veyil</span>
-              <span class="sr-only"> · View Chanderi suit set</span>
-            </a>
+            {% endfor %}
           </div>
         </div>
       </div>
@@ -50,7 +55,7 @@
   </section>
   <section class="lookbook" id="lookbook" aria-labelledby="lookbook-title">
     <div class="section-head social-head">
-      <div><p class="eyebrow">From @ayavi.in</p><h2 id="lookbook-title">The lookbook</h2></div>
+      <h2 id="lookbook-title">The lookbook</h2><a class="text-link" href="/shop">Browse the collection ↗</a>
     </div>
     <ul id="gallery" class="gallery">
       {% for post in posts if post.images %}
@@ -61,10 +66,10 @@
       {% set cover = post.images[0] %}
       <li data-photo-group="{{ {'title': title, 'images': post.images, 'source': source}|tojson|forceescape }}">
         <a class="gallery-photo" data-photo-index="0" href="{{ url_for('piece_page', slug=piece[0]) }}" aria-label="View {{ title }} photos">
-          <img src="/{{ cover[0].lstrip('/') }}" width="{{ cover[1] }}" height="{{ cover[2] }}" alt="{{ title }}" loading="lazy">
+          <img src="/assets/catalog/{{ code }}-01-800.webp" srcset="/assets/catalog/{{ code }}-01-480.webp 480w, /assets/catalog/{{ code }}-01-800.webp 800w" sizes="(max-width:650px) 48vw, (max-width:900px) 45vw, 31vw" width="{{ cover[1] }}" height="{{ cover[2] }}" alt="{{ title }}" loading="lazy">
           {% if post.images|length > 1 %}
           {% set alternate = post.images[1] %}
-          <img class="gallery-alternate" src="/{{ alternate[0].lstrip('/') }}" width="{{ alternate[1] }}" height="{{ alternate[2] }}" alt="" loading="lazy">
+          <img class="gallery-alternate" src="/assets/catalog/{{ code }}-02-480.webp" width="{{ alternate[1] }}" height="{{ alternate[2] }}" alt="" loading="lazy">
           {% endif %}
           <span>{{ post.images|length }} photos</span>
         </a>
@@ -78,14 +83,17 @@
     </ul>
   </section>
   {% include 'photo-dialog.html' %}
-  <section id="studio" class="studio">
-    <div><p class="eyebrow">The studio</p><h2>Made for you.</h2><p>Each piece is made to order. AYAVI lists dispatch within 12–15 days.</p><a class="studio-order" href="order.html">Ask about an order ↗</a></div>
+  <section id="studio" class="studio studio-editorial">
+    <img src="/assets/catalog/Dfv5y0ak-ak-02-800.webp" alt="Manjal Veyil Chanderi set in soft yellow" width="640" height="800" loading="lazy">
+    <div><p class="eyebrow">The studio</p><h2>Made for you.</h2>
+    <p>AYAVI began with three years of planning and a simple aim: clothing that feels good on an ordinary day and special enough to dress up in.</p>
     <div class="highlights">
-      <a href="https://www.instagram.com/stories/highlights/18198041992411189/"><span>Customised</span><span aria-hidden="true">↗</span></a>
-      <a href="https://www.instagram.com/stories/highlights/18170939995486811/"><span>Size chart</span><span aria-hidden="true">↗</span></a>
-    </div>
+      <a href="/order.html?design=custom"><span>Ask about a custom piece</span><span aria-hidden="true">↗</span></a>
+      <a href="/support"><span>Fit, delivery and client services</span><span aria-hidden="true">↗</span></a>
+      <a href="/support#updates"><span>Get studio updates</span><span aria-hidden="true">↗</span></a>
+    </div></div>
   </section>
 </main>
-<footer><a class="brand" href="/" aria-label="AYAVI home"><span>AYAVI</span></a><a href="https://www.instagram.com/ayavi.in/">@ayavi.in ↗</a></footer>
+{% include 'site-footer.html' %}
 </body>
 </html>

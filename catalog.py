@@ -1,0 +1,25 @@
+"""Verified product information from AYAVI's original collection posts."""
+
+PRODUCTS = {
+    'DgUCJYjkyoT': {
+        'code': 'DgUCJYjkyoT', 'slug': 'vellai-pura', 'name': 'Vellai Pura',
+        'fabric': 'Kota suit set', 'color': 'Ivory', 'category': 'Suit sets',
+        'description': 'An ivory Kota suit styled with a patterned indigo dupatta.',
+        'post_date': '2026-11-28', 'reel': 'DgUAh5Uztzh',
+    },
+    'Df909jZE3UU': {
+        'code': 'Df909jZE3UU', 'slug': 'sevvanam', 'name': 'Sevvanam',
+        'fabric': 'Tussar kurti set', 'color': 'Red', 'category': 'Kurti sets',
+        'description': 'A bright red Tussar kurti set with a draped dupatta.',
+        'post_date': '2026-11-20', 'reel': 'Df90fZHz4kC',
+    },
+    'Dfv5y0ak-ak': {
+        'code': 'Dfv5y0ak-ak', 'slug': 'manjal-veyil', 'name': 'Manjal Veyil',
+        'fabric': 'Chanderi suit set', 'color': 'Yellow', 'category': 'Suit sets',
+        'description': 'A yellow Chanderi suit set with small floral embroidery.',
+        'post_date': '2026-11-14', 'reel': 'Dfv4hnQTHmh',
+    },
+}
+BY_SLUG = {product['slug']: product for product in PRODUCTS.values()}
+PRODUCT_SIZES = ('XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL')
+REQUEST_SIZES = ('Help me choose', *PRODUCT_SIZES, 'Custom measurements')

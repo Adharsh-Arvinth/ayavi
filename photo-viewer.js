@@ -7,10 +7,12 @@
   const original = dialog.querySelector('#viewer-source');
   const previous = dialog.querySelector('#previous-photo');
   const next = dialog.querySelector('#next-photo');
+  const zoom = dialog.querySelector('#zoom-photo');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const ease = getComputedStyle(document.documentElement).getPropertyValue('--ease').trim();
   let group;
   let index;
+  let touchStart;
 
   function showPhoto(position) {
     const total = group.images.length;
@@ -20,6 +22,8 @@
     image.alt = description || `${group.title} · photo ${index + 1}`;
     count.textContent = `${index + 1} of ${total}`;
     previous.hidden = next.hidden = total < 2;
+    zoom.setAttribute('aria-pressed', 'false');
+    image.classList.remove('is-zoomed');
   }
 
   for (const container of document.querySelectorAll('[data-photo-group]')) {
@@ -47,6 +51,21 @@
 
   previous.addEventListener('click', () => showPhoto(index - 1));
   next.addEventListener('click', () => showPhoto(index + 1));
+  zoom.addEventListener('click', () => {
+    zoom.setAttribute('aria-pressed', String(image.classList.toggle('is-zoomed')));
+  });
+  image.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'touch') return;
+    touchStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
+  });
+  image.addEventListener('pointercancel', () => { touchStart = undefined; });
+  image.addEventListener('pointerup', event => {
+    if (!touchStart || event.pointerId !== touchStart.id) return;
+    const x = event.clientX - touchStart.x;
+    const y = event.clientY - touchStart.y;
+    touchStart = undefined;
+    if (Math.abs(x) > 45 && Math.abs(x) > 1.5 * Math.abs(y)) showPhoto(index + (x < 0 ? 1 : -1));
+  });
   dialog.querySelector('.viewer-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('keydown', event => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;

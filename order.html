@@ -5,17 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Ask AYAVI about restocks, sizing, and made-to-order clothing.">
 <title>Order | AYAVI</title>
-<link rel="stylesheet" href="/style.css?v=collection-depth-2">
-<script src="collection.js" defer></script>
-<script src="order.js" defer></script>
+<link rel="stylesheet" href="/style.css?v=editorial-3">
+<script src="/order.js?v=editorial" defer></script>
+<link rel="icon" type="image/webp" href="/assets/ayavi-logo.webp">
 </head>
 <body>
-<header class="masthead" id="top">
-  <a class="brand" href="/" aria-label="AYAVI home"><img src="/assets/ayavi-logo.webp" alt="" width="56" height="56"><span>AYAVI</span></a>
-  <nav aria-label="Main navigation"><a href="index.html#lookbook">Lookbook</a><a href="index.html#studio">The studio</a></nav>
-  <a class="order" href="/profile">Account</a>
-</header>
-<main class="order-page">
+{% include 'site-header.html' %}
+<main id="main-content" class="order-page">
   <div class="order-heading"><p class="eyebrow">Made to order</p><h1>Find your fit.</h1><p class="lede">Ask about a restock or tell AYAVI what you’d like made.</p></div>
   <section class="order-collection" aria-labelledby="choose-design">
     <h2 id="choose-design">Choose a design</h2>
@@ -46,15 +42,13 @@
         <input name="submission" type="hidden" value="{{ submission }}">
         <div class="form-fields">
           <div><label for="piece">Design</label><select id="piece" name="piece">
-            <option value="DgUCJYjkyoT"{% if selected == 'DgUCJYjkyoT' %} selected{% endif %}>Vellai Pura</option>
-            <option value="Df909jZE3UU"{% if selected == 'Df909jZE3UU' %} selected{% endif %}>Sevvanam</option>
-            <option value="Dfv5y0ak-ak"{% if selected == 'Dfv5y0ak-ak' %} selected{% endif %}>Manjal Veyil</option>
+            {% for slug, (code, fabric) in pieces.items() %}
+            <option value="{{ code }}" data-label="{{ designs[code] }} · {{ fabric }}"{% if code == selected %} selected{% endif %}>{{ designs[code] }}</option>
+            {% endfor %}
             <option value="custom"{% if selected == 'custom' %} selected{% endif %}>Custom piece or another design</option>
           </select></div>
           <div><label for="size">Size</label><select id="size" name="size">
-            <option>Help me choose</option>
-            <option>XXS</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option>
-            <option>Custom measurements</option>
+            {% for size in sizes %}<option>{{ size }}</option>{% endfor %}
           </select></div>
         </div>
         <a class="text-link" href="https://www.instagram.com/stories/highlights/18170939995486811/">View AYAVI’s size chart ↗</a>
@@ -76,6 +70,6 @@
     <details><summary>Price, payment, and exchanges</summary><p>Confirm the piece’s price, total including shipping, payment instructions, and return or exchange terms with AYAVI before paying. Your request and its status will appear in your account. AYAVI can contact you at the email on your account.</p></details>
   </section>
 </main>
-<footer><a class="brand" href="/"><span>AYAVI</span></a><a href="https://www.instagram.com/ayavi.in/">@ayavi.in ↗</a></footer>
+{% include 'site-footer.html' %}
 </body>
 </html>

@@ -4,15 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ title }} | AYAVI</title>
-<link rel="stylesheet" href="/style.css?v=collection-depth-2">
+<link rel="stylesheet" href="/style.css?v=editorial-3">
+<link rel="icon" type="image/webp" href="/assets/ayavi-logo.webp">
 </head>
 <body>
-<header class="masthead">
-  <a class="brand" href="/" aria-label="AYAVI home"><img src="/assets/ayavi-logo.webp" alt="" width="56" height="56"><span>AYAVI</span></a>
-  <nav aria-label="Main navigation"><a href="/#lookbook">Lookbook</a><a href="/order.html">Order</a></nav>
-  <a class="order" href="/profile">Account</a>
-</header>
-<main class="order-page">
+{% include 'site-header.html' %}
+<main id="main-content" class="order-page">
   <div class="order-heading"><h1>{{ title }}</h1></div>
   {% for message in get_flashed_messages() %}<p class="account-notice" role="status">{{ message }}</p>{% endfor %}
   {% if view in ('login', 'register', 'setup') %}
@@ -45,6 +42,16 @@
           </details>
           <button class="button" type="submit">Save profile</button>
         </form>
+        {% if g.user.role == 'customer' %}
+        <form method="post" action="/profile/delivery" class="commerce-form">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <h3>Saved delivery details</h3>
+          <label for="saved-city">City</label><input id="saved-city" name="city" value="{{ delivery.city if delivery else '' }}" maxlength="100" autocomplete="address-level2" required>
+          <label for="saved-postcode">Postcode</label><input id="saved-postcode" name="postcode" value="{{ delivery.postcode if delivery else '' }}" maxlength="20" autocomplete="postal-code" required>
+          <button class="button" type="submit">Save delivery details</button>
+          {% if delivery %}<button class="text-button" type="submit" name="action" value="remove" formnovalidate>Remove delivery details</button>{% endif %}
+        </form>
+        {% endif %}
         <form method="post" action="/sign-out"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="text-button" type="submit">Sign out</button></form>
       </section>
       {% if g.user.role == 'admin' %}
@@ -52,14 +59,34 @@
       {% else %}
         <section class="inquiry" id="orders" aria-labelledby="orders-title">
           <h2 id="orders-title">Your orders</h2>
+          {% for batch in batches %}
+          <article class="order-record"><h3>{{ batch.reference }}</h3><p><strong>{{ batch.status }}</strong> · {{ batch.created[:10] }}</p>
+            {% with items=decode_items(batch['items']) %}{% include 'request-items.html' %}{% endwith %}
+          </article>
+          {% endfor %}
           {% for order in orders %}
           <article class="order-record"><h3>{{ designs[order.design] }}</h3><p><strong>{{ order.status }}</strong> · {{ order.size }}</p><p>Reference {{ order.reference }} · {{ order.created[:10] }}</p>{% if order.notes %}<p>{{ order.notes }}</p>{% endif %}</article>
-          {% else %}<p>You haven’t submitted any orders yet.</p>{% endfor %}
-          <a class="button" href="/order.html">Start an order</a>
+          {% endfor %}{% if not batches and not orders %}<p>You haven’t submitted any orders yet.</p>{% endif %}
+          <a class="button" href="/shop">Browse the collection</a>
         </section>
       {% endif %}
     </div>
   {% elif view == 'admin' %}
+    <section class="inquiry" id="shopping-requests">
+      <h2>Shopping requests</h2>
+      {% for batch in batches %}
+      <article class="order-record"><h3>{{ batch.reference }}</h3>
+        <p>{{ batch.name }} · {{ batch.email }} · {{ batch.city }} {{ batch.postcode }}</p>
+        {% with items=decode_items(batch['items']) %}{% include 'request-items.html' %}{% endwith %}
+        {% if batch.notes %}<p>{{ batch.notes }}</p>{% endif %}
+        <form method="post" action="{{ url_for('update_request',reference=batch.reference) }}">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <label for="batch-{{ loop.index }}">Status</label><select id="batch-{{ loop.index }}" name="status">{% for state in states %}<option{% if batch.status == state %} selected{% endif %}>{{ state }}</option>{% endfor %}</select>
+          <button class="button" type="submit">Save status</button>
+        </form>
+      </article>
+      {% else %}<p>New shopping requests will appear here.</p>{% endfor %}
+    </section>
     <p class="admin-links"><a class="text-link" href="#photos">Manage photos</a><a class="text-link" href="/profile">Edit studio profile</a></p>
     <div class="account-columns">
       <section class="inquiry" aria-labelledby="admin-orders">
@@ -94,10 +121,17 @@
         <div class="admin-photos">{% for photo in photos %}<figure><img src="{{ url_for('media', photo_id=photo.id) }}" alt="{{ photo.alt }}" loading="lazy"><figcaption>{{ designs[photo.design] }}</figcaption></figure>{% endfor %}</div>
       </section>
     </div>
+    <div class="account-columns" id="studio-inbox">
+      <section class="inquiry"><h2>Studio inbox</h2>
+      {% for entry in messages %}<article class="order-record"><h3>{{ entry.name }}</h3><p>{{ entry.email }} · {{ entry.created[:10] }}</p><p>{{ entry.message }}</p>
+      <form method="post" action="{{ url_for('resolve_message',message_id=entry.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="text-button" type="submit">Mark resolved</button></form></article>
+      {% else %}<p>No open messages.</p>{% endfor %}</section>
+      <section class="inquiry"><h2>Studio subscribers</h2>{% for entry in subscribers %}<p class="order-record">{{ entry.email }} · {{ entry.created[:10] }}</p>{% else %}<p>No subscribers yet.</p>{% endfor %}</section>
+    </div>
   {% else %}
     <p class="account-notice">{{ error_message }}</p><a class="button" href="/">Back to AYAVI</a>
   {% endif %}
 </main>
-<footer><a class="brand" href="/"><span>AYAVI</span></a></footer>
+{% include 'site-footer.html' %}
 </body>
 </html>

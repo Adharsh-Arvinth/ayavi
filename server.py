@@ -3,15 +3,29 @@ import hmac
 import io
 import json
 import os
-from pathlib import Path
 import re
 import secrets
 import sqlite3
 import time
+from pathlib import Path
+from urllib.parse import urlencode
 
-from flask import Flask, abort, flash, g, redirect, render_template, request, send_from_directory, session, url_for
+from flask import (
+    Flask,
+    abort,
+    flash,
+    g,
+    redirect,
+    render_template,
+    request,
+    send_from_directory,
+    session,
+    url_for,
+)
 from PIL import Image, ImageOps, UnidentifiedImageError
 from werkzeug.security import check_password_hash, generate_password_hash
+
+from catalog import BY_SLUG, PRODUCT_SIZES, PRODUCTS, REQUEST_SIZES
 
 ROOT = Path(__file__).resolve().parent
 PRIVATE = Path(os.environ.get('AYAVI_DATA', ROOT.parent / '.ayavi-private'))
@@ -28,7 +42,7 @@ def private_secret(filename):
 
 app = Flask(__name__, static_folder=None, template_folder='.')
 app.config.update(
-    SECRET_KEY=private_secret('session-key'),
+    SECRET_KEY=os.environ.get('AYAVI_SECRET_KEY') or private_secret('session-key'),
     SESSION_COOKIE_NAME='ayavi_session',
     SESSION_COOKIE_SECURE=os.environ.get('AYAVI_LOCAL_HTTP') != '1',
     SESSION_COOKIE_HTTPONLY=True,
@@ -36,27 +50,18 @@ app.config.update(
     PERMANENT_SESSION_LIFETIME=8 * 60 * 60,
     MAX_CONTENT_LENGTH=10 * 1024 * 1024,
 )
-DESIGNS = {
-    'DgUCJYjkyoT': 'Vellai Pura',
-    'Df909jZE3UU': 'Sevvanam',
-    'Dfv5y0ak-ak': 'Manjal Veyil',
-    'custom': 'Custom piece',
-}
-PIECES = {
-    'vellai-pura': ('DgUCJYjkyoT', 'Kota suit set'),
-    'sevvanam': ('Df909jZE3UU', 'Tussar kurti set'),
-    'manjal-veyil': ('Dfv5y0ak-ak', 'Chanderi suit set'),
-}
-COLLECTION_REELS = {
-    'DgUCJYjkyoT': 'DgUAh5Uztzh',
-    'Df909jZE3UU': 'Df90fZHz4kC',
-    'Dfv5y0ak-ak': 'Dfv4hnQTHmh',
-}
-SIZES = ('Help me choose', 'XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', 'Custom measurements')
+DESIGNS = {**{code: product['name'] for code, product in PRODUCTS.items()}, 'custom': 'Custom piece'}
+PIECES = {slug: (product['code'], product['fabric']) for slug, product in BY_SLUG.items()}
+SIZES = REQUEST_SIZES
 STATES = ('Submitted', 'Under review', 'Confirmed', 'In production', 'Dispatched', 'Closed')
 DUMMY_PASSWORD = generate_password_hash(secrets.token_urlsafe(32))
 BASE_POSTS = json.loads((ROOT / 'instagram.js').read_text().removeprefix('const instagramPosts = ').strip().removesuffix(';'))
-Image.MAX_IMAGE_PIXELS = 24_000_000
+MAX_PHOTO_PIXELS = 24_000_000
+Image.MAX_IMAGE_PIXELS = MAX_PHOTO_PIXELS
+PUBLIC_URL = os.environ.get('AYAVI_PUBLIC_URL', '').rstrip('/')
+if PUBLIC_URL and not re.fullmatch(r'https://[a-zA-Z0-9.-]+(?::[0-9]+)?', PUBLIC_URL):
+    raise RuntimeError('AYAVI_PUBLIC_URL must be an HTTPS origin.')
+
 
 def db():
     if 'database' not in g:
@@ -92,6 +97,26 @@ with app.app_context():
         CREATE TABLE IF NOT EXISTS rate_limits (
             key TEXT PRIMARY KEY, bucket INTEGER NOT NULL, attempts INTEGER NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS shopping_requests (
+            reference TEXT PRIMARY KEY, user_id INTEGER REFERENCES users(id), email TEXT NOT NULL,
+            name TEXT NOT NULL, city TEXT NOT NULL, postcode TEXT NOT NULL, notes TEXT NOT NULL,
+            items TEXT NOT NULL, tracking_hash TEXT NOT NULL, nonce TEXT NOT NULL UNIQUE,
+            status TEXT NOT NULL DEFAULT 'Submitted', created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+        CREATE TABLE IF NOT EXISTS saved_delivery (
+            user_id INTEGER PRIMARY KEY REFERENCES users(id), city TEXT NOT NULL, postcode TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS wishlist (
+            user_id INTEGER NOT NULL REFERENCES users(id), code TEXT NOT NULL, PRIMARY KEY(user_id, code)
+        );
+        CREATE TABLE IF NOT EXISTS support_messages (
+            id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL,
+            message TEXT NOT NULL, created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            resolved INTEGER NOT NULL DEFAULT 0
+        );
+        CREATE TABLE IF NOT EXISTS subscribers (
+            email TEXT PRIMARY KEY, created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
         CREATE TABLE IF NOT EXISTS sessions (
             token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id),
             expires INTEGER NOT NULL
@@ -121,13 +146,17 @@ def load_user():
 @app.after_request
 def protect(response):
     response.headers['X-Content-Type-Options'] = 'nosniff'
+    if PUBLIC_URL:
+        response.headers['Strict-Transport-Security'] = 'max-age=31536000'
     response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
     response.headers['X-Frame-Options'] = 'SAMEORIGIN'
     response.headers['Content-Security-Policy'] = (
         "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
         "object-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'"
     )
-    if request.endpoint == 'home':
+    if not PUBLIC_URL or request.endpoint not in ('home', 'piece_page', 'shop', 'sitemap', 'robots'):
+        response.headers['X-Robots-Tag'] = 'noindex, nofollow'
+    if request.endpoint == 'home' and not g.user:
         response.headers['Cache-Control'] = 'no-cache'
     elif not request.path.startswith(('/assets/', '/media/')):
         response.headers['Cache-Control'] = 'no-store'
@@ -135,9 +164,10 @@ def protect(response):
 
 @app.context_processor
 def template_values():
-    if 'csrf' not in session and request.endpoint not in ('home', 'piece_page'):
+    if 'csrf' not in session and request.endpoint != 'home':
         session['csrf'] = secrets.token_urlsafe(32)
-    return {'csrf': session.get('csrf'), 'designs': DESIGNS, 'sizes': SIZES, 'states': STATES}
+    return {'csrf': session.get('csrf'), 'designs': DESIGNS, 'sizes': SIZES, 'states': STATES,
+            'public_url': PUBLIC_URL, 'decode_items': json.loads, 'bag_count': sum(row['quantity'] for row in session.get('bag', []))}
 
 def limit(scope, key, maximum):
     bucket = int(time.time() // 900)
@@ -180,9 +210,17 @@ def revoke_session():
             db().execute('DELETE FROM sessions WHERE token_hash=?', (session_hash(),))
 
 def sign_in(user_id, version=0):
+    bag = session.get('bag', [])
+    favourites = session.get('favourites', [])
     revoke_session()
     session.clear()
     session.permanent = True
+    if bag:
+        session['bag'] = bag
+    if favourites:
+        with db():
+            db().executemany('INSERT OR IGNORE INTO wishlist VALUES (?,?)',
+                             [(user_id, code) for code in favourites if code in PRODUCTS])
     session.update(sid=secrets.token_urlsafe(32), version=version, csrf=secrets.token_urlsafe(32))
     now = int(time.time())
     with db():
@@ -191,6 +229,8 @@ def sign_in(user_id, version=0):
                      (session_hash(), user_id, now + 8 * 60 * 60))
 
 def after_sign_in():
+    if request.form.get('next') == 'checkout':
+        return url_for('checkout')
     return url_for('order_page', design=request.form.get('design', '')) if request.form.get('next') == 'order' else url_for('profile')
 
 def render_account(title, view, **values):
@@ -212,18 +252,18 @@ def home():
 
 @app.get('/assets/<path:name>')
 def assets(name):
-    return send_from_directory(ROOT / 'assets', name)
+    return send_from_directory(ROOT / 'assets', name, max_age=86400)
 
-@app.get('/<any("style.css","app.js","collection.js","order.js","photo-viewer.js","AYAVI-website.zip","ayavi-catalog-images.zip"):name>')
+@app.get('/<any("style.css","app.js","collection.js","order.js","shop.js","photo-viewer.js","AYAVI-website.zip","ayavi-catalog-images.zip"):name>')
 def public_file(name):
     return send_from_directory(ROOT, name)
 
 def lookbook_posts():
     posts = {post['path']: post for post in BASE_POSTS}
     collection = {}
-    for code, reel in COLLECTION_REELS.items():
+    for code, product in PRODUCTS.items():
         post = posts[f'p/{code}']
-        cover = posts[f'reel/{reel}']['images'][0]
+        cover = posts[f"reel/{product['reel']}"]['images'][0]
         collection[code] = {
             **post,
             'images': [*post['images'], [*cover[:3], f"{DESIGNS[code]} campaign still"]],
@@ -320,7 +360,10 @@ def profile():
         flash('Profile saved.')
         return redirect(url_for('profile'), code=303)
     rows = db().execute('SELECT * FROM orders WHERE user_id=? ORDER BY id DESC', (g.user['id'],)).fetchall()
-    return render_account('Your profile', 'profile', orders=rows)
+    batches = db().execute('SELECT reference,status,created,items FROM shopping_requests WHERE user_id=? ORDER BY created DESC',
+                           (g.user['id'],)).fetchall()
+    delivery = db().execute('SELECT city,postcode FROM saved_delivery WHERE user_id=?', (g.user['id'],)).fetchone()
+    return render_account('Your profile', 'profile', orders=rows, batches=batches, delivery=delivery)
 
 app.add_url_rule('/sign-in', endpoint='login_public', build_only=True)
 
@@ -330,7 +373,9 @@ def piece_page(slug):
         abort(404)
     code, fabric = PIECES[slug]
     post = next(post for post in lookbook_posts() if post['path'] == f'p/{code}')
-    return render_template('piece.html', code=code, name=DESIGNS[code], fabric=fabric, images=post['images'], post=post)
+    return render_template('piece.html', code=code, name=DESIGNS[code], fabric=fabric, images=post['images'], post=post,
+                           product=PRODUCTS[code], saved=code in saved_codes(),
+                           related=[item for key, item in PRODUCTS.items() if key != code])
 
 @app.route('/order.html', methods=['GET', 'POST'])
 def order_page():
@@ -389,7 +434,11 @@ def admin_dashboard():
         JOIN users ON users.id=orders.user_id ORDER BY orders.id DESC
     """).fetchall()
     photos = db().execute('SELECT id,design,alt FROM photos ORDER BY rowid DESC').fetchall()
-    return render_account('Studio dashboard', 'admin', orders=rows, photos=photos)
+    batches = db().execute('SELECT * FROM shopping_requests ORDER BY created DESC').fetchall()
+    messages = db().execute('SELECT * FROM support_messages WHERE resolved=0 ORDER BY id DESC').fetchall()
+    subscribers = db().execute('SELECT email,created FROM subscribers ORDER BY created DESC').fetchall()
+    return render_account('Studio dashboard', 'admin', orders=rows, photos=photos, batches=batches,
+                          messages=messages, subscribers=subscribers)
 
 @app.post('/studio-admin/orders/<int:order_id>')
 def update_order(order_id):
@@ -414,7 +463,7 @@ def upload_photo():
         abort(400, 'Choose a design and an image file.')
     try:
         with Image.open(upload.stream, formats=('JPEG', 'PNG', 'WEBP')) as source:
-            if source.width * source.height > Image.MAX_IMAGE_PIXELS:
+            if source.width * source.height > MAX_PHOTO_PIXELS:
                 abort(400, 'Use an image smaller than 24 megapixels.')
             image = ImageOps.exif_transpose(source).convert('RGB')
             image.thumbnail((1440, 1440))
@@ -428,9 +477,286 @@ def upload_photo():
     flash('Photo added to the public lookbook.')
     return redirect(url_for('admin_dashboard') + '#photos', code=303)
 
+def saved_codes():
+    if g.user:
+        return {row['code'] for row in db().execute('SELECT code FROM wishlist WHERE user_id=?', (g.user['id'],))}
+    return set(session.get('favourites', []))
+
+
+@app.get('/shop')
+def shop():
+    query = request.args.get('q', '').strip()[:100]
+    category = request.args.get('category', '')
+    color = request.args.get('color', '')
+    size = request.args.get('size', '')
+    sort = request.args.get('sort', 'newest')
+    colors = sorted({item['color'] for item in PRODUCTS.values()})
+    categories = sorted({item['category'] for item in PRODUCTS.values()})
+    results = [
+        item for item in PRODUCTS.values()
+        if (not query or all(word in ' '.join((item['name'], item['fabric'], item['color'], item['description'])).casefold()
+                             for word in query.casefold().split()))
+        and (not category or item['category'] == category)
+        and (not color or item['color'] == color)
+        and (not size or size in PRODUCT_SIZES)
+    ]
+    if sort == 'name':
+        results.sort(key=lambda item: item['name'])
+    else:
+        results.sort(key=lambda item: item['post_date'], reverse=True)
+    return render_template('shop.html', products=results, all_products=PRODUCTS.values(), colors=colors,
+                           categories=categories, product_sizes=PRODUCT_SIZES, saved=saved_codes())
+
+
+@app.get('/saved')
+def saved():
+    codes = saved_codes()
+    return render_template('shop.html', products=[item for code, item in PRODUCTS.items() if code in codes],
+                           saved=codes, wishlist_page=True)
+
+
+@app.post('/saved/<code>')
+def toggle_saved(code):
+    if code not in PRODUCTS:
+        abort(404)
+    codes = saved_codes()
+    if g.user:
+        with db():
+            if code in codes:
+                db().execute('DELETE FROM wishlist WHERE user_id=? AND code=?', (g.user['id'], code))
+            else:
+                db().execute('INSERT OR IGNORE INTO wishlist VALUES (?,?)', (g.user['id'], code))
+    else:
+        codes.symmetric_difference_update({code})
+        session['favourites'] = sorted(codes)
+    origin = request.form.get('origin')
+    if origin == 'shop':
+        filters = {key: request.form[key][:100] for key in ('q', 'category', 'color', 'size', 'sort') if request.form.get(key)}
+        destination = url_for('shop') + ('?' + urlencode(filters) if filters else '')
+    elif origin == 'saved':
+        destination = url_for('saved')
+    else:
+        destination = url_for('piece_page', slug=PRODUCTS[code]['slug'])
+    return redirect(destination, code=303)
+
+
+def bag_items():
+    return session.get('bag', [])
+
+
+def quantity_field(minimum=1):
+    raw = field('quantity', 2)
+    if not raw.isascii() or not raw.isdecimal() or not minimum <= int(raw) <= 5:
+        abort(400, 'Choose a quantity between 1 and 5, or remove the item.')
+    return int(raw)
+
+
+def update_bag(items):
+    session['bag'] = items
+    session.pop('checkout_nonce', None)
+
+
+@app.post('/bag/add')
+def add_to_bag():
+    code, size = field('design', 32), field('size', 32)
+    if code not in PRODUCTS or size not in SIZES:
+        abort(400, 'Select a design and size.')
+    quantity = quantity_field()
+    items = bag_items()
+    existing = next((item for item in items if item['design'] == code and item['size'] == size), None)
+    if existing:
+        if existing['quantity'] + quantity > 5:
+            abort(400, 'Each design and size can have up to five pieces per request.')
+        existing['quantity'] += quantity
+    elif len(items) < 9:
+        items.append({'design': code, 'size': size, 'quantity': quantity})
+    else:
+        abort(400, 'Keep each request to nine design and size combinations.')
+    update_bag(items)
+    flash(f"{DESIGNS[code]} added to your request bag.")
+    return redirect(url_for('bag'), code=303)
+
+
+@app.route('/bag', methods=['GET', 'POST'])
+def bag():
+    items = bag_items()
+    if request.method == 'POST':
+        code, size = field('design', 32), field('size', 32)
+        row = next((item for item in items if item['design'] == code and item['size'] == size), None)
+        if not row:
+            abort(404)
+        if request.form.get('action') == 'remove':
+            items.remove(row)
+        else:
+            row['quantity'] = quantity_field()
+        update_bag(items)
+        return redirect(url_for('bag'), code=303)
+    return render_template('shopping.html', view='bag', title='Your request bag', items=items, products=PRODUCTS)
+
+
+@app.route('/checkout', methods=['GET', 'POST'])
+def checkout():
+    if g.user and g.user['role'] != 'customer':
+        abort(403)
+    items = bag_items()
+    if not items:
+        return redirect(url_for('bag'))
+    if 'checkout_nonce' not in session:
+        session['checkout_nonce'] = secrets.token_urlsafe(24)
+    if request.method == 'POST':
+        limit('shopping-request-network', request.remote_addr, 40)
+        nonce = field('nonce', 64)
+        if nonce != session['checkout_nonce']:
+            abort(409)
+        email = g.user['email'] if g.user else email_field()
+        limit('shopping-request-email', email, 12)
+        name = field('name', 100)
+        city, postcode = field('city', 100), field('postcode', 20)
+        notes = field('notes', 500, False)
+        user_id = g.user['id'] if g.user else None
+        reference = 'AY-' + secrets.token_hex(6).upper()
+        secret_key = app.secret_key.encode() if isinstance(app.secret_key, str) else app.secret_key
+        if not secret_key:
+            raise RuntimeError('Checkout requires a session signing secret.')
+        tracking_code = hmac.new(secret_key, ('tracking:' + nonce).encode(), hashlib.sha256).hexdigest()[:32]
+        tracking_hash = hashlib.sha256(tracking_code.encode()).hexdigest()
+        with db():
+            db().execute("""
+                INSERT INTO shopping_requests(reference,user_id,email,name,city,postcode,notes,items,tracking_hash,nonce)
+                VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(nonce) DO NOTHING
+            """, (reference, user_id, email, name, city, postcode, notes, json.dumps(items), tracking_hash, nonce))
+            receipt = db().execute('SELECT reference FROM shopping_requests WHERE nonce=?', (nonce,)).fetchone()
+            if receipt is None:
+                raise RuntimeError('Checkout did not return a receipt.')
+            if user_id and request.form.get('save_delivery') == 'yes':
+                store_delivery(user_id, city, postcode)
+        update_bag([])
+        session['receipt'] = {'reference': receipt['reference'], 'tracking': tracking_code}
+        return redirect(url_for('confirmation'), code=303)
+    delivery = None
+    if g.user:
+        delivery = db().execute('SELECT city,postcode FROM saved_delivery WHERE user_id=?', (g.user['id'],)).fetchone()
+    return render_template('shopping.html', view='checkout', title='Request checkout', items=items,
+                           nonce=session['checkout_nonce'], delivery=delivery)
+
+
+@app.get('/confirmation')
+def confirmation():
+    receipt = session.get('receipt')
+    if not receipt:
+        return redirect(url_for('tracking'))
+    row = db().execute('SELECT reference,status,items FROM shopping_requests WHERE reference=?',
+                       (receipt['reference'],)).fetchone()
+    if not row:
+        abort(404)
+    return render_template('shopping.html', view='confirmation', title='Request received',
+                           receipt=receipt, order=row, items=json.loads(row['items']))
+
+
+@app.route('/track', methods=['GET', 'POST'])
+def tracking():
+    result = None
+    if request.method == 'POST':
+        limit('lookup', request.remote_addr, 50)
+        reference, code = field('reference', 40).upper(), field('tracking', 64).lower()
+        order = db().execute('SELECT reference,status,items,tracking_hash FROM shopping_requests WHERE reference=?',
+                             (reference,)).fetchone()
+        expected = order['tracking_hash'] if order else '0' * 64
+        if hmac.compare_digest(hashlib.sha256(code.encode()).hexdigest(), expected) and order:
+            result = order
+        else:
+            flash('Those tracking details did not match a request.')
+    return render_template('shopping.html', view='track', title='Track a request', order=result,
+                           items=json.loads(result['items']) if result else [])
+
+
+def store_delivery(user_id, city, postcode):
+    db().execute("""
+        INSERT INTO saved_delivery VALUES (?,?,?) ON CONFLICT(user_id)
+        DO UPDATE SET city=excluded.city, postcode=excluded.postcode
+    """, (user_id, city, postcode))
+
+
+@app.post('/profile/delivery')
+def profile_delivery():
+    if not g.user or g.user['role'] != 'customer':
+        abort(403)
+    with db():
+        if request.form.get('action') == 'remove':
+            db().execute('DELETE FROM saved_delivery WHERE user_id=?', (g.user['id'],))
+        else:
+            store_delivery(g.user['id'], field('city', 100), field('postcode', 20))
+    flash('Delivery details updated.')
+    return redirect(url_for('profile'), code=303)
+
+
+@app.route('/support', methods=['GET', 'POST'])
+def support():
+    if request.method == 'POST':
+        limit('support-network', request.remote_addr, 30)
+        email = email_field()
+        limit('support-email', email, 8)
+        action = field('action', 16)
+        with db():
+            if action == 'subscribe' and request.form.get('consent') == 'yes':
+                db().execute('INSERT OR IGNORE INTO subscribers(email) VALUES (?)', (email,))
+                flash('Your request to receive AYAVI updates was saved.')
+            elif action == 'contact':
+                db().execute('INSERT INTO support_messages(name,email,message) VALUES (?,?,?)',
+                             (field('name', 100), email, field('message', 1500)))
+                flash('Your message is in the AYAVI studio inbox.')
+            else:
+                abort(400, 'Confirm your consent to receive updates.')
+        return redirect(url_for('support'), code=303)
+    return render_template('shopping.html', view='support', title='Client services')
+
+
+@app.post('/studio-admin/requests/<reference>')
+def update_request(reference):
+    admin_only()
+    status = field('status', 32)
+    if status not in STATES:
+        abort(400)
+    with db():
+        changed = db().execute('UPDATE shopping_requests SET status=? WHERE reference=?', (status, reference)).rowcount
+    if not changed:
+        abort(404)
+    flash('Request status saved.')
+    return redirect(url_for('admin_dashboard') + '#shopping-requests', code=303)
+
+
+@app.post('/studio-admin/messages/<int:message_id>')
+def resolve_message(message_id):
+    admin_only()
+    with db():
+        changed = db().execute('UPDATE support_messages SET resolved=1 WHERE id=?', (message_id,)).rowcount
+    if not changed:
+        abort(404)
+    flash('Message marked resolved.')
+    return redirect(url_for('admin_dashboard') + '#studio-inbox', code=303)
+
+
+@app.get('/robots.txt')
+def robots():
+    rules = (f'User-agent: *\nDisallow: /studio-admin\nDisallow: /profile\nSitemap: {PUBLIC_URL}/sitemap.xml\n'
+             if PUBLIC_URL else 'User-agent: *\nDisallow: /\n')
+    return app.response_class(rules, mimetype='text/plain')
+
+
+@app.get('/sitemap.xml')
+def sitemap():
+    if not PUBLIC_URL:
+        abort(404)
+    paths = ['/', '/shop', *(url_for('piece_page', slug=slug) for slug in BY_SLUG)]
+    xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+    xml += ''.join(f'<url><loc>{PUBLIC_URL}{path}</loc></url>' for path in paths) + '</urlset>'
+    return app.response_class(xml, mimetype='application/xml')
+
+
 @app.errorhandler(400)
 @app.errorhandler(403)
 @app.errorhandler(404)
+@app.errorhandler(409)
 @app.errorhandler(413)
 @app.errorhandler(429)
 def show_error(error):

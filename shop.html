@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ 'Saved designs' if wishlist_page else 'The collection' }} | AYAVI</title>
+<meta name="description" content="Explore AYAVI’s original Kota, Tussar and Chanderi sets, with sizes XXS to XXL.">
+{% if public_url and not wishlist_page %}<link rel="canonical" href="{{ public_url }}/shop"><meta property="og:title" content="The AYAVI collection"><meta property="og:image" content="{{ public_url }}/assets/instagram/DgUCJYjkyoT-01.webp">{% endif %}
+<link rel="stylesheet" href="/style.css?v=editorial-3">
+<script src="/shop.js?v=editorial" defer></script>
+<link rel="icon" type="image/webp" href="/assets/ayavi-logo.webp">
+</head>
+<body>
+{% include 'site-header.html' %}
+<main class="editorial-page" id="main-content">
+  <header class="editorial-heading">
+    <h1>{{ 'Saved designs' if wishlist_page else 'The collection' }}</h1>
+    <p>{{ 'Keep the pieces you’d like to come back to.' if wishlist_page else 'Three original AYAVI sets, from ivory Kota to yellow Chanderi.' }}</p>
+  </header>
+  {% if not wishlist_page %}
+  <details class="filter-panel" open data-active="{{ 'true' if request.args.values()|list|select|list else 'false' }}"><summary>Search and filter</summary>
+  <form class="catalog-filters" method="get" action="/shop" aria-label="Browse collection">
+    <div><label for="q">Search</label><input id="q" name="q" type="search" list="design-suggestions" value="{{ request.args.get('q','') }}" maxlength="100" placeholder="Name, fabric or color"></div>
+    <datalist id="design-suggestions">{% for item in all_products %}<option value="{{ item.name }}">{% endfor %}</datalist>
+    {% for label, field, options in [('Category','category',categories),('Color','color',colors),('Listed size','size',product_sizes)] %}
+    <div><label for="{{ field }}">{{ label }}</label><select id="{{ field }}" name="{{ field }}"><option value="">All</option>{% for option in options %}<option{% if request.args.get(field) == option %} selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
+    {% endfor %}
+    <div><label for="sort">Sort</label><select id="sort" name="sort"><option value="newest">Newest first</option><option value="name"{% if request.args.get('sort') == 'name' %} selected{% endif %}>Name A–Z</option></select></div>
+    <button class="button" type="submit">Apply</button>
+  </form></details>
+  {% endif %}
+  <p class="catalog-count">{{ products|length }} {{ 'design' if products|length == 1 else 'designs' }}</p>
+  <div class="catalog-grid">{% for product in products %}{% include 'product-card.html' %}{% endfor %}</div>
+  {% if not products %}
+  <p class="empty-store">{{ 'Save a piece from the collection to find it here.' if wishlist_page else 'No designs match these filters.' }} <a class="text-link" href="/shop">{{ 'Browse the collection' if wishlist_page else 'Clear the filters' }}</a></p>
+  {% endif %}
+</main>
+{% include 'site-footer.html' %}
+</body>
+</html>
