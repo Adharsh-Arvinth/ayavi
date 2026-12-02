@@ -2,39 +2,8 @@ const motion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduc
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const ease = getComputedStyle(document.documentElement).getPropertyValue('--ease').trim();
 
-if (document.querySelector('.hero-showcase .perspective')) {
-  const scene = document.querySelector('.hero-showcase .perspective');
-  const stack = document.querySelector('.stack');
-  let frame = 0;
-  scene.addEventListener('pointermove', event => {
-    if (!motion.matches || event.pointerType === 'touch') return;
-    const bounds = scene.getBoundingClientRect();
-    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      stack.style.setProperty('--rx', `${-y * 18}deg`);
-      stack.style.setProperty('--ry', `${x * 26}deg`);
-    });
-  });
-  function resetTilt() {
-    cancelAnimationFrame(frame);
-    stack.style.removeProperty('--rx');
-    stack.style.removeProperty('--ry');
-  }
-  scene.addEventListener('pointerleave', resetTilt);
-  motion.addEventListener('change', resetTilt);
-
-}
-
 if (document.querySelector('#gallery')) {
   const gallery = document.querySelector('#gallery');
-  for (const alternate of gallery.querySelectorAll('.gallery-alternate')) {
-    const markLoaded = () => alternate.parentElement.classList.add('has-alternate');
-    if (alternate.complete && alternate.naturalWidth) markLoaded();
-    else alternate.addEventListener('load', markLoaded, { once: true });
-  }
-
   // Reveal each row as it enters the viewport, then leave the cards at rest.
   const lookbookEntrance = new IntersectionObserver(entries => {
     let visibleIndex = 0;
@@ -49,22 +18,6 @@ if (document.querySelector('#gallery')) {
     }
   }, { threshold: .16 });
   for (const card of gallery.children) lookbookEntrance.observe(card);
-
-  let galleryFrame = 0;
-  gallery.addEventListener('pointermove', event => {
-    if (!motion.matches || event.pointerType === 'touch') return;
-    const card = event.target.closest('.gallery-photo');
-    if (!card) return;
-    const bounds = card.parentElement.getBoundingClientRect();
-    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-    const y = (event.clientY - bounds.top) / card.offsetHeight - 0.5;
-    cancelAnimationFrame(galleryFrame);
-    galleryFrame = requestAnimationFrame(() => {
-      card.style.setProperty('--card-x', `${-y * 10}deg`);
-      card.style.setProperty('--card-y', `${x * 13}deg`);
-    });
-  });
-
 }
 
 if (document.querySelectorAll('.showcase-slide').length > 1) {
@@ -77,7 +30,8 @@ if (document.querySelectorAll('.showcase-slide').length > 1) {
   function scheduleRotation() {
     clearTimeout(rotationTimer);
     if (featured >= slides.length - 1 || reducedMotion.matches || !inView ||
-        document.hidden || showcase.matches(':focus-within')) return;
+        document.hidden || showcase.matches(':focus-within') ||
+        (motion.matches && showcase.matches(':hover'))) return;
     rotationTimer = setTimeout(showNextDesign, 1900);
   }
 
@@ -109,6 +63,8 @@ if (document.querySelectorAll('.showcase-slide').length > 1) {
     }
   }
 
+  showcase.addEventListener('pointerenter', scheduleRotation);
+  showcase.addEventListener('pointerleave', scheduleRotation);
   showcase.addEventListener('focusin', scheduleRotation);
   showcase.addEventListener('focusout', () => queueMicrotask(scheduleRotation));
   document.addEventListener('visibilitychange', scheduleRotation);

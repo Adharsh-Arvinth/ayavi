@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="{{ product.seo_description or product.description or store.seo_description }}">
 <title>{{ product.seo_title or (name ~ ' | ' ~ store.brand) }}</title>
-<link rel="stylesheet" href="/style.css?v=studio-2-1">
+<link rel="stylesheet" href="/style.css?v=portrait-1">
 <script src="/photo-viewer.js?v=studio-2" defer></script>
 {% if public_url and not preview and images %}
 <link rel="canonical" href="{{ public_url }}{{ url_for('piece_page', slug=product.slug) }}">
@@ -25,8 +25,8 @@
     {% if images %}<div class="piece-stage">
       <div class="piece-scene">
         <span class="piece-backing" aria-hidden="true"></span>
-        <a class="piece-hero-photo" data-photo-index="0" href="/{{ images[0][0].lstrip('/') }}" aria-label="Open {{ name }} photos">
-          <img class="piece-cover" {% if product.original_primary %}srcset="/assets/catalog/{{ code }}-01-480.webp 480w, /assets/catalog/{{ code }}-01-800.webp 800w" sizes="(max-width:650px) 90vw, 46vw"{% endif %} src="/{{ images[0][0].lstrip('/') }}" width="{{ images[0][1] }}" height="{{ images[0][2] }}" alt="{{ name }} · {{ fabric }}" fetchpriority="high">
+        <a class="piece-hero-photo portrait-preview" data-photo-index="0" href="/{{ images[0][0].lstrip('/') }}" aria-label="Open {{ name }} photos">
+          <span class="portrait-frame"><img class="piece-cover" {% if product.original_primary %}srcset="/assets/catalog/{{ code }}-01-480.webp 480w, /assets/catalog/{{ code }}-01-800.webp 800w" sizes="(max-width:650px) 90vw, 46vw"{% endif %} src="/{{ images[0][0].lstrip('/') }}" width="{{ images[0][1] }}" height="{{ images[0][2] }}" alt="{{ name }} · {{ fabric }}" fetchpriority="high"></span>
           <span class="piece-photo-count">{{ images|length }} photos <span aria-hidden="true">↗</span></span>
         </a>
       </div>
@@ -68,8 +68,8 @@
     <h2 id="piece-photos">A closer look</h2>
     <div class="piece-gallery">
       {% for image in images[1:] %}
-      <a class="piece-gallery-photo" href="/{{ image[0].lstrip('/') }}" data-photo-index="{{ loop.index }}" aria-label="Open {{ name }} photo {{ loop.index + 1 }}">
-        <img src="/{{ image[0].lstrip('/') }}" width="{{ image[1] }}" height="{{ image[2] }}" alt="{{ image[3] if image|length > 3 else name ~ ' · photo ' ~ (loop.index + 1) }}" loading="lazy">
+      <a class="piece-gallery-photo portrait-preview" href="/{{ image[0].lstrip('/') }}" data-photo-index="{{ loop.index }}" aria-label="Open {{ name }} photo {{ loop.index + 1 }}">
+        <span class="portrait-frame"><img src="/{{ image[0].lstrip('/') }}" width="{{ image[1] }}" height="{{ image[2] }}" alt="{{ image[3] if image|length > 3 else name ~ ' · photo ' ~ (loop.index + 1) }}" loading="lazy"></span>
       </a>
       {% endfor %}
     </div>

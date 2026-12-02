@@ -5,8 +5,8 @@
 <meta name="description" content="{{ store.seo_description }}">
 <title>{{ store.seo_title or store.brand }}</title>
 <link rel="icon" href="{{ store.favicon_url }}">
-<link rel="stylesheet" href="/style.css?v=studio-2-1">
-<script src="/photo-viewer.js?v=studio-2" defer></script><script src="/app.js?v=studio-2" defer></script>
+<link rel="stylesheet" href="/style.css?v=portrait-1">
+<script src="/photo-viewer.js?v=studio-2" defer></script><script src="/app.js?v=portrait-1" defer></script>
 {% if public_url and not preview %}
 <link rel="canonical" href="{{ public_url }}/">
 <meta property="og:title" content="{{ store.seo_title or store.brand }}">
@@ -33,14 +33,15 @@
     <section class="art hero-showcase" aria-label="Featured designs"><div class="perspective"><div class="stack">
       <div class="back" aria-hidden="true"></div><div class="showcase-slides">
       {% if section.image %}
-      <a class="showcase-slide is-current" href="{{ section.url or '/shop' }}">
-        <span class="photograph"><img src="{{ section.image[0] }}" alt="{{ section.image[3] }}" fetchpriority="high"></span>
+      <a class="showcase-slide portrait-preview is-current" href="{{ section.url or '/shop' }}">
+        <span class="photograph portrait-frame"><img src="{{ section.image[0] }}" alt="{{ section.image[3] }}" fetchpriority="high"></span>
       </a>
       {% else %}{% for product in featured if product.image %}
-      <a class="showcase-slide{% if loop.first %} is-current{% endif %}" href="{{ url_for('cms.preview_product',code=product.code) if preview else url_for('piece_page',slug=product.slug) }}"{% if not loop.first %} inert{% endif %}>
-        <span class="photograph"><picture>
-          {% if loop.first and product.code=='DgUCJYjkyoT' and product.original_primary %}<source type="image/avif" srcset="/assets/catalog/{{ product.code }}-01-480.avif 480w, /assets/catalog/{{ product.code }}-01-640.avif 640w, /assets/catalog/{{ product.code }}-01-800.avif 800w" sizes="(max-width:650px) 80vw, 46vw">{% endif %}
-          <img src="{{ '/assets/catalog/' ~ product.code ~ '-01-800.webp' if product.original_primary else product.image }}" {% if product.original_primary %}srcset="/assets/catalog/{{ product.code }}-01-480.webp 480w, /assets/catalog/{{ product.code }}-01-800.webp 800w" sizes="(max-width:650px) 80vw, 46vw"{% endif %} alt="" fetchpriority="{{ 'high' if loop.first else 'low' }}">
+      {% set frame = '02' if product.code == 'Dfv5y0ak-ak' and product.images|length > 1 and product.images[1][0] == '/assets/instagram/Dfv5y0ak-ak-02.webp' else '01' %}
+      <a class="showcase-slide portrait-preview{% if loop.first %} is-current{% endif %}" href="{{ url_for('cms.preview_product',code=product.code) if preview else url_for('piece_page',slug=product.slug) }}"{% if not loop.first %} inert{% endif %}>
+        <span class="photograph portrait-frame"><picture>
+          {% if loop.first and product.code=='DgUCJYjkyoT' and product.original_primary %}<source type="image/avif" srcset="/assets/catalog/{{ product.code }}-01-480.avif 480w, /assets/catalog/{{ product.code }}-01-640.avif 640w, /assets/catalog/{{ product.code }}-01-800.avif 800w" sizes="(max-width:650px) 78vw, (max-width:900px) 44vw, 440px">{% endif %}
+          <img src="{{ '/assets/catalog/' ~ product.code ~ '-' ~ frame ~ '-800.webp' if product.original_primary else product.image }}" {% if product.original_primary %}srcset="/assets/catalog/{{ product.code }}-{{ frame }}-480.webp 480w, /assets/catalog/{{ product.code }}-{{ frame }}-800.webp 800w" sizes="(max-width:650px) 78vw, (max-width:900px) 44vw, 440px"{% endif %} alt="" fetchpriority="{{ 'high' if loop.first else 'low' }}">
         </picture></span><span class="photo-tag">{{ product.name }}</span><span class="sr-only"> · View {{ product.fabric or 'design' }}</span>
       </a>
       {% endfor %}{% endif %}
@@ -57,11 +58,10 @@
       {% set target = url_for('cms.preview_product',code=product.code) if preview else url_for('piece_page',slug=product.slug) %}
       {% set cover = product.images[0] %}
       <li data-photo-group="{{ {'title': product.name, 'images': product.images, 'source': product.source}|tojson|forceescape }}">
-        <a class="gallery-photo" data-photo-index="0" href="{{ target }}" aria-label="View {{ product.name }} photos">
-          <img src="{{ '/assets/catalog/' ~ product.code ~ '-01-800.webp' if product.original_primary else cover[0] }}" {% if product.original_primary %}srcset="/assets/catalog/{{ product.code }}-01-480.webp 480w, /assets/catalog/{{ product.code }}-01-800.webp 800w" sizes="(max-width:650px) 48vw, (max-width:900px) 45vw, 31vw"{% endif %}
-            width="{{ cover[1] }}" height="{{ cover[2] }}" alt="{{ cover[3] or product.name }}" loading="lazy">
-          {% if product.images|length > 1 %}{% set alternate = product.images[1] %}<img class="gallery-alternate" src="{{ '/assets/catalog/' ~ product.code ~ '-02-480.webp' if alternate[0]=='/assets/instagram/' ~ product.code ~ '-02.webp' else alternate[0] }}" width="{{ alternate[1] }}" height="{{ alternate[2] }}" alt="" loading="lazy">{% endif %}
-          <span>{{ product.images|length }} photos</span>
+        <a class="gallery-photo portrait-preview" data-photo-index="0" href="{{ target }}" aria-label="View {{ product.name }} photos">
+          <span class="portrait-frame"><img src="{{ '/assets/catalog/' ~ product.code ~ '-01-800.webp' if product.original_primary else cover[0] }}" {% if product.original_primary %}srcset="/assets/catalog/{{ product.code }}-01-480.webp 480w, /assets/catalog/{{ product.code }}-01-800.webp 800w" sizes="(max-width:650px) 48vw, (max-width:900px) 45vw, 31vw"{% endif %}
+            width="{{ cover[1] }}" height="{{ cover[2] }}" alt="{{ cover[3] or product.name }}" loading="lazy"></span>
+          <span class="gallery-photo-count">{{ product.images|length }} photos</span>
         </a>
         <div class="gallery-details"><h3>{{ product.name }}</h3><p>{{ product.fabric }}{% if product.fabric %} · {% endif %}{{ product.availability }}</p>
           <a href="{{ target }}">View this piece ↗</a></div>
@@ -70,14 +70,19 @@
     </ul>
   </section>
   {% elif section.key=='story' %}
-  <section id="studio" class="studio studio-editorial">
-    <img src="{{ section.image[0] if section.image else '/assets/catalog/Dfv5y0ak-ak-02-800.webp' }}" alt="{{ section.image[3] if section.image else 'Manjal Veyil Chanderi set in soft yellow' }}" width="640" height="800" loading="lazy">
-    <div><p class="eyebrow">The studio</p><h2>{{ section.heading }}</h2><p>{{ section.subtitle }}</p>
+  {% set story_photo = section.image or ['/assets/catalog/Dfv5y0ak-ak-02-800.webp', 800, 1067, 'Manjal Veyil Chanderi set in soft yellow'] %}
+  <section id="studio" class="studio-editorial" aria-labelledby="studio-title">
+    <div class="studio-copy"><h2 id="studio-title">{{ section.heading }}</h2><p>{{ section.subtitle }}</p>
     <div class="highlights">
       {% if section.cta and not catalog_only %}<a href="{{ section.url }}"><span>{{ section.cta }}</span><span aria-hidden="true">↗</span></a>{% endif %}
       <a href="/about"><span>About {{ store.brand }}</span><span aria-hidden="true">↗</span></a>
       <a href="/support"><span>Fit, delivery and client services</span><span aria-hidden="true">↗</span></a>
     </div></div>
+    <div class="studio-portrait" data-photo-group="{{ {'title':story_photo[3] or store.brand,'images':[story_photo]}|tojson|forceescape }}">
+      <a class="portrait-preview" data-photo-index="0" href="{{ story_photo[0] }}" aria-label="View the full studio portrait">
+        <span class="portrait-frame"><img src="{{ story_photo[0] }}" alt="{{ story_photo[3] }}" width="{{ story_photo[1] }}" height="{{ story_photo[2] }}" loading="lazy"></span>
+      </a>
+    </div>
   </section>
   {% elif section.key=='banner' %}
   <section class="cms-public-banner">
