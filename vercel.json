@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "flask",
+  "regions": ["bom1"],
   "functions": {
     "app.py": {
       "includeFiles": "{*.html,*.js,style.css,supabase-root-ca.crt,assets/**}"

@@ -169,10 +169,7 @@ def copy_revision(db, source, stage):
                   SELECT ?,collection_id FROM cms_assignments WHERE revision_id=?""", (revision, source['id']))
 
 
-def initialize(app, db_callback, originals, posts, sizes):
-    app.extensions['ayavi_db'] = db_callback
-    app.register_blueprint(studio)
-    db = db_callback()
+def seed_catalog(app, db, originals, posts, sizes):
     db.executescript(SCHEMA)
     if db.execute("SELECT 1 FROM cms_settings WHERE stage='live'").fetchone():
         return

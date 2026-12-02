@@ -88,7 +88,10 @@ def close_db(error):
     if 'database' in g:
         g.database.close()
 
-with app.app_context():
+def initialize_database():
+    if DATABASE_URL and db().execute("SELECT to_regclass('cms_settings')").fetchone()[0] and db().execute(
+            "SELECT 1 FROM cms_settings WHERE stage='live'").fetchone():
+        return
     db().executescript("""
         PRAGMA journal_mode = WAL;
         CREATE TABLE IF NOT EXISTS users (
@@ -137,10 +140,18 @@ with app.app_context():
     """)
     if not (CATALOG_ONLY or DATABASE_URL) and not db().execute("SELECT 1 FROM users WHERE role='admin'").fetchone():
         private_secret('admin-setup-code.txt')
+    cms.seed_catalog(app, db(), PRODUCTS, BASE_POSTS, PRODUCT_SIZES)
+
+
+database_initialized = False
 
 @app.before_request
 def load_user():
+    global database_initialized
     g.user = None
+    if DATABASE_URL and not database_initialized and request.endpoint not in ('assets', 'public_file', 'robots'):
+        initialize_database()
+        database_initialized = True
     if CATALOG_ONLY:
         catalog_endpoints = {
             'home', 'shop', 'piece_page', 'assets', 'lookbook_data', 'robots', 'sitemap',
@@ -834,11 +845,13 @@ def show_error(error):
     message = f'The upload must be smaller than {limit_mb} MB.' if error.code == 413 else error.description
     return render_account(str(error.code), 'error', error_message=message), error.code
 
-app.extensions.update(ayavi_limit=limit, ayavi_integrity_error=IntegrityError,
+app.extensions.update(ayavi_db=db, ayavi_limit=limit, ayavi_integrity_error=IntegrityError,
                       ayavi_postgres=bool(DATABASE_URL),
                       ayavi_render_home=render_home, ayavi_render_product=render_product)
-with app.app_context():
-    cms.initialize(app, db, PRODUCTS, BASE_POSTS, PRODUCT_SIZES)
+app.register_blueprint(cms.studio)
+if not DATABASE_URL:
+    with app.app_context():
+        initialize_database()
 
 
 if __name__ == '__main__':

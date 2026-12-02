@@ -60,9 +60,7 @@ class PostgresDatabase:
                .replace('DEFAULT CURRENT_TIMESTAMP', "DEFAULT to_char(CURRENT_TIMESTAMP AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')"))
         with self:
             self.execute('BEGIN IMMEDIATE')
-            for statement in sql.split(';'):
-                if statement.strip():
-                    self.execute(statement)
+            self.connection.execute(sql, prepare=False)
 
     def close(self):
         self.connection.close()
