@@ -7,7 +7,7 @@ OUTPUT = ROOT / 'dist' / 'AYAVI-storefront.zip'
 
 source = [*ROOT.glob('*.py'), *ROOT.glob('*.js'), *ROOT.glob('*.html')]
 source += [ROOT / name for name in (
-    'style.css', 'requirements.txt', '.env.example', '.gitignore', '.dockerignore', 'Dockerfile', 'vercel.ts',
+    'style.css', 'requirements.txt', '.env.example', '.gitignore', '.dockerignore', 'Dockerfile', 'vercel.json',
 )]
 for directory in ('assets', 'docs', 'scripts', 'tests', '.github'):
     source.extend(path for path in (ROOT / directory).rglob('*')
@@ -18,5 +18,5 @@ with ZipFile(OUTPUT, 'w', ZIP_DEFLATED) as archive:
         archive.write(path, path.relative_to(ROOT))
 with ZipFile(OUTPUT) as archive:
     assert archive.testzip() is None
-    assert {'server.py', 'catalog.py', 'shop.html', 'requirements.txt', 'vercel.ts'} <= set(archive.namelist())
+    assert {'server.py', 'catalog.py', 'shop.html', 'requirements.txt', 'vercel.json'} <= set(archive.namelist())
 print(f'Built {OUTPUT} ({OUTPUT.stat().st_size:,} bytes)')
