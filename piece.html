@@ -41,6 +41,8 @@
       {% if product.price_cents is not none %}<p class="piece-price">{% if product.sale_cents is not none %}<s>{{ money(product.price_cents,store.currency) }}</s> {{ money(product.sale_cents,store.currency) }}{% else %}{{ money(product.price_cents,store.currency) }}{% endif %}</p>{% endif %}
       {% if catalog_only %}<p>Online ordering is currently unavailable.</p>
       {% elif not preview and store.store_open %}
+      <a class="button piece-order-link" href="{{ url_for('order_page', design=code) }}">{{ 'Request a restock' if product.availability == 'Sold out' else 'Request this piece' }} <span aria-hidden="true">↘</span></a>
+      <details class="piece-instagram"><summary>Prefer to enquire on Instagram?</summary>
       <form method="post" action="{{ url_for('cms.prepare_enquiry',slug=product.slug) }}" class="piece-request">
         <input type="hidden" name="csrf" value="{{ csrf }}">
         <input type="hidden" name="enquiry_nonce" value="{{ enquiry_nonce }}">
@@ -51,6 +53,7 @@
         </div>
         <button class="button" type="submit">Enquire on Instagram <span aria-hidden="true">↗</span></button>
       </form>
+      </details>
       {% elif not preview %}<p>The studio is currently closed to new enquiries.</p>{% endif %}
       {% if not preview and not catalog_only %}<form method="post" action="{{ url_for('toggle_saved',code=code) }}" class="piece-save">
         <input type="hidden" name="csrf" value="{{ csrf }}">

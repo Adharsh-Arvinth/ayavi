@@ -293,6 +293,10 @@ footer>a:last-child{font-size:13px}
 .save-button[aria-pressed=true]{background:var(--green);color:var(--paper)}
 .empty-store{padding:28px 0;font-size:16px}
 .piece-request,.piece-information{max-width:420px}
+.piece-order-link{margin-top:0}
+.piece-instagram{margin-block:16px;max-width:420px}
+.piece-instagram summary{cursor:pointer;font-size:14px}
+.piece-instagram[open] .piece-request{margin-top:12px}
 .piece-request button{border:0;margin-top:11px;width:100%;justify-content:space-between}
 .piece-save{margin:12px 0}
 .piece-color{display:flex;align-items:center;gap:10px}

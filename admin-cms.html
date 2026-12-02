@@ -36,7 +36,7 @@
   <aside class="cms-sidebar">
     <a class="cms-brand" href="/admin"><img src="{{ store.logo_url }}" width="42" height="42" alt="">{{ store.brand }} Studio</a>
     <nav aria-label="Studio navigation">
-      {% for label,path in [('Overview','/admin'),('Products','/admin/products'),('Collections','/admin/collections'),('Inventory','/admin/inventory'),('Media library','/admin/media'),('Homepage','/admin/content'),('Navigation','/admin/navigation'),('Instagram enquiries','/admin/enquiries'),('Store and SEO','/admin/settings'),('Payment planning','/admin/payments'),('Existing orders','/studio-admin')] %}
+      {% for label,path in [('Overview','/admin'),('Orders','/studio-admin'),('Products','/admin/products'),('Collections','/admin/collections'),('Inventory','/admin/inventory'),('Media library','/admin/media'),('Homepage','/admin/content'),('Navigation','/admin/navigation'),('Instagram enquiries','/admin/enquiries'),('Store and SEO','/admin/settings'),('Payment planning','/admin/payments')] %}
       <a href="{{ path }}"{% if request.path==path or (view=='product' and path=='/admin/products') %} aria-current="page"{% endif %}>{{ label }}</a>
       {% endfor %}
     </nav>
@@ -132,7 +132,7 @@
       <label>Images or MP4 videos<input name="files" type="file" accept="image/jpeg,image/png,image/webp,image/avif,video/mp4" multiple required data-upload></label>
       {{ input('Folder','folder','Studio') }}{{ input('Image description','alt') }}
       <label>Replace file (optional)<select name="replace"><option value="">Upload new files</option>{% for file in rows %}<option value="{{ file.id }}">{{ file.title }}</option>{% endfor %}</select></label>
-    </div><p>Up to 8 MB per file and 10 MB per submission. Replacing a file updates every placement using it.</p>
+    </div><p>Up to {{ upload_file_mb }} MB per file and {{ upload_request_mb }} MB per submission. Replacing a file updates every placement using it.</p>
     <div class="cms-upload-preview" data-upload-preview></div><button class="button">Save files</button></form></section>
     <div class="cms-actions"><a href="/admin/media" class="cms-secondary">All folders</a>{% for name in folders %}<a href="{{ url_for('cms.media_library',folder=name) }}" class="cms-secondary">{{ name }}</a>{% endfor %}</div>
     <div class="cms-media-grid">

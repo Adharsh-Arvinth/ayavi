@@ -27,6 +27,8 @@ The first launch writes `admin-setup-code.txt` inside the private data directory
 | `AYAVI_PUBLIC_URL` | Flask | Approved canonical HTTPS origin. Keep empty for private staging. Setting it enables public catalog SEO routes. |
 | `AYAVI_PORT` | Flask | Listen port, default 3000. |
 | `AYAVI_LOCAL_HTTP` | Flask | Set to 1 for local HTTP only. Omit in HTTPS. |
+| `AYAVI_DATABASE_URL` | Flask / Vercel | Server-only PostgreSQL URL for the writable store. Configure verified TLS and a login restricted to the store schema. |
+| `AYAVI_ADMIN_SETUP_CODE` | Flask / Vercel | Optional random secret of at least 32 characters. It enables the one-time owner signup for a new Postgres installation. Remove it after the owner account is created. |
 
 ## Release verification
 
@@ -41,9 +43,13 @@ The last command produces `dist/AYAVI-storefront.zip` without database files, en
 
 ## GitHub and Vercel
 
-Vercel runs `app.py` in read-only catalog mode. It renders the source catalog, photos, lookbook, collection filters, and product details from a fresh temporary database. Account, order, checkout, newsletter, and admin routes are unavailable. It does not load customer data or save submitted information.
+Vercel runs `app.py`. Without `AYAVI_DATABASE_URL`, the entry point serves the source catalog, photos, lookbook, filters, and product pages from a temporary database with write routes disabled. With a database URL and a stable signing secret, it enables customer accounts, order requests, and the Studio.
 
-The full storefront uses `server.py` and SQLite on a persistent volume. Use one active Flask origin per database. To run the full storefront across multiple instances or fully on Vercel, migrate to a managed database and object storage first.
+For a fresh managed PostgreSQL deployment, give a dedicated login ownership of a private `ayavi` schema and set its default `search_path` to `ayavi`. The schema must be outside Supabase's exposed Data API schemas. Do not grant URL access to browser clients or reuse a database owner credential. For an isolated preview, provision a separate login and `ayavi_preview` schema, and configure separate signing and setup secrets. Use the provider's session pooler and verify TLS on the database URL. Enter the credentials as protected Vercel environment variables. A Vercel deployment needs a new build to pick up environment changes.
+
+After release, the owner can redeem the private setup code at `/studio-admin/setup` and choose their own email and password. Subsequent setup requests return 404. The code should then be removed from Vercel. Verify that a customer can send an order request from a product page and see its status in their profile. Verify that the customer cannot access Studio routes. Keep regular backups of the managed database. A new PostgreSQL database starts with the committed catalog. Migrating records from an existing SQLite database is a separate data operation.
+
+The Docker release can also use `server.py` and SQLite on a persistent volume. Use one active Flask origin per SQLite database.
 
 After reviewing and authorizing publication:
 

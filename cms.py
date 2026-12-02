@@ -159,8 +159,8 @@ def copy_revision(db, source, stage):
         db.execute('DELETE FROM cms_product_revisions WHERE id=?', (destination['id'],))
     names = ','.join(PRODUCT_FIELDS)
     marks = ','.join('?' for _ in PRODUCT_FIELDS)
-    revision = db.execute(f'INSERT INTO cms_product_revisions(code,stage,{names}) VALUES (?,?,{marks})',
-                          (source['code'], stage, *(source[key] for key in PRODUCT_FIELDS))).lastrowid
+    revision = db.execute(f'INSERT INTO cms_product_revisions(code,stage,{names}) VALUES (?,?,{marks}) RETURNING id',
+                          (source['code'], stage, *(source[key] for key in PRODUCT_FIELDS))).fetchone()['id']
     db.execute("""INSERT INTO cms_variants(revision_id,sku,size,color,stock)
                   SELECT ?,sku,size,color,stock FROM cms_variants WHERE revision_id=?""", (revision, source['id']))
     db.execute("""INSERT INTO cms_gallery(revision_id,media_id,position)
@@ -196,16 +196,16 @@ def initialize(app, db_callback, originals, posts, sizes):
                        (code, original['slug'], original['post_date'] + ' 00:00:00'))
             category = original['category']
             category_slug = category.lower().replace(' ', '-')
-            db.execute('INSERT OR IGNORE INTO cms_collections(slug,name,description,visible) VALUES (?,?,?,1)',
+            db.execute('INSERT INTO cms_collections(slug,name,description,visible) VALUES (?,?,?,1) ON CONFLICT DO NOTHING',
                        (category_slug, category, ''))
             collection = db.execute('SELECT id FROM cms_collections WHERE slug=?', (category_slug,)).fetchone()['id']
             revision_id = db.execute("""
                 INSERT INTO cms_product_revisions
                 (code,stage,name,description,fabric,care,specifications,color,category,availability,
                  featured,new_arrival,seo_title,seo_description,source)
-                VALUES (?,'draft',?,?,?,'','',?,?,'Sold out',1,1,'','',?)
+                VALUES (?,'draft',?,?,?,'','',?,?,'Sold out',1,1,'','',?) RETURNING id
             """, (code, original['name'], original['description'], original['fabric'], original['color'], category,
-                  f'https://www.instagram.com/p/{code}/')).lastrowid
+                  f'https://www.instagram.com/p/{code}/')).fetchone()['id']
             db.executemany('INSERT INTO cms_variants(revision_id,sku,size,color,stock) VALUES (?,?,?,?,0)',
                            [(revision_id, f"{original['slug'].upper()}-{size}", size, original['color']) for size in sizes])
             db.execute('INSERT INTO cms_assignments VALUES (?,?)', (revision_id, collection))
@@ -216,7 +216,8 @@ def initialize(app, db_callback, originals, posts, sizes):
                            (media_id, f"{original['name']} {index + 1}", original['description'],
                             'Original collection', '/' + path.lstrip('/'), 'image/webp', width, height))
                 db.execute('INSERT INTO cms_gallery VALUES (?,?,?)', (revision_id, media_id, index))
-            for photo in db.execute('SELECT * FROM photos WHERE design=? ORDER BY rowid', (code,)).fetchall():
+            photo_order = 'id' if app.extensions['ayavi_postgres'] else 'rowid'
+            for photo in db.execute(f'SELECT * FROM photos WHERE design=? ORDER BY {photo_order}', (code,)).fetchall():
                 media_id = 'legacy-' + photo['id']
                 db.execute('INSERT INTO cms_library VALUES (?,?,?,?,NULL,?,?,?,?)',
                            (media_id, photo['alt'], photo['alt'], 'Studio uploads', photo['data'],
@@ -245,10 +246,11 @@ def products(stage='live'):
     if stage in cache:
         return cache[stage]
     db = connection()
-    rows = db.execute("""
+    sort = 'products.created DESC, products.code' if current_app.extensions['ayavi_postgres'] else 'products.rowid'
+    rows = db.execute(f"""
         SELECT revisions.*, products.slug, products.created AS post_date
         FROM cms_products products JOIN cms_product_revisions revisions ON revisions.code=products.code
-        WHERE revisions.stage=? AND products.archived=0 ORDER BY products.rowid
+        WHERE revisions.stage=? AND products.archived=0 ORDER BY {sort}
     """, (stage,)).fetchall()
     output = {}
     for row in rows:
@@ -361,6 +363,9 @@ def product_form():
 
 def save_product(code, existing):
     values, variants, media_ids, collections = product_form()
+    if any(not item.isascii() or not item.isdecimal() or len(item) > 9 for item in collections):
+        raise ValueError('A selected collection is invalid.')
+    collections = [int(item) for item in collections]
     db = connection()
     with db:
         db.execute('BEGIN IMMEDIATE')
@@ -408,6 +413,8 @@ def dashboard():
     studio_only()
     db = connection()
     metrics = {
+        'New website orders': db.execute("SELECT count(*) FROM orders WHERE status='Submitted'").fetchone()[0]
+                              + db.execute("SELECT count(*) FROM shopping_requests WHERE status='Submitted'").fetchone()[0],
         'Published products': len(products()),
         'Product drafts': db.execute("""
             SELECT count(*) FROM cms_product_revisions r JOIN cms_products p ON r.code=p.code
@@ -553,11 +560,13 @@ def collection_editor():
         try:
             slug, name, description = valid_slug('slug'), field('name', 100, True), field('description', 900)
             collection_id = field('id', 14)
+            if collection_id and (not collection_id.isascii() or not collection_id.isdecimal() or len(collection_id) > 9):
+                raise ValueError('Invalid collection.')
             visible = int('visible' in request.form)
             with db:
                 if collection_id:
                     changed = db.execute('UPDATE cms_collections SET name=?,slug=?,description=?,visible=? WHERE id=?',
-                                         (name, slug, description, visible, collection_id)).rowcount
+                                         (name, slug, description, visible, int(collection_id))).rowcount
                     if not changed:
                         abort(404)
                 else:
@@ -575,8 +584,9 @@ def collection_editor():
 
 def decode_upload(upload: FileStorage) -> tuple[bytes, str, int, int]:
     data = upload.read()
-    if not data or len(data) > 8 * 1024 * 1024:
-        raise ValueError('Use files smaller than 8 MB.')
+    limit_mb = current_app.config['MAX_UPLOAD_FILE_MB']
+    if not data or len(data) > limit_mb * 1024 * 1024:
+        raise ValueError(f'Use files smaller than {limit_mb} MB.')
     # Keep upload responses non-executable. Browsers decode the validated MP4 container as video.
     if len(data) >= 28 and data[4:8] == b'ftyp' and upload.mimetype == 'video/mp4':
         size = int.from_bytes(data[:4], 'big')

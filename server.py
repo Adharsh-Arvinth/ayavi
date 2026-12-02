@@ -30,6 +30,14 @@ from catalog import PRODUCT_SIZES, PRODUCTS, REQUEST_SIZES
 
 ROOT = Path(__file__).resolve().parent
 CATALOG_ONLY = os.environ.get('AYAVI_CATALOG_ONLY') == '1'
+ON_VERCEL = os.environ.get('VERCEL') == '1'
+DATABASE_URL = '' if CATALOG_ONLY else os.environ.get('AYAVI_DATABASE_URL', '')
+if DATABASE_URL:
+    from database import IntegrityError, PostgresDatabase
+    if len(os.environ.get('AYAVI_SECRET_KEY', '')) < 32:
+        raise RuntimeError('Persistent deployments require AYAVI_SECRET_KEY.')
+else:
+    IntegrityError = sqlite3.IntegrityError
 PRIVATE = Path(os.environ.get('AYAVI_DATA', ROOT.parent / '.ayavi-private'))
 PRIVATE.mkdir(mode=0o700, parents=True, exist_ok=True)
 
@@ -50,7 +58,8 @@ app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE='Lax',
     PERMANENT_SESSION_LIFETIME=8 * 60 * 60,
-    MAX_CONTENT_LENGTH=10 * 1024 * 1024,
+    MAX_CONTENT_LENGTH=(4 if ON_VERCEL else 10) * 1024 * 1024,
+    MAX_UPLOAD_FILE_MB=3 if ON_VERCEL else 8,
 )
 DESIGNS = {**{code: product['name'] for code, product in PRODUCTS.items()}, 'custom': 'Custom piece'}
 SIZES = REQUEST_SIZES
@@ -66,9 +75,12 @@ if PUBLIC_URL and not re.fullmatch(r'https://[a-zA-Z0-9.-]+(?::[0-9]+)?', PUBLIC
 
 def db():
     if 'database' not in g:
-        g.database = sqlite3.connect(PRIVATE / 'ayavi.sqlite3', timeout=10)
-        g.database.row_factory = sqlite3.Row
-        g.database.execute('PRAGMA foreign_keys = ON')
+        if DATABASE_URL:
+            g.database = PostgresDatabase(DATABASE_URL)
+        else:
+            g.database = sqlite3.connect(PRIVATE / 'ayavi.sqlite3', timeout=10)
+            g.database.row_factory = sqlite3.Row
+            g.database.execute('PRAGMA foreign_keys = ON')
     return g.database
 
 @app.teardown_appcontext
@@ -123,7 +135,7 @@ with app.app_context():
             expires INTEGER NOT NULL
         );
     """)
-    if not CATALOG_ONLY and not db().execute("SELECT 1 FROM users WHERE role='admin'").fetchone():
+    if not (CATALOG_ONLY or DATABASE_URL) and not db().execute("SELECT 1 FROM users WHERE role='admin'").fetchone():
         private_secret('admin-setup-code.txt')
 
 @app.before_request
@@ -184,6 +196,8 @@ def template_values():
     return {'csrf': session.get('csrf'), 'designs': display_titles(), 'sizes': SIZES, 'states': STATES,
             'store': cms.site_content(), 'money': cms.money,
             'public_url': PUBLIC_URL, 'catalog_only': CATALOG_ONLY,
+            'upload_file_mb': app.config['MAX_UPLOAD_FILE_MB'],
+            'upload_request_mb': app.config['MAX_CONTENT_LENGTH'] // (1024 * 1024),
             'decode_items': json.loads, 'bag_count': sum(row['quantity'] for row in session.get('bag', []))}
 
 def limit(scope, key, maximum):
@@ -194,7 +208,7 @@ def limit(scope, key, maximum):
         conn.execute('DELETE FROM rate_limits WHERE bucket < ?', (bucket - 1,))
         row = conn.execute("""
             INSERT INTO rate_limits VALUES (?, ?, 1)
-            ON CONFLICT(key) DO UPDATE SET attempts=CASE WHEN bucket=excluded.bucket THEN attempts+1 ELSE 1 END,
+            ON CONFLICT(key) DO UPDATE SET attempts=CASE WHEN rate_limits.bucket=excluded.bucket THEN rate_limits.attempts+1 ELSE 1 END,
             bucket=excluded.bucket RETURNING attempts
         """, (fingerprint, bucket)).fetchone()
     if row['attempts'] > maximum:
@@ -236,7 +250,7 @@ def sign_in(user_id, version=0):
         session['bag'] = bag
     if favourites:
         with db():
-            db().executemany('INSERT OR IGNORE INTO wishlist VALUES (?,?)',
+            db().executemany('INSERT INTO wishlist VALUES (?,?) ON CONFLICT DO NOTHING',
                              [(user_id, code) for code in favourites if code in cms.products()])
     session.update(sid=secrets.token_urlsafe(32), version=version, csrf=secrets.token_urlsafe(32))
     now = int(time.time())
@@ -291,7 +305,7 @@ def home():
 def assets(name):
     return send_from_directory(ROOT / 'assets', name, max_age=86400)
 
-@app.get('/<any("style.css","app.js","collection.js","order.js","shop.js","photo-viewer.js","admin-cms.js","instagram-enquiry.js","AYAVI-website.zip","ayavi-catalog-images.zip"):name>')
+@app.get('/<any("style.css","app.js","collection.js","order.js","shop.js","photo-viewer.js","admin-cms.js","instagram-enquiry.js"):name>')
 def public_file(name):
     return send_from_directory(ROOT, name)
 
@@ -341,12 +355,12 @@ def register():
         name, email, password = field('name', 100), email_field(), new_password()
         try:
             with db():
-                cursor = db().execute('INSERT INTO users(name,email,password) VALUES (?,?,?)',
-                                      (name, email, generate_password_hash(password)))
-        except sqlite3.IntegrityError:
+                user = db().execute('INSERT INTO users(name,email,password) VALUES (?,?,?) RETURNING id',
+                                    (name, email, generate_password_hash(password))).fetchone()
+        except IntegrityError:
             flash('Could not create an account with that email. Try signing in.')
         else:
-            sign_in(cursor.lastrowid)
+            sign_in(user['id'])
             return redirect(after_sign_in(), code=303)
     return render_account('Create your account', 'register')
 
@@ -441,10 +455,12 @@ def order_page():
 def setup_admin():
     if admin_exists():
         abort(404)
+    expected = os.environ.get('AYAVI_ADMIN_SETUP_CODE', '') if DATABASE_URL else private_secret('admin-setup-code.txt')
+    if len(expected) < 32:
+        abort(404)
     if request.method == 'POST':
         limit('admin-setup', request.remote_addr, 10)
         code = field('code', 100)
-        expected = private_secret('admin-setup-code.txt')
         if not hmac.compare_digest(code.encode(), expected.encode()):
             abort(403, 'Setup code did not match.')
         conn = db()
@@ -453,12 +469,12 @@ def setup_admin():
             if admin_exists():
                 abort(404)
             try:
-                cursor = conn.execute("INSERT INTO users(name,email,password,role) VALUES (?,?,?,'admin')",
-                                      (field('name', 100), email_field(), generate_password_hash(new_password())))
-            except sqlite3.IntegrityError:
+                user = conn.execute("INSERT INTO users(name,email,password,role) VALUES (?,?,?,'admin') RETURNING id",
+                                    (field('name', 100), email_field(), generate_password_hash(new_password()))).fetchone()
+            except IntegrityError:
                 abort(400, 'Use a separate email address for the studio account.')
         (PRIVATE / 'admin-setup-code.txt').unlink(missing_ok=True)
-        sign_in(cursor.lastrowid)
+        sign_in(user['id'])
         return redirect(url_for('cms.dashboard'), code=303)
     return render_account('Set up the studio account', 'setup')
 
@@ -469,7 +485,7 @@ def admin_dashboard():
         SELECT orders.*,users.name,users.email FROM orders
         JOIN users ON users.id=orders.user_id ORDER BY orders.id DESC
     """).fetchall()
-    photos = db().execute('SELECT id,design,alt FROM photos ORDER BY rowid DESC').fetchall()
+    photos = db().execute('SELECT id,design,alt FROM photos ORDER BY ' + ('id' if DATABASE_URL else 'rowid') + ' DESC').fetchall()
     batches = db().execute('SELECT * FROM shopping_requests ORDER BY created DESC').fetchall()
     messages = db().execute('SELECT * FROM support_messages WHERE resolved=0 ORDER BY id DESC').fetchall()
     subscribers = db().execute('SELECT email,created FROM subscribers ORDER BY created DESC').fetchall()
@@ -572,7 +588,7 @@ def toggle_saved(code):
             if code in codes:
                 db().execute('DELETE FROM wishlist WHERE user_id=? AND code=?', (g.user['id'], code))
             else:
-                db().execute('INSERT OR IGNORE INTO wishlist VALUES (?,?)', (g.user['id'], code))
+                db().execute('INSERT INTO wishlist VALUES (?,?) ON CONFLICT DO NOTHING', (g.user['id'], code))
     else:
         codes.symmetric_difference_update({code})
         session['favourites'] = sorted(codes)
@@ -753,7 +769,7 @@ def support():
         action = field('action', 16)
         with db():
             if action == 'subscribe' and request.form.get('consent') == 'yes':
-                db().execute('INSERT OR IGNORE INTO subscribers(email) VALUES (?)', (email,))
+                db().execute('INSERT INTO subscribers(email) VALUES (?) ON CONFLICT DO NOTHING', (email,))
                 flash('Your request to receive AYAVI updates was saved.')
             elif action == 'contact':
                 db().execute('INSERT INTO support_messages(name,email,message) VALUES (?,?,?)',
@@ -814,10 +830,12 @@ def sitemap():
 @app.errorhandler(413)
 @app.errorhandler(429)
 def show_error(error):
-    message = 'Photos must be smaller than 10 MB.' if error.code == 413 else error.description
+    limit_mb = app.config['MAX_CONTENT_LENGTH'] // (1024 * 1024)
+    message = f'The upload must be smaller than {limit_mb} MB.' if error.code == 413 else error.description
     return render_account(str(error.code), 'error', error_message=message), error.code
 
-app.extensions.update(ayavi_limit=limit, ayavi_integrity_error=sqlite3.IntegrityError,
+app.extensions.update(ayavi_limit=limit, ayavi_integrity_error=IntegrityError,
+                      ayavi_postgres=bool(DATABASE_URL),
                       ayavi_render_home=render_home, ayavi_render_product=render_product)
 with app.app_context():
     cms.initialize(app, db, PRODUCTS, BASE_POSTS, PRODUCT_SIZES)
