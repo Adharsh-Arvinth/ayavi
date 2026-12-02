@@ -67,6 +67,8 @@ if (screenshots) mkdirSync(screenshots, { recursive: true });
     await owner.getByRole('button', { name: 'Publish saved draft' }).click();
     await owner.getByText('Product updated.', { exact: true }).waitFor();
     await visitor.goto(origin + '/pieces/browser-verification');
+    assert.ok(await visitor.getByRole('link', { name: 'Request this piece' }).isVisible());
+    await visitor.getByText('Prefer to enquire on Instagram?', { exact: true }).click();
     await visitor.locator('#piece-variant').selectOption('BROWSER-01');
     await visitor.locator('#piece-quantity').selectOption('2');
     await visitor.getByRole('button', { name: 'Enquire on Instagram' }).click();
