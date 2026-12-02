@@ -2,19 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ 'Saved designs' if wishlist_page else 'The collection' }} | AYAVI</title>
-<meta name="description" content="Explore AYAVI’s original Kota, Tussar and Chanderi sets, with sizes XXS to XXL.">
-{% if public_url and not wishlist_page %}<link rel="canonical" href="{{ public_url }}/shop"><meta property="og:title" content="The AYAVI collection"><meta property="og:image" content="{{ public_url }}/assets/instagram/DgUCJYjkyoT-01.webp">{% endif %}
+<title>{{ 'Saved designs' if wishlist_page else 'The collection' }} | {{ store.brand }}</title>
+<meta name="description" content="{{ store.seo_description }}">
+{% if public_url and not wishlist_page %}<link rel="canonical" href="{{ public_url }}/shop"><meta property="og:title" content="The {{ store.brand }} collection"><meta property="og:image" content="{{ public_url }}/assets/instagram/DgUCJYjkyoT-01.webp">{% endif %}
 <link rel="stylesheet" href="/style.css?v=editorial-3">
 <script src="/shop.js?v=editorial" defer></script>
-<link rel="icon" type="image/webp" href="/assets/ayavi-logo.webp">
+<link rel="icon" type="image/webp" href="{{ store.favicon_url }}">
 </head>
 <body>
 {% include 'site-header.html' %}
 <main class="editorial-page" id="main-content">
   <header class="editorial-heading">
     <h1>{{ 'Saved designs' if wishlist_page else 'The collection' }}</h1>
-    <p>{{ 'Keep the pieces you’d like to come back to.' if wishlist_page else 'Three original AYAVI sets, from ivory Kota to yellow Chanderi.' }}</p>
+    <p>{{ 'Keep the pieces you’d like to come back to.' if wishlist_page else 'Browse designs from the studio.' }}</p>
   </header>
   {% if not wishlist_page %}
   <details class="filter-panel" open data-active="{{ 'true' if request.args.values()|list|select|list else 'false' }}"><summary>Search and filter</summary>
@@ -24,6 +24,7 @@
     {% for label, field, options in [('Category','category',categories),('Color','color',colors),('Listed size','size',product_sizes)] %}
     <div><label for="{{ field }}">{{ label }}</label><select id="{{ field }}" name="{{ field }}"><option value="">All</option>{% for option in options %}<option{% if request.args.get(field) == option %} selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
     {% endfor %}
+    {% if collections %}<div><label for="collection">Collection</label><select id="collection" name="collection"><option value="">All</option>{% for item in collections %}<option value="{{ item.slug }}"{% if request.args.get('collection')==item.slug %} selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></div>{% endif %}
     <div><label for="sort">Sort</label><select id="sort" name="sort"><option value="newest">Newest first</option><option value="name"{% if request.args.get('sort') == 'name' %} selected{% endif %}>Name A–Z</option></select></div>
     <button class="button" type="submit">Apply</button>
   </form></details>

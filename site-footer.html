@@ -1,5 +1,8 @@
 <footer class="site-footer">
-  <a class="brand" href="/" aria-label="AYAVI home"><span>AYAVI</span></a>
-  <nav aria-label="Footer navigation"><a href="/shop">Collection</a><a href="/support">Client services</a><a href="/track">Track a request</a><a href="/support#updates">Studio updates</a></nav>
-  <a href="https://www.instagram.com/ayavi.in/">@ayavi.in ↗</a>
+  <a class="brand" href="/" aria-label="{{ store.brand }} home"><span>{{ store.brand }}</span></a>
+  <nav aria-label="Footer navigation"><a href="/shop">Collection</a><a href="/about">About</a><a href="/support">Client services</a>
+  {% for key,label in [('shipping','Shipping'),('returns','Returns'),('privacy','Privacy'),('terms','Terms')] if store[key] %}<a href="/policies/{{ key }}">{{ label }}</a>{% endfor %}
+  {% if store.social_url %}<a href="{{ store.social_url }}">{{ store.social_label }} ↗</a>{% endif %}</nav>
+  <a href="{{ store.instagram_profile }}">@{{ store.instagram }} ↗</a>
+  {% if store.footer %}<p class="footer-note">{{ store.footer }}</p>{% endif %}
 </footer>

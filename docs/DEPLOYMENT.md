@@ -1,5 +1,6 @@
 # Running and releasing AYAVI
 
+For Phase 2 content management and Instagram enquiry setup, see [Studio handover](STUDIO.md).
 ## Local development
 
 Use Python 3.12. Install the pinned dependencies in a virtual environment.

@@ -1,17 +1,18 @@
 <article class="catalog-card">
   <a class="catalog-image" href="{{ url_for('piece_page',slug=product.slug) }}" aria-label="View {{ product.name }}">
-    <img src="/assets/instagram/{{ product.code }}-01.webp" srcset="/assets/catalog/{{ product.code }}-01-480.webp 480w, /assets/catalog/{{ product.code }}-01-800.webp 800w" sizes="(max-width: 650px) 50vw, (max-width: 900px) 45vw, 32vw" alt="{{ product.description }}" width="800" height="1000" loading="lazy" decoding="async">
-    <img class="catalog-alternate" src="/assets/catalog/{{ product.code }}-02-480.webp" alt="" width="480" height="600" loading="lazy" decoding="async">
+    <img src="{{ '/assets/catalog/' ~ product.code ~ '-01-800.webp' if product.original_primary else product.image }}" {% if product.original_primary %}srcset="/assets/catalog/{{ product.code }}-01-480.webp 480w, /assets/catalog/{{ product.code }}-01-800.webp 800w" sizes="(max-width:650px) 50vw, (max-width:900px) 45vw, 32vw"{% endif %} alt="{{ product.images[0][3] or product.name }}" width="{{ product.images[0][1] }}" height="{{ product.images[0][2] }}" loading="lazy" decoding="async">
+    {% if product.images|length > 1 %}<img class="catalog-alternate" src="{{ '/assets/catalog/' ~ product.code ~ '-02-480.webp' if product.images[1][0]=='/assets/instagram/' ~ product.code ~ '-02.webp' else product.images[1][0] }}" alt="" width="{{ product.images[1][1] }}" height="{{ product.images[1][2] }}" loading="lazy" decoding="async">{% endif %}
   </a>
   <div class="catalog-caption"><div>
     <h2><a href="{{ url_for('piece_page',slug=product.slug) }}">{{ product.name }}</a></h2>
     <p>{{ product.fabric }} · {{ product.color }}</p>
-    <small>Restock requests open</small>
+    <small>{{ product.availability }}{% if product.new_arrival %} · New arrival{% endif %}</small>
+    {% if product.price_cents is not none %}<p>{% if product.sale_cents is not none %}<s>{{ money(product.price_cents,store.currency) }}</s> {{ money(product.sale_cents,store.currency) }}{% else %}{{ money(product.price_cents,store.currency) }}{% endif %}</p>{% endif %}
   </div>
   <form method="post" action="{{ url_for('toggle_saved',code=product.code) }}">
     <input type="hidden" name="csrf" value="{{ csrf }}">
     <input type="hidden" name="origin" value="{{ 'saved' if wishlist_page else 'shop' }}">
-    {% if not wishlist_page %}{% for key in ('q','category','color','size','sort') if request.args.get(key) %}<input type="hidden" name="{{ key }}" value="{{ request.args.get(key) }}">{% endfor %}{% endif %}
+    {% if not wishlist_page %}{% for key in ('q','category','color','size','sort','collection') if request.args.get(key) %}<input type="hidden" name="{{ key }}" value="{{ request.args.get(key) }}">{% endfor %}{% endif %}
     <button class="save-button" type="submit" aria-pressed="{{ 'true' if product.code in saved else 'false' }}" aria-label="{{ 'Remove' if product.code in saved else 'Save' }} {{ product.name }}{{ ' from saved designs' if product.code in saved else '' }}">{{ '♥' if product.code in saved else '♡' }}</button>
   </form></div>
 </article>

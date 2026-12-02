@@ -1,99 +1,94 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="AYAVI is a made-to-order clothing studio. Explore the lookbook, custom orders, and sizing.">
-<title>AYAVI | Made-to-order clothing</title>
-<link rel="preload" as="image" type="image/avif" imagesrcset="/assets/catalog/DgUCJYjkyoT-01-480.avif 480w, /assets/catalog/DgUCJYjkyoT-01-640.avif 640w, /assets/catalog/DgUCJYjkyoT-01-800.avif 800w" imagesizes="(max-width:650px) 80vw, 46vw" fetchpriority="high">
-<link rel="stylesheet" href="/style.css?v=editorial-4">
-<script src="/photo-viewer.js?v=editorial" defer></script>
-<script src="/app.js?v=editorial-2" defer></script>
-{% if public_url %}
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="{{ store.seo_description }}">
+<title>{{ store.seo_title or store.brand }}</title>
+<link rel="icon" href="{{ store.favicon_url }}">
+<link rel="stylesheet" href="/style.css?v=studio-2-1">
+<script src="/photo-viewer.js?v=studio-2" defer></script><script src="/app.js?v=studio-2" defer></script>
+{% if public_url and not preview %}
 <link rel="canonical" href="{{ public_url }}/">
-<meta property="og:title" content="AYAVI | Made to order">
-<meta property="og:description" content="Discover the original AYAVI collection of Kota, Tussar and Chanderi sets.">
-<meta property="og:image" content="{{ public_url }}/assets/instagram/DgUCJYjkyoT-01.webp">
+<meta property="og:title" content="{{ store.seo_title or store.brand }}">
+<meta property="og:description" content="{{ store.seo_description }}">
+<meta property="og:image" content="{{ public_url ~ (featured[0].image if featured and featured[0].image else store.logo_url) }}">
 <meta property="og:url" content="{{ public_url }}/">
-<script type="application/ld+json">{{ {'@context':'https://schema.org','@type':'Organization','name':'AYAVI','url':public_url,'logo':public_url ~ '/assets/ayavi-logo.webp','sameAs':['https://www.instagram.com/ayavi.in/']}|tojson }}</script>
+<script type="application/ld+json">{{ {'@context':'https://schema.org','@type':'Organization','name':store.brand,'url':public_url,'logo':public_url ~ store.logo_url,'sameAs':[store.instagram_profile]}|tojson }}</script>
 {% endif %}
-<link rel="icon" type="image/webp" href="/assets/ayavi-logo.webp">
 </head>
 <body>
+{% if preview %}<p class="preview-bar">Draft storefront preview <a href="/admin/content">Back to the editor</a></p>{% endif %}
 {% include 'site-header.html' %}
 <main id="main-content">
+{% for section in store.sections if section.visible %}
+  {% if section.key=='hero' %}
   <section class="hero campaign" aria-labelledby="hero-title">
     <div class="intro">
-      <p class="label"><span></span> The AYAVI collection</p>
-      <h1 id="hero-title">Soft by<br><i>nature.</i></h1>
-      <p class="lede">Kota, Tussar and Chanderi sets for the days you want to dress up a little.</p>
-      <a class="button" href="/shop">Explore the collection <span aria-hidden="true">↘</span></a>
+      <p class="label"><span></span> The {{ store.brand }} collection</p>
+      <h1 id="hero-title">{% if section.heading=='Soft by nature.' %}Soft by<br><i>nature.</i>{% else %}{{ section.heading }}{% endif %}</h1>
+      {% if section.subtitle %}<p class="lede">{{ section.subtitle }}</p>{% endif %}
+      {% if section.cta %}<a class="button" href="{{ section.url }}">{{ section.cta }} <span aria-hidden="true">↘</span></a>{% endif %}
     </div>
-    <section class="art hero-showcase" aria-label="Featured designs">
-      <div class="perspective">
-        <div class="stack">
-          <div class="back" aria-hidden="true"></div>
-          <div class="showcase-slides">
-            {% for post in posts %}
-            {% set code = post.path.split('/')[1] %}
-            {% set slug, fabric = pieces_by_code[code] %}
-            <a class="showcase-slide{% if loop.first %} is-current{% endif %}" href="{{ url_for('piece_page',slug=slug) }}"{% if not loop.first %} inert{% endif %}>
-              <span class="photograph"><picture>
-                {% if loop.first %}<source type="image/avif" srcset="/assets/catalog/{{ code }}-01-480.avif 480w, /assets/catalog/{{ code }}-01-640.avif 640w, /assets/catalog/{{ code }}-01-800.avif 800w" sizes="(max-width:650px) 80vw, 46vw">{% endif %}
-                <img src="/assets/catalog/{{ code }}-01-{{ 800 if loop.first else 640 }}.webp"
-                {% if loop.first %}srcset="/assets/catalog/{{ code }}-01-480.webp 480w, /assets/catalog/{{ code }}-01-640.webp 640w, /assets/catalog/{{ code }}-01-800.webp 800w" sizes="(max-width:650px) 80vw, 46vw" fetchpriority="high"
-                {% else %}decoding="async" fetchpriority="low"{% endif %} alt="">
-              </picture></span>
-              <span class="photo-tag">{{ designs[code] }}</span>
-              <span class="sr-only"> · View {{ fabric }}</span>
-            </a>
-            {% endfor %}
-          </div>
-        </div>
-      </div>
-    </section>
+    {% if section.image or featured %}
+    <section class="art hero-showcase" aria-label="Featured designs"><div class="perspective"><div class="stack">
+      <div class="back" aria-hidden="true"></div><div class="showcase-slides">
+      {% if section.image %}
+      <a class="showcase-slide is-current" href="{{ section.url or '/shop' }}">
+        <span class="photograph"><img src="{{ section.image[0] }}" alt="{{ section.image[3] }}" fetchpriority="high"></span>
+      </a>
+      {% else %}{% for product in featured if product.image %}
+      <a class="showcase-slide{% if loop.first %} is-current{% endif %}" href="{{ url_for('cms.preview_product',code=product.code) if preview else url_for('piece_page',slug=product.slug) }}"{% if not loop.first %} inert{% endif %}>
+        <span class="photograph"><picture>
+          {% if loop.first and product.code=='DgUCJYjkyoT' and product.original_primary %}<source type="image/avif" srcset="/assets/catalog/{{ product.code }}-01-480.avif 480w, /assets/catalog/{{ product.code }}-01-640.avif 640w, /assets/catalog/{{ product.code }}-01-800.avif 800w" sizes="(max-width:650px) 80vw, 46vw">{% endif %}
+          <img src="{{ '/assets/catalog/' ~ product.code ~ '-01-800.webp' if product.original_primary else product.image }}" {% if product.original_primary %}srcset="/assets/catalog/{{ product.code }}-01-480.webp 480w, /assets/catalog/{{ product.code }}-01-800.webp 800w" sizes="(max-width:650px) 80vw, 46vw"{% endif %} alt="" fetchpriority="{{ 'high' if loop.first else 'low' }}">
+        </picture></span><span class="photo-tag">{{ product.name }}</span><span class="sr-only"> · View {{ product.fabric or 'design' }}</span>
+      </a>
+      {% endfor %}{% endif %}
+      </div></div></div></section>
+    {% endif %}
   </section>
+  {% elif section.key=='lookbook' %}
   <section class="lookbook" id="lookbook" aria-labelledby="lookbook-title">
-    <div class="section-head social-head">
-      <h2 id="lookbook-title">The lookbook</h2><a class="text-link" href="/shop">Browse the collection ↗</a>
-    </div>
+    <div class="section-head social-head"><h2 id="lookbook-title">{{ section.heading }}</h2>{% if section.cta %}<a class="text-link" href="{{ section.url }}">{{ section.cta }} ↗</a>{% endif %}</div>
+    {% if section.subtitle %}<p class="section-description">{{ section.subtitle }}</p>{% endif %}
+    {% if section.image %}<img class="cms-banner-image" src="{{ section.image[0] }}" alt="{{ section.image[3] }}" width="{{ section.image[1] }}" height="{{ section.image[2] }}" loading="lazy">{% endif %}
     <ul id="gallery" class="gallery">
-      {% for post in posts if post.images %}
-      {% set code = post.path.split('/')[1] %}
-      {% set piece = pieces_by_code.get(code) %}
-      {% set title = designs[code] %}
-      {% set source = 'https://www.instagram.com/' ~ post.path ~ '/' %}
-      {% set cover = post.images[0] %}
-      <li data-photo-group="{{ {'title': title, 'images': post.images, 'source': source}|tojson|forceescape }}">
-        <a class="gallery-photo" data-photo-index="0" href="{{ url_for('piece_page', slug=piece[0]) }}" aria-label="View {{ title }} photos">
-          <img src="/assets/catalog/{{ code }}-01-800.webp" srcset="/assets/catalog/{{ code }}-01-480.webp 480w, /assets/catalog/{{ code }}-01-800.webp 800w" sizes="(max-width:650px) 48vw, (max-width:900px) 45vw, 31vw" width="{{ cover[1] }}" height="{{ cover[2] }}" alt="{{ title }}" loading="lazy">
-          {% if post.images|length > 1 %}
-          {% set alternate = post.images[1] %}
-          <img class="gallery-alternate" src="/assets/catalog/{{ code }}-02-480.webp" width="{{ alternate[1] }}" height="{{ alternate[2] }}" alt="" loading="lazy">
-          {% endif %}
-          <span>{{ post.images|length }} photos</span>
+      {% for product in products if product.images %}
+      {% set target = url_for('cms.preview_product',code=product.code) if preview else url_for('piece_page',slug=product.slug) %}
+      {% set cover = product.images[0] %}
+      <li data-photo-group="{{ {'title': product.name, 'images': product.images, 'source': product.source}|tojson|forceescape }}">
+        <a class="gallery-photo" data-photo-index="0" href="{{ target }}" aria-label="View {{ product.name }} photos">
+          <img src="{{ '/assets/catalog/' ~ product.code ~ '-01-800.webp' if product.original_primary else cover[0] }}" {% if product.original_primary %}srcset="/assets/catalog/{{ product.code }}-01-480.webp 480w, /assets/catalog/{{ product.code }}-01-800.webp 800w" sizes="(max-width:650px) 48vw, (max-width:900px) 45vw, 31vw"{% endif %}
+            width="{{ cover[1] }}" height="{{ cover[2] }}" alt="{{ cover[3] or product.name }}" loading="lazy">
+          {% if product.images|length > 1 %}{% set alternate = product.images[1] %}<img class="gallery-alternate" src="{{ '/assets/catalog/' ~ product.code ~ '-02-480.webp' if alternate[0]=='/assets/instagram/' ~ product.code ~ '-02.webp' else alternate[0] }}" width="{{ alternate[1] }}" height="{{ alternate[2] }}" alt="" loading="lazy">{% endif %}
+          <span>{{ product.images|length }} photos</span>
         </a>
-        <div class="gallery-details">
-          <h3>{{ title }}</h3>
-          <p>{{ piece[1] }} · Sold out</p><a href="{{ url_for('piece_page', slug=piece[0]) }}">View this piece ↗</a>
-          <a href="{{ source }}">Instagram ↗</a>
-        </div>
+        <div class="gallery-details"><h3>{{ product.name }}</h3><p>{{ product.fabric }}{% if product.fabric %} · {% endif %}{{ product.availability }}</p>
+          <a href="{{ target }}">View this piece ↗</a></div>
       </li>
       {% endfor %}
     </ul>
   </section>
-  {% include 'photo-dialog.html' %}
+  {% elif section.key=='story' %}
   <section id="studio" class="studio studio-editorial">
-    <img src="/assets/catalog/Dfv5y0ak-ak-02-800.webp" alt="Manjal Veyil Chanderi set in soft yellow" width="640" height="800" loading="lazy">
-    <div><p class="eyebrow">The studio</p><h2>Made for you.</h2>
-    <p>AYAVI began with three years of planning and a simple aim: clothing that feels good on an ordinary day and special enough to dress up in.</p>
+    <img src="{{ section.image[0] if section.image else '/assets/catalog/Dfv5y0ak-ak-02-800.webp' }}" alt="{{ section.image[3] if section.image else 'Manjal Veyil Chanderi set in soft yellow' }}" width="640" height="800" loading="lazy">
+    <div><p class="eyebrow">The studio</p><h2>{{ section.heading }}</h2><p>{{ section.subtitle }}</p>
     <div class="highlights">
-      <a href="/order.html?design=custom"><span>Ask about a custom piece</span><span aria-hidden="true">↗</span></a>
+      {% if section.cta %}<a href="{{ section.url }}"><span>{{ section.cta }}</span><span aria-hidden="true">↗</span></a>{% endif %}
+      <a href="/about"><span>About {{ store.brand }}</span><span aria-hidden="true">↗</span></a>
       <a href="/support"><span>Fit, delivery and client services</span><span aria-hidden="true">↗</span></a>
-      <a href="/support#updates"><span>Get studio updates</span><span aria-hidden="true">↗</span></a>
     </div></div>
   </section>
+  {% elif section.key=='banner' %}
+  <section class="cms-public-banner">
+    {% if section.image %}<img class="cms-banner-image" src="{{ section.image[0] }}" width="{{ section.image[1] }}" height="{{ section.image[2] }}" alt="{{ section.image[3] }}" loading="lazy">{% endif %}
+    <h2>{{ section.heading }}</h2>{% if section.subtitle %}<p>{{ section.subtitle }}</p>{% endif %}
+    {% if section.cta %}<a class="button" href="{{ section.url }}">{{ section.cta }}</a>{% endif %}
+  </section>
+  {% endif %}
+{% endfor %}
 </main>
+{% include 'photo-dialog.html' %}
 {% include 'site-footer.html' %}
 </body>
 </html>

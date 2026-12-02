@@ -25,7 +25,8 @@ from flask import (
 from PIL import Image, ImageOps, UnidentifiedImageError
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from catalog import BY_SLUG, PRODUCT_SIZES, PRODUCTS, REQUEST_SIZES
+import cms
+from catalog import PRODUCT_SIZES, PRODUCTS, REQUEST_SIZES
 
 ROOT = Path(__file__).resolve().parent
 PRIVATE = Path(os.environ.get('AYAVI_DATA', ROOT.parent / '.ayavi-private'))
@@ -51,7 +52,6 @@ app.config.update(
     MAX_CONTENT_LENGTH=10 * 1024 * 1024,
 )
 DESIGNS = {**{code: product['name'] for code, product in PRODUCTS.items()}, 'custom': 'Custom piece'}
-PIECES = {slug: (product['code'], product['fabric']) for slug, product in BY_SLUG.items()}
 SIZES = REQUEST_SIZES
 STATES = ('Submitted', 'Under review', 'Confirmed', 'In production', 'Dispatched', 'Closed')
 DUMMY_PASSWORD = generate_password_hash(secrets.token_urlsafe(32))
@@ -156,9 +156,11 @@ def protect(response):
     )
     if not PUBLIC_URL or request.endpoint not in ('home', 'piece_page', 'shop', 'sitemap', 'robots'):
         response.headers['X-Robots-Tag'] = 'noindex, nofollow'
+    if request.path.startswith('/admin'):
+        response.headers['Content-Security-Policy'] = response.headers['Content-Security-Policy'].replace("img-src 'self' data:", "img-src 'self' data: blob:")
     if request.endpoint == 'home' and not g.user:
         response.headers['Cache-Control'] = 'no-cache'
-    elif not request.path.startswith(('/assets/', '/media/')):
+    elif not request.path.startswith(('/assets/', '/media/', '/catalog-media/')):
         response.headers['Cache-Control'] = 'no-store'
     return response
 
@@ -166,7 +168,8 @@ def protect(response):
 def template_values():
     if 'csrf' not in session and request.endpoint != 'home':
         session['csrf'] = secrets.token_urlsafe(32)
-    return {'csrf': session.get('csrf'), 'designs': DESIGNS, 'sizes': SIZES, 'states': STATES,
+    return {'csrf': session.get('csrf'), 'designs': display_titles(), 'sizes': SIZES, 'states': STATES,
+            'store': cms.site_content(), 'money': cms.money,
             'public_url': PUBLIC_URL, 'decode_items': json.loads, 'bag_count': sum(row['quantity'] for row in session.get('bag', []))}
 
 def limit(scope, key, maximum):
@@ -220,7 +223,7 @@ def sign_in(user_id, version=0):
     if favourites:
         with db():
             db().executemany('INSERT OR IGNORE INTO wishlist VALUES (?,?)',
-                             [(user_id, code) for code in favourites if code in PRODUCTS])
+                             [(user_id, code) for code in favourites if code in cms.products()])
     session.update(sid=secrets.token_urlsafe(32), version=version, csrf=secrets.token_urlsafe(32))
     now = int(time.time())
     with db():
@@ -243,37 +246,45 @@ def admin_only():
 def admin_exists():
     return db().execute("SELECT 1 FROM users WHERE role='admin'").fetchone()
 
+def display_titles():
+    rows = db().execute("""
+        SELECT code,name FROM cms_product_revisions WHERE stage='draft'
+        UNION ALL SELECT code,name FROM cms_product_revisions WHERE stage='live'
+    """)
+    return {**DESIGNS, **{row['code']: row['name'] for row in rows}}
+
+
+def render_home(stage='live'):
+    site = cms.site_content(stage)
+    catalog = cms.products(stage)
+    featured = [catalog[code] for code in site['featured_products'] if code in catalog]
+    if not featured and site['featured_collection']:
+        featured = [item for item in catalog.values()
+                    if any(row['slug'] == site['featured_collection'] for row in item['collections'])]
+    if not featured:
+        featured = [item for item in catalog.values() if item['featured']] or list(catalog.values())
+    return render_template('index.html', store=site, products=catalog.values(), featured=featured[:6],
+                           preview=stage == 'draft')
+
+
 @app.get('/')
 @app.get('/index.html')
 def home():
-    pieces_by_code = {code: (slug, fabric) for slug, (code, fabric) in PIECES.items()}
-    return render_template('index.html', posts=lookbook_posts(),
-                           pieces_by_code=pieces_by_code)
+    return render_home()
+
 
 @app.get('/assets/<path:name>')
 def assets(name):
     return send_from_directory(ROOT / 'assets', name, max_age=86400)
 
-@app.get('/<any("style.css","app.js","collection.js","order.js","shop.js","photo-viewer.js","AYAVI-website.zip","ayavi-catalog-images.zip"):name>')
+@app.get('/<any("style.css","app.js","collection.js","order.js","shop.js","photo-viewer.js","admin-cms.js","instagram-enquiry.js","AYAVI-website.zip","ayavi-catalog-images.zip"):name>')
 def public_file(name):
     return send_from_directory(ROOT, name)
 
 def lookbook_posts():
-    posts = {post['path']: post for post in BASE_POSTS}
-    collection = {}
-    for code, product in PRODUCTS.items():
-        post = posts[f'p/{code}']
-        cover = posts[f"reel/{product['reel']}"]['images'][0]
-        collection[code] = {
-            **post,
-            'images': [*post['images'], [*cover[:3], f"{DESIGNS[code]} campaign still"]],
-        }
-    uploads = db().execute('SELECT id,design,alt,width,height FROM photos ORDER BY rowid DESC')
-    for photo in uploads:
-        collection[photo['design']]['images'].append(
-            [url_for('media', photo_id=photo['id']), photo['width'], photo['height'], photo['alt']]
-        )
-    return list(collection.values())
+    return [{'path': f'p/{item["code"]}', 'type': 'Photo', 'images': item['images'], 'source': item['source']}
+            for item in cms.products().values()]
+
 
 @app.get('/instagram.js')
 def lookbook_data():
@@ -293,7 +304,7 @@ def login():
     admin = request.path.startswith('/studio-admin/')
     title = 'Studio sign in' if admin else 'Sign in'
     if g.user and g.user['role'] == ('admin' if admin else 'customer'):
-        return redirect(url_for('admin_dashboard' if admin else 'profile'))
+        return redirect(url_for('cms.dashboard' if admin else 'profile'))
     if request.method == 'POST':
         limit('login-network', request.remote_addr, 60)
         email = email_field()
@@ -303,7 +314,7 @@ def login():
                             (email, 'admin' if admin else 'customer')).fetchone()
         if len(password) <= 128 and check_password_hash(user['password'] if user else DUMMY_PASSWORD, password) and user:
             sign_in(user['id'], user['version'])
-            return redirect(url_for('admin_dashboard') if admin else after_sign_in(), code=303)
+            return redirect(url_for('cms.dashboard') if admin else after_sign_in(), code=303)
         flash('Email or password did not match.')
     return render_account(title, 'login', admin=admin)
 
@@ -367,24 +378,33 @@ def profile():
 
 app.add_url_rule('/sign-in', endpoint='login_public', build_only=True)
 
+def render_product(product, preview=False):
+    return render_template('piece.html', code=product['code'], name=product['name'], fabric=product['fabric'],
+                           images=product['images'], product=product, preview=preview,
+                           enquiry_nonce=secrets.token_urlsafe(24),
+                           store=cms.site_content('draft' if preview else 'live'),
+                           saved=product['code'] in saved_codes(),
+                           related=[item for item in cms.products().values() if item['code'] != product['code']][:3])
+
+
 @app.get('/pieces/<slug>')
 def piece_page(slug):
-    if slug not in PIECES:
+    product = next((item for item in cms.products().values() if item['slug'] == slug), None)
+    if not product:
         abort(404)
-    code, fabric = PIECES[slug]
-    post = next(post for post in lookbook_posts() if post['path'] == f'p/{code}')
-    return render_template('piece.html', code=code, name=DESIGNS[code], fabric=fabric, images=post['images'], post=post,
-                           product=PRODUCTS[code], saved=code in saved_codes(),
-                           related=[item for key, item in PRODUCTS.items() if key != code])
+    return render_product(product)
+
 
 @app.route('/order.html', methods=['GET', 'POST'])
 def order_page():
     if request.method == 'POST':
+        if not cms.site_content()['store_open']:
+            abort(403)
         if not g.user or g.user['role'] != 'customer':
             abort(403)
         limit('order', g.user['id'], 20)
         design, size = field('piece', 32), field('size', 32)
-        if design not in DESIGNS or size not in SIZES:
+        if (design != 'custom' and design not in cms.products()) or size not in SIZES:
             abort(400, 'Choose a valid design and size.')
         key = field('submission', 64)
         if not re.fullmatch(r'[A-Za-z0-9_-]{30,64}', key):
@@ -397,8 +417,10 @@ def order_page():
         flash('Your order request was submitted to AYAVI.')
         return redirect(url_for('profile') + '#orders', code=303)
     picked = request.args.get('design', '')
-    selected = picked if picked in DESIGNS else next(iter(DESIGNS))
-    return render_template('order.html', submission=secrets.token_urlsafe(24), selected=selected, pieces=PIECES)
+    pieces = {item['slug']: (item['code'], item['fabric']) for item in cms.products().values()}
+    selected = picked if picked in cms.products() or picked == 'custom' else next(iter(cms.products()), 'custom')
+    return render_template('order.html', submission=secrets.token_urlsafe(24), selected=selected, pieces=pieces,
+                           current=cms.products().get(selected), catalog=cms.products())
 
 
 @app.route('/studio-admin/setup', methods=['GET', 'POST'])
@@ -423,7 +445,7 @@ def setup_admin():
                 abort(400, 'Use a separate email address for the studio account.')
         (PRIVATE / 'admin-setup-code.txt').unlink(missing_ok=True)
         sign_in(cursor.lastrowid)
-        return redirect(url_for('admin_dashboard'), code=303)
+        return redirect(url_for('cms.dashboard'), code=303)
     return render_account('Set up the studio account', 'setup')
 
 @app.get('/studio-admin')
@@ -459,7 +481,7 @@ def upload_photo():
     limit('upload', g.user['id'], 30)
     design, alt = field('design', 32), field('alt', 160)
     upload = request.files.get('photo')
-    if design not in DESIGNS or design == 'custom' or not upload:
+    if design not in cms.products() or not upload:
         abort(400, 'Choose a design and an image file.')
     try:
         with Image.open(upload.stream, formats=('JPEG', 'PNG', 'WEBP')) as source:
@@ -472,8 +494,15 @@ def upload_photo():
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError, ValueError):
         abort(400, 'Upload a valid JPG, PNG, or WebP image.')
     with db():
-        db().execute('INSERT INTO photos VALUES (?,?,?,?,?,?)',
-                     (secrets.token_hex(16), design, alt, image.width, image.height, encoded.getvalue()))
+        media_id = secrets.token_hex(16)
+        db().execute('INSERT INTO cms_library VALUES (?,?,?,?,NULL,?,?,?,?)',
+                     (media_id, alt, alt, 'Studio uploads', encoded.getvalue(), 'image/webp', image.width, image.height))
+        rows = db().execute('SELECT id FROM cms_product_revisions WHERE code=?', (design,)).fetchall()
+        for revision in rows:
+            position = db().execute('SELECT COALESCE(max(position),-1)+1 FROM cms_gallery WHERE revision_id=?',
+                                    (revision['id'],)).fetchone()[0]
+            db().execute('INSERT INTO cms_gallery VALUES (?,?,?)', (revision['id'], media_id, position))
+        cms.audit('Uploaded media through legacy studio', media_id)
     flash('Photo added to the public lookbook.')
     return redirect(url_for('admin_dashboard') + '#photos', code=303)
 
@@ -490,34 +519,38 @@ def shop():
     color = request.args.get('color', '')
     size = request.args.get('size', '')
     sort = request.args.get('sort', 'newest')
-    colors = sorted({item['color'] for item in PRODUCTS.values()})
-    categories = sorted({item['category'] for item in PRODUCTS.values()})
+    catalog = cms.products()
+    selected_collection = request.args.get('collection', '')
+    colors = sorted({item['color'] for item in catalog.values() if item['color']})
+    categories = sorted({item['category'] for item in catalog.values() if item['category']})
     results = [
-        item for item in PRODUCTS.values()
+        item for item in catalog.values()
         if (not query or all(word in ' '.join((item['name'], item['fabric'], item['color'], item['description'])).casefold()
                              for word in query.casefold().split()))
         and (not category or item['category'] == category)
         and (not color or item['color'] == color)
-        and (not size or size in PRODUCT_SIZES)
+        and (not size or any(variant['size'] == size for variant in item['variants']))
+        and (not selected_collection or any(row['slug'] == selected_collection for row in item['collections']))
     ]
     if sort == 'name':
         results.sort(key=lambda item: item['name'])
     else:
         results.sort(key=lambda item: item['post_date'], reverse=True)
-    return render_template('shop.html', products=results, all_products=PRODUCTS.values(), colors=colors,
-                           categories=categories, product_sizes=PRODUCT_SIZES, saved=saved_codes())
+    return render_template('shop.html', products=results, all_products=catalog.values(), colors=colors,
+                           categories=categories, product_sizes=sorted({variant['size'] for item in catalog.values() for variant in item['variants']}), saved=saved_codes(),
+                           collections=db().execute('SELECT name,slug FROM cms_collections WHERE visible=1 ORDER BY name').fetchall())
 
 
 @app.get('/saved')
 def saved():
     codes = saved_codes()
-    return render_template('shop.html', products=[item for code, item in PRODUCTS.items() if code in codes],
+    return render_template('shop.html', products=[item for code, item in cms.products().items() if code in codes],
                            saved=codes, wishlist_page=True)
 
 
 @app.post('/saved/<code>')
 def toggle_saved(code):
-    if code not in PRODUCTS:
+    if code not in cms.products():
         abort(404)
     codes = saved_codes()
     if g.user:
@@ -531,12 +564,12 @@ def toggle_saved(code):
         session['favourites'] = sorted(codes)
     origin = request.form.get('origin')
     if origin == 'shop':
-        filters = {key: request.form[key][:100] for key in ('q', 'category', 'color', 'size', 'sort') if request.form.get(key)}
+        filters = {key: request.form[key][:100] for key in ('q', 'category', 'color', 'size', 'sort', 'collection') if request.form.get(key)}
         destination = url_for('shop') + ('?' + urlencode(filters) if filters else '')
     elif origin == 'saved':
         destination = url_for('saved')
     else:
-        destination = url_for('piece_page', slug=PRODUCTS[code]['slug'])
+        destination = url_for('piece_page', slug=cms.products()[code]['slug'])
     return redirect(destination, code=303)
 
 
@@ -558,8 +591,10 @@ def update_bag(items):
 
 @app.post('/bag/add')
 def add_to_bag():
+    if not cms.site_content()['store_open']:
+        abort(403)
     code, size = field('design', 32), field('size', 32)
-    if code not in PRODUCTS or size not in SIZES:
+    if code not in cms.products() or size not in SIZES:
         abort(400, 'Select a design and size.')
     quantity = quantity_field()
     items = bag_items()
@@ -573,7 +608,7 @@ def add_to_bag():
     else:
         abort(400, 'Keep each request to nine design and size combinations.')
     update_bag(items)
-    flash(f"{DESIGNS[code]} added to your request bag.")
+    flash(f"{display_titles()[code]} added to your request bag.")
     return redirect(url_for('bag'), code=303)
 
 
@@ -591,15 +626,20 @@ def bag():
             row['quantity'] = quantity_field()
         update_bag(items)
         return redirect(url_for('bag'), code=303)
-    return render_template('shopping.html', view='bag', title='Your request bag', items=items, products=PRODUCTS)
+    return render_template('shopping.html', view='bag', title='Your request bag', items=items, products=cms.products())
 
 
 @app.route('/checkout', methods=['GET', 'POST'])
 def checkout():
+    if not cms.site_content()['store_open']:
+        abort(403)
     if g.user and g.user['role'] != 'customer':
         abort(403)
     items = bag_items()
     if not items:
+        return redirect(url_for('bag'))
+    if any(item['design'] not in cms.products() for item in items):
+        flash('Remove unavailable designs from the bag before continuing.')
         return redirect(url_for('bag'))
     if 'checkout_nonce' not in session:
         session['checkout_nonce'] = secrets.token_urlsafe(24)
@@ -738,7 +778,7 @@ def resolve_message(message_id):
 
 @app.get('/robots.txt')
 def robots():
-    rules = (f'User-agent: *\nDisallow: /studio-admin\nDisallow: /profile\nSitemap: {PUBLIC_URL}/sitemap.xml\n'
+    rules = (f'User-agent: *\nDisallow: /studio-admin\nDisallow: /admin\nDisallow: /profile\nSitemap: {PUBLIC_URL}/sitemap.xml\n'
              if PUBLIC_URL else 'User-agent: *\nDisallow: /\n')
     return app.response_class(rules, mimetype='text/plain')
 
@@ -747,7 +787,7 @@ def robots():
 def sitemap():
     if not PUBLIC_URL:
         abort(404)
-    paths = ['/', '/shop', *(url_for('piece_page', slug=slug) for slug in BY_SLUG)]
+    paths = ['/', '/shop', *(url_for('piece_page', slug=item['slug']) for item in cms.products().values())]
     xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
     xml += ''.join(f'<url><loc>{PUBLIC_URL}{path}</loc></url>' for path in paths) + '</urlset>'
     return app.response_class(xml, mimetype='application/xml')
@@ -762,6 +802,12 @@ def sitemap():
 def show_error(error):
     message = 'Photos must be smaller than 10 MB.' if error.code == 413 else error.description
     return render_account(str(error.code), 'error', error_message=message), error.code
+
+app.extensions.update(ayavi_limit=limit, ayavi_integrity_error=sqlite3.IntegrityError,
+                      ayavi_render_home=render_home, ayavi_render_product=render_product)
+with app.app_context():
+    cms.initialize(app, db, PRODUCTS, BASE_POSTS, PRODUCT_SIZES)
+
 
 if __name__ == '__main__':
     from waitress import serve

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} | {{ store.brand }} Studio</title><meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="/style.css?v=studio-2-1"><script src="/admin-cms.js" defer></script></head>
+<body class="cms-body">
+{% macro csrf_input() %}<input type="hidden" name="csrf" value="{{ csrf }}">{% endmacro %}
+{% macro input(label,key,value='',type='text',required=false) %}
+<label>{{ label }}<input type="{{ type }}" name="{{ key }}" value="{{ value if value is not none else '' }}"{% if required %} required{% endif %}></label>
+{% endmacro %}
+{% macro textarea(label,key,value='') %}
+<label>{{ label }}<textarea name="{{ key }}" rows="3">{{ value or '' }}</textarea></label>
+{% endmacro %}
+{% macro image_picker(label,key,selected) %}
+<label>{{ label }}<select name="{{ key }}"><option value="">Use storefront default</option>
+{% for file in media %}<option value="{{ file.id }}"{% if file.id==selected %} selected{% endif %}>{{ file.folder }} / {{ file.title }}</option>{% endfor %}
+</select></label>
+{% endmacro %}
+{% macro variant(row) %}
+<div class="variant-row">
+{{ input('SKU','variant_sku',row.sku) }}{{ input('Size','variant_size',row.size) }}
+{{ input('Colour','variant_color',row.color) }}{{ input('Stock','variant_stock',row.stock|default(0),'number') }}
+<button type="button" class="cms-icon" data-remove-variant>Remove</button>
+</div>
+{% endmacro %}
+{% macro gallery_item(id,title,mime) %}
+<li data-gallery-item data-id="{{ id }}"><input type="hidden" name="gallery" value="{{ id }}">
+{% if mime.startswith('image/') %}<img src="{{ url_for('cms.media_file',media_id=id) }}" alt="" width="52" height="56" loading="lazy">{% endif %}
+<span>{{ title }}</span><div class="cms-actions">
+<button type="button" class="cms-icon" data-move-media="primary">First</button>
+<button type="button" class="cms-icon" data-move-media="up" aria-label="Move {{ title }} up">↑</button>
+<button type="button" class="cms-icon" data-move-media="down" aria-label="Move {{ title }} down">↓</button>
+<button type="button" class="cms-icon" data-move-media="remove">Remove</button></div></li>
+{% endmacro %}
+<a class="skip-link" href="#studio-main">Skip to studio content</a>
+<div class="cms-shell">
+  <aside class="cms-sidebar">
+    <a class="cms-brand" href="/admin"><img src="{{ store.logo_url }}" width="42" height="42" alt="">{{ store.brand }} Studio</a>
+    <nav aria-label="Studio navigation">
+      {% for label,path in [('Overview','/admin'),('Products','/admin/products'),('Collections','/admin/collections'),('Inventory','/admin/inventory'),('Media library','/admin/media'),('Homepage','/admin/content'),('Navigation','/admin/navigation'),('Instagram enquiries','/admin/enquiries'),('Store and SEO','/admin/settings'),('Payment planning','/admin/payments'),('Existing orders','/studio-admin')] %}
+      <a href="{{ path }}"{% if request.path==path or (view=='product' and path=='/admin/products') %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <div class="cms-sidebar-footer"><a href="/">View storefront ↗</a><a href="/profile">Owner profile</a>
+      <form method="post" action="/sign-out">{{ csrf_input() }}<button class="text-button" type="submit">Sign out</button></form></div>
+  </aside>
+  <main class="cms-main" id="studio-main">
+    <header class="cms-page-heading"><div><p>Store administration</p><h1>{{ title }}</h1></div>
+      {% if view in ('overview','products') %}<a class="button" href="/admin/products/new">Add a product</a>
+      {% elif view in ('content','settings','navigation','payments') %}<a class="cms-secondary" href="/admin/preview">Preview saved draft ↗</a>{% endif %}
+    </header>
+    {% for category,message in get_flashed_messages(with_categories=true) %}<p class="cms-notice{% if category=='error' %} cms-error{% endif %}" role="{{ 'alert' if category=='error' else 'status' }}">{{ message }}</p>{% endfor %}
+
+    {% if view=='overview' %}
+    <div class="cms-metrics">{% for metric,count in metrics.items() %}<section><span>{{ metric }}</span><strong>{{ count }}</strong></section>{% endfor %}</div>
+    <section class="cms-panel"><h2>Recent changes</h2><ul class="cms-events">{% for event in history %}<li><strong>{{ event.action }}</strong> <span>{{ event.subject }} · {{ event.created }} UTC</span></li>{% else %}<li>Studio activity will appear here.</li>{% endfor %}</ul></section>
+
+    {% elif view=='products' %}
+    <div class="cms-actions"><a class="cms-secondary" href="/admin/products.csv">Export inventory CSV</a></div>
+    <section class="cms-panel cms-table-wrap"><table><thead><tr><th>Product</th><th>Storefront</th><th>Draft availability</th><th>Draft stock</th><th>Draft price</th></tr></thead>
+    <tbody>{% for row in rows %}<tr><th><a href="{{ url_for('cms.product_editor',code=row.code) }}">{{ row.name }}</a></th>
+      <td data-label="Storefront">{{ 'Archived' if row.archived else 'Published' if row.published else 'Draft' }}</td><td data-label="Availability">{{ row.availability }}</td>
+      <td data-label="Stock">{{ row.stock }}</td><td data-label="Draft price">{{ money(row.price_cents,store.currency) or 'On enquiry' }}</td></tr>{% else %}<tr><td colspan="5">Add your first product.</td></tr>{% endfor %}</tbody></table></section>
+
+    {% elif view=='product' %}
+    {% if product %}
+    <div class="cms-panel cms-actions">
+      {% if not product.archived %}<a class="cms-secondary" href="{{ url_for('cms.preview_product',code=product.code) }}">Preview draft ↗</a>{% endif %}
+      {% if product.published %}<a class="cms-secondary" href="{{ url_for('piece_page',slug=product.slug) }}">View live ↗</a>{% endif %}
+      <form method="post" action="{{ url_for('cms.product_action',code=product.code) }}">{{ csrf_input() }}
+      {% if product.archived %}<button name="action" value="restore" class="button">Restore as draft</button>
+      {% else %}<button name="action" value="publish" class="button">Publish saved draft</button>
+      <button name="action" value="duplicate" class="cms-secondary">Duplicate</button>
+      {% if product.published %}<button name="action" value="unpublish" class="cms-secondary">Unpublish</button>{% endif %}
+      {% endif %}</form>
+    </div>
+    {% endif %}
+    {% if not product or not product.archived %}
+    <form method="post" class="cms-form">
+      {{ csrf_input() }}
+      <section class="cms-panel"><h2>Product details</h2><div class="cms-fields">
+      {{ input('Product name','name',submitted.get('name','') if submitted else product.name|default(''),required=true) }}
+      {% if not product %}{{ input('URL slug','slug',submitted.get('slug','') if submitted else '',required=true) }}{% else %}<p class="cms-path">Product URL <code>/pieces/{{ product.slug }}</code></p>{% endif %}
+      {{ input('Fabric','fabric',submitted.get('fabric','') if submitted else product.fabric|default('')) }}{{ input('Display colour','color',submitted.get('color','') if submitted else product.color|default('')) }}
+      {{ input('Category','category',submitted.get('category','') if submitted else product.category|default('')) }}
+      <label>Availability<select name="availability">{% for state in availability %}<option{% if state==(submitted.get('availability') if submitted else product.availability|default('Sold out')) %} selected{% endif %}>{{ state }}</option>{% endfor %}</select></label>
+      {{ input('Regular price','price',submitted.get('price','') if submitted else (('%.2f'|format(product.price_cents/100)) if product and product.price_cents is not none else '')) }}
+      {{ input('Sale price','sale_price',submitted.get('sale_price','') if submitted else (('%.2f'|format(product.sale_cents/100)) if product and product.sale_cents is not none else '')) }}
+      {{ textarea('Description','description',submitted.get('description','') if submitted else product.description|default('')) }}{{ textarea('Specifications','specifications',submitted.get('specifications','') if submitted else product.specifications|default('')) }}
+      {{ textarea('Care instructions','care',submitted.get('care','') if submitted else product.care|default('')) }}
+      <fieldset><legend>Collection placement</legend>
+      <label class="cms-check"><input type="checkbox" name="featured"{% if (submitted and '{key}' in submitted) or (not submitted and product and product.featured) %} checked{% endif %}> Featured</label>
+      <label class="cms-check"><input type="checkbox" name="new_arrival"{% if (submitted and '{key}' in submitted) or (not submitted and product and product.new_arrival) %} checked{% endif %}> New arrival</label>
+      {% for item in collections %}<label class="cms-check"><input type="checkbox" name="collections" value="{{ item.id }}"{% if item.id|string in assignments %} checked{% endif %}> {{ item.name }}</label>{% endfor %}</fieldset>
+      {{ input('SEO title','seo_title',submitted.get('seo_title','') if submitted else product.seo_title|default('')) }}{{ input('SEO description','seo_description',submitted.get('seo_description','') if submitted else product.seo_description|default('')) }}
+      </div></section>
+      <section class="cms-panel"><h2>Sizes, colours and inventory</h2><p>Each row is a variant. Keep SKUs unique within the product.</p>
+      <div data-variants>{% for row in variants %}{{ variant(row) }}{% else %}{{ variant({}) }}{% endfor %}</div>
+      <template id="variant-template">{{ variant({}) }}</template>
+      <button class="cms-secondary" type="button" data-add-variant>Add variant</button></section>
+      <section class="cms-panel"><h2>Product media</h2><p>The first image becomes the product cover. Upload new files in the <a href="/admin/media" target="_blank" rel="noopener">media library</a>.</p>
+      <div class="cms-actions"><label>Library file<select id="gallery-choice"><option value="">Choose media</option>{% for file in media %}<option value="{{ file.id }}" data-mime="{{ file.mime }}">{{ file.title }} · {{ file.folder }}</option>{% endfor %}</select></label>
+      <button type="button" class="cms-secondary" data-add-media>Add to gallery</button></div>
+      <ol class="cms-gallery" data-gallery>{% for file in gallery %}{{ gallery_item(file.id,file.title,file.mime) }}{% endfor %}</ol>
+      <template id="gallery-template">{{ gallery_item('','', 'image/webp') }}</template>
+      </section>
+      <button class="button" type="submit">Save product draft</button>
+    </form>
+    {% if product %}
+    <details class="cms-panel cms-danger"><summary>Archive product</summary>
+      <p>This removes the product from the storefront and keeps its enquiry and order history.</p>
+      <form method="post" action="{{ url_for('cms.product_action',code=product.code) }}">{{ csrf_input() }}
+      <label class="cms-check"><input type="checkbox" name="confirm" value="yes" required> Confirm archive</label><button class="cms-secondary" name="action" value="archive">Archive product</button></form>
+    </details>
+    {% endif %}
+    {% endif %}
+
+    {% elif view=='collections' %}
+    <section class="cms-panel"><h2>Create collection</h2>
+      <form method="post" class="cms-form">{{ csrf_input() }}<div class="cms-fields">
+      {{ input('Collection name','name','',required=true) }}{{ input('URL slug','slug','',required=true) }}{{ textarea('Description','description') }}
+      <label class="cms-check"><input name="visible" type="checkbox" checked> Visible in the storefront</label></div><button class="button">Create collection</button></form>
+    </section>
+    {% for item in collections %}<details class="cms-panel"><summary>{{ item.name }} · {{ 'Visible' if item.visible else 'Hidden' }}</summary>
+      <form method="post" class="cms-form">{{ csrf_input() }}<input type="hidden" name="id" value="{{ item.id }}">
+      <div class="cms-fields">{{ input('Collection name','name',item.name,required=true) }}{{ input('URL slug','slug',item.slug,required=true) }}{{ textarea('Description','description',item.description) }}
+      <label class="cms-check"><input name="visible" type="checkbox"{% if item.visible %} checked{% endif %}> Visible in the storefront</label></div><button class="button">Save collection</button></form>
+    </details>{% endfor %}
+
+    {% elif view=='media' %}
+    <section class="cms-panel"><h2>Upload or replace files</h2>
+    <form method="post" enctype="multipart/form-data" class="cms-form">{{ csrf_input() }}<div class="cms-fields">
+      <label>Images or MP4 videos<input name="files" type="file" accept="image/jpeg,image/png,image/webp,image/avif,video/mp4" multiple required data-upload></label>
+      {{ input('Folder','folder','Studio') }}{{ input('Image description','alt') }}
+      <label>Replace file (optional)<select name="replace"><option value="">Upload new files</option>{% for file in rows %}<option value="{{ file.id }}">{{ file.title }}</option>{% endfor %}</select></label>
+    </div><p>Up to 8 MB per file and 10 MB per submission. Replacing a file updates every placement using it.</p>
+    <div class="cms-upload-preview" data-upload-preview></div><button class="button">Save files</button></form></section>
+    <div class="cms-actions"><a href="/admin/media" class="cms-secondary">All folders</a>{% for name in folders %}<a href="{{ url_for('cms.media_library',folder=name) }}" class="cms-secondary">{{ name }}</a>{% endfor %}</div>
+    <div class="cms-media-grid">
+    {% for file in rows %}<article class="cms-panel">
+      {% if file.mime.startswith('image/') %}<img src="{{ url_for('cms.media_file',media_id=file.id) }}" alt="{{ file.alt }}" width="220" height="190" loading="lazy">
+      {% else %}<video src="{{ url_for('cms.media_file',media_id=file.id) }}" controls playsinline preload="none"></video>{% endif %}
+      <h3>{{ file.title }}</h3><p>{{ file.folder }}</p>
+      <details><summary>Edit file details</summary>
+        <form method="post" action="{{ url_for('cms.media_details',media_id=file.id) }}" class="cms-form">{{ csrf_input() }}
+        {{ input('Title','title',file.title,required=true) }}{{ input('Folder','folder',file.folder,required=true) }}
+        {{ input('Image description','alt',file.alt) }}<button class="cms-secondary">Save file details</button></form>
+      </details>
+      <details><summary>Delete unused file</summary>
+        <form method="post" action="{{ url_for('cms.delete_media',media_id=file.id) }}">{{ csrf_input() }}<label class="cms-check"><input name="confirm" type="checkbox" value="yes" required> Confirm deletion</label><button class="cms-secondary">Delete file</button></form>
+      </details></article>{% endfor %}
+    </div>
+
+    {% elif view in ('content','settings','payments','navigation') %}
+    {% include 'admin-settings.html' %}
+
+    {% elif view=='enquiries' %}
+    <section class="cms-panel"><p>A new entry means the website prepared an enquiry. Update statuses when you confirm progress with the customer.</p></section>
+    {% for record in records %}<article class="cms-panel cms-enquiry">
+      <div><h2>{{ record.product_name }}</h2><p>{{ record.id }} · {{ record.created }} UTC</p>
+      <p>{{ record.sku }} · {{ record.size }} · {{ record.color }} · Qty {{ record.quantity }}</p></div>
+      <form method="post">{{ csrf_input() }}<input type="hidden" name="reference" value="{{ record.id }}"><label>Status<select name="status">
+      {% for status in statuses %}<option{% if status==record.status %} selected{% endif %}>{{ status }}</option>{% endfor %}</select></label><button class="button">Save status</button></form>
+    </article>{% else %}<p class="cms-panel">No Instagram enquiries yet.</p>{% endfor %}
+    {% endif %}
+  </main>
+</div>
+</body></html>

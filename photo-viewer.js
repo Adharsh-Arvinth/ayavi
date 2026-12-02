@@ -36,7 +36,8 @@
         dialog.getAnimations().forEach(animation => animation.cancel());
         group = photos;
         title.textContent = group.title;
-        original.href = group.source;
+        original.hidden = !group.source;
+        if (group.source) original.href = group.source;
         showPhoto(Number(link.dataset.photoIndex));
         dialog.showModal();
         if (event.detail > 0 && !reducedMotion.matches) {

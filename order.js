@@ -5,7 +5,7 @@ if (pieceSelect) {
   function updatePiece() {
     const option = pieceSelect.selectedOptions[0];
     const preview = option.dataset.label ? option : pieceSelect.options[0];
-    orderImage.src = `/assets/catalog/${preview.value}-01-800.webp`;
+    if (preview.dataset.image) orderImage.src = preview.dataset.image;
     orderImage.alt = preview.dataset.label;
     orderCaption.textContent = option.dataset.label || `Collection reference · ${preview.textContent}`;
   }

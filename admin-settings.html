@@ -1,0 +1,54 @@
+{% if view=='content' %}
+<form method="post" class="cms-form">{{ csrf_input() }}<input type="hidden" name="scope" value="homepage">
+  <section class="cms-panel"><h2>Featured collection</h2><div class="cms-fields">
+  <label>Collection<select name="featured_collection"><option value="">Featured products or catalog</option>{% for item in collections %}<option value="{{ item.slug }}"{% if draft.featured_collection==item.slug %} selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></label>
+  <fieldset><legend>Feature specific products</legend>{% for item in products %}<label class="cms-check"><input type="checkbox" name="featured_products" value="{{ item.code }}"{% if item.code in draft.featured_products %} checked{% endif %}> {{ item.name }}</label>{% endfor %}</fieldset>
+  </div></section>
+  {% for section in draft.sections %}
+  {% set key=section.key %}
+  <section class="cms-panel"><h2>{{ labels[key] }}</h2><div class="cms-fields">
+  <label class="cms-check"><input type="checkbox" name="visible_{{ key }}"{% if section.visible %} checked{% endif %}> Show this section</label>
+  {{ input('Position (1–4)','position_'~key,loop.index,'number',true) }}
+  {{ input('Heading','heading_'~key,section.heading) }}{{ textarea('Text','subtitle_'~key,section.subtitle) }}
+  {{ input('Button text','cta_'~key,section.cta) }}{{ input('Button destination','url_'~key,section.url) }}
+  {{ image_picker('Section image','media_'~key,section.media) }}</div></section>
+  {% endfor %}<button class="button">Save homepage draft</button>
+</form>
+{% elif view=='settings' %}
+<form method="post" class="cms-form">{{ csrf_input() }}<input type="hidden" name="scope" value="brand">
+  <section class="cms-panel"><h2>Brand and contact</h2><div class="cms-fields">
+  {{ input('Brand name','brand',draft.brand,required=true) }}{{ image_picker('Logo','logo',draft.logo) }}{{ image_picker('Favicon','favicon',draft.favicon) }}
+  {{ input('Business email','email',draft.email,'email') }}{{ input('Business phone','phone',draft.phone,'tel') }}{{ textarea('Business address','address',draft.address) }}
+  {{ input('Additional social link label','social_label',draft.social_label) }}{{ input('Additional social URL','social_url',draft.social_url,'url') }}
+  {{ input('Announcement','announcement',draft.announcement) }}{{ textarea('Footer text','footer',draft.footer) }}
+  <label class="cms-check"><input type="checkbox" name="store_open"{% if draft.store_open %} checked{% endif %}> Accept new Instagram enquiries</label></div></section>
+  <section class="cms-panel"><h2>Website content and policies</h2><div class="cms-fields">
+  {% for label,name in [('About page','about'),('Shipping information','shipping'),('Returns','returns'),('Privacy notice','privacy'),('Terms and conditions','terms')] %}{{ textarea(label,name,draft[name]) }}{% endfor %}</div></section>
+  <section class="cms-panel"><h2>Search and sharing</h2><div class="cms-fields">
+  {{ input('Default SEO title','seo_title',draft.seo_title) }}{{ textarea('Default SEO description','seo_description',draft.seo_description) }}</div></section>
+  <button class="button">Save store draft</button>
+</form>
+<form method="post" class="cms-form"><section class="cms-panel">{{ csrf_input() }}<input type="hidden" name="scope" value="instagram">
+  <h2>Instagram destination</h2><div class="cms-fields">
+  {{ input('Instagram username','instagram',draft.instagram,required=true) }}{{ input('Direct-message or profile URL (optional)','instagram_destination',draft.instagram_destination,'url') }}
+  </div><p>Leave the destination blank to use the username’s ig.me direct-message link. Customers also get a profile link as a fallback.</p>
+  <button class="button">Save Instagram draft</button></section></form>
+{% elif view=='payments' %}
+<section class="cms-panel"><h2>Active mode · Instagram enquiries</h2><p>Payment acceptance is inactive. These draft settings record your preferences for a future gateway integration. They cannot enable payment collection.</p></section>
+<form method="post" class="cms-form"><section class="cms-panel">{{ csrf_input() }}<input type="hidden" name="scope" value="payment">
+<div class="cms-fields">
+{% for label,key,options in [('Planned commerce mode','planned_mode',modes),('Payment provider','provider',providers),('Currency','currency',currencies),('Gateway environment','gateway_environment',['Test','Live'])] %}
+<label>{{ label }}<select name="{{ key }}">{% for value in options %}<option{% if value==draft[key] %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>{% endfor %}
+{{ input('Future checkout button','checkout_cta',draft.checkout_cta,required=true) }}
+<label class="cms-check"><input type="checkbox" name="gateway_enabled"{% if draft.gateway_enabled %} checked{% endif %}> Plan to enable gateway after integration</label></div>
+<p>Future credentials belong in server environment variables. The payment integration will use RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET when implemented.</p><button class="button">Save payment plan</button></section></form>
+{% elif view=='navigation' %}
+<form method="post" class="cms-form"><section class="cms-panel">{{ csrf_input() }}<input type="hidden" name="scope" value="navigation">
+<h2>Storefront menu</h2><p>Links appear in this order. Clear a row to remove its link. Use a path like /shop or an HTTPS URL.</p>
+{% for index in range(10) %}{% set item=draft.navigation[index] if index<draft.navigation|length else {} %}
+<div class="cms-fields">{{ input('Link label ' ~ loop.index,'nav_label',item.label|default('')) }}{{ input('Link destination ' ~ loop.index,'nav_url',item.destination|default('')) }}</div>
+{% endfor %}<button class="button">Save navigation draft</button></section></form>
+{% endif %}
+<section class="cms-panel cms-publish"><h2>Publish the saved site draft</h2><p>Preview the saved homepage, settings, and navigation before making them live.</p>
+<div class="cms-actions"><a class="cms-secondary" href="/admin/preview">Preview saved draft ↗</a>
+<form method="post">{{ csrf_input() }}<input type="hidden" name="scope" value="publish"><button class="button">Publish site changes</button></form></div></section>

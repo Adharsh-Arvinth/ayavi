@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instagram enquiry | {{ store.brand }}</title><link rel="icon" href="{{ store.favicon_url }}"><link rel="stylesheet" href="/style.css?v=studio-2-1">
+<script src="/instagram-enquiry.js" defer></script></head>
+<body>{% include 'site-header.html' %}
+<main class="editorial-page" id="main-content"><header class="editorial-heading"><h1>Enquire on Instagram</h1><p>{{ product.name }} · {{ reference }}</p></header>
+<section class="enquiry-receipt" aria-label="Prepared message">
+  <p>Copy the message, open Instagram, then paste it into the chat and send it yourself.</p>
+  <label for="prepared-message">Your enquiry message</label>
+  <textarea rows="12" id="prepared-message" readonly>{{ message }}</textarea>
+  <div class="enquiry-actions"><button class="cms-secondary" type="button" id="copy-enquiry" hidden>Copy message</button>
+  <a class="button" href="{{ store.instagram_link }}" target="_blank" rel="noopener noreferrer">Open Instagram ↗</a></div>
+  <p role="status" id="copy-status"></p>
+  <a class="text-link" href="{{ store.instagram_profile }}" target="_blank" rel="noopener noreferrer">Open @{{ store.instagram }} profile ↗</a>
+</section></main>{% include 'site-footer.html' %}</body></html>
