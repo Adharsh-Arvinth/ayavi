@@ -1,4 +1,4 @@
-<article class="catalog-card">
+{% from 'price.html' import price with context %}<article class="catalog-card">
   <a class="catalog-image portrait-preview" href="{{ url_for('piece_page',slug=product.slug) }}" aria-label="View {{ product.name }}">
     <span class="portrait-frame"><img src="{{ '/assets/catalog/' ~ product.code ~ '-01-800.webp' if product.original_primary else product.image }}" {% if product.original_primary %}srcset="/assets/catalog/{{ product.code }}-01-480.webp 480w, /assets/catalog/{{ product.code }}-01-800.webp 800w" sizes="(max-width:650px) 50vw, (max-width:900px) 45vw, 32vw"{% endif %} alt="{{ product.images[0][3] or product.name }}" width="{{ product.images[0][1] }}" height="{{ product.images[0][2] }}" loading="lazy" decoding="async"></span>
   </a>
@@ -6,7 +6,7 @@
     <h2><a href="{{ url_for('piece_page',slug=product.slug) }}">{{ product.name }}</a></h2>
     <p>{{ product.fabric }} · {{ product.color }}</p>
     <small>{{ 'In stock' if product.availability == 'Available' else product.availability }}{% if product.new_arrival %} · New arrival{% endif %}</small>
-    {% if product.price_cents is not none %}<p>{% if product.sale_cents is not none %}<s>{{ money(product.price_cents,store.currency) }}</s> {{ money(product.sale_cents,store.currency) }}{% else %}{{ money(product.price_cents,store.currency) }}{% endif %}</p>{% endif %}
+    <p>{{ price(product,store) }}</p>
   </div>
   {% if not catalog_only %}<form method="post" action="{{ url_for('toggle_saved',code=product.code) }}">
     <input type="hidden" name="csrf" value="{{ csrf }}">

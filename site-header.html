@@ -4,15 +4,18 @@
   <a class="brand" href="/" aria-label="{{ store.brand }} home"><img src="{{ store.logo_url }}" alt="" width="56" height="56"><span>{{ store.brand }}</span></a>
   <nav class="desktop-nav" aria-label="Main navigation">{% for item in store.navigation %}<a href="{{ item.destination }}">{{ item.label }}</a>{% endfor %}</nav>
   <div class="header-actions">
+    <a class="desktop-action" href="{{ url_for('shop',q='') }}#q">Search</a>
     {% if catalog_only %}<a class="desktop-action" href="/support">Client services</a>{% else %}
     <a class="desktop-action" href="/order.html">Order</a>
-    <a class="desktop-action" href="/saved">Saved</a>
+    <a class="desktop-action" href="/saved">Saved{% if saved_count %} ({{ saved_count }}){% endif %}</a>
+    <a class="desktop-action" href="/bag">Bag{% if bag_count %} ({{ bag_count }}){% endif %}</a>
     <a class="desktop-action" href="/profile">Account</a>{% endif %}
     <details class="mobile-menu">
       <summary>Menu</summary>
       <nav aria-label="Mobile navigation">
+        <a href="{{ url_for('shop',q='') }}#q">Search</a>
         {% for item in store.navigation %}<a href="{{ item.destination }}">{{ item.label }}</a>{% endfor %}
-        {% if not catalog_only %}<a href="/order.html">Order</a><a href="/saved">Saved designs</a><a href="/profile">Account</a>{% endif %}<a href="/support">Client services</a>
+        {% if not catalog_only %}<a href="/order.html">Order</a><a href="/saved">Saved designs{% if saved_count %} ({{ saved_count }}){% endif %}</a><a href="/bag">Bag{% if bag_count %} ({{ bag_count }}){% endif %}</a><a href="/profile">Account</a>{% endif %}<a href="/support">Client services</a>
       </nav>
     </details>
   </div>

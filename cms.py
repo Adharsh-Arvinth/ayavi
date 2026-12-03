@@ -98,6 +98,22 @@ CREATE TABLE IF NOT EXISTS cms_enquiry_notes (
  enquiry_id TEXT PRIMARY KEY REFERENCES cms_enquiries(id) ON DELETE CASCADE,
  notes TEXT NOT NULL, updated TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS cms_product_details (
+ revision_id INTEGER PRIMARY KEY REFERENCES cms_product_revisions(id) ON DELETE CASCADE,
+ dispatch_min INTEGER, dispatch_max INTEGER, measurements TEXT NOT NULL,
+ CHECK (dispatch_min IS NULL OR dispatch_min >= 0),
+ CHECK (dispatch_max IS NULL OR dispatch_max >= dispatch_min)
+);
+CREATE TABLE IF NOT EXISTS cms_unknown_stock (
+ revision_id INTEGER NOT NULL, sku TEXT NOT NULL,
+ PRIMARY KEY (revision_id,sku),
+ FOREIGN KEY (revision_id,sku) REFERENCES cms_variants(revision_id,sku) ON DELETE CASCADE ON UPDATE CASCADE
+);
+CREATE TABLE IF NOT EXISTS cms_restock_interest (
+ code TEXT NOT NULL REFERENCES cms_products(code) ON DELETE CASCADE,
+ email TEXT NOT NULL, created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY (code,email)
+);
 CREATE TABLE IF NOT EXISTS cms_audit (
  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), action TEXT NOT NULL,
  subject TEXT NOT NULL, created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -119,6 +135,7 @@ DEFAULTS = {
     'store_open': True, 'restock_enquiries': True, 'footer': '', 'about': 'AYAVI makes clothing for everyday celebrations.',
     'planned_mode': 'Instagram', 'provider': 'None', 'gateway_enabled': False, 'gateway_environment': 'Test',
     'checkout_cta': 'Continue to checkout', 'featured_collection': '', 'featured_products': [],
+    'size_guide': '',
 }
 SECTIONS = {
     'hero': {'heading': 'Soft by nature.', 'subtitle': 'Kota, Tussar and Chanderi sets for the days you want to dress up a little.',
@@ -168,6 +185,10 @@ def copy_revision(db, source, stage):
                           (source['code'], stage, *(source[key] for key in PRODUCT_FIELDS))).fetchone()['id']
     db.execute("""INSERT INTO cms_variants(revision_id,sku,size,color,stock)
                   SELECT ?,sku,size,color,stock FROM cms_variants WHERE revision_id=?""", (revision, source['id']))
+    db.execute("""INSERT INTO cms_unknown_stock(revision_id,sku)
+                  SELECT ?,sku FROM cms_unknown_stock WHERE revision_id=?""", (revision, source['id']))
+    db.execute("""INSERT INTO cms_product_details(revision_id,dispatch_min,dispatch_max,measurements)
+                  SELECT ?,dispatch_min,dispatch_max,measurements FROM cms_product_details WHERE revision_id=?""", (revision, source['id']))
     db.execute("""INSERT INTO cms_gallery(revision_id,media_id,position)
                   SELECT ?,media_id,position FROM cms_gallery WHERE revision_id=?""", (revision, source['id']))
     db.execute("""INSERT INTO cms_assignments(revision_id,collection_id)
@@ -239,8 +260,11 @@ def gallery_for(revision_id):
 
 
 def variant_rows(revision_id):
-    return connection().execute('SELECT * FROM cms_variants WHERE revision_id=? ORDER BY id',
-                                (revision_id,)).fetchall()
+    return connection().execute("""
+        SELECT v.id,v.revision_id,v.sku,v.size,v.color,CASE WHEN u.sku IS NULL THEN v.stock ELSE NULL END AS stock
+        FROM cms_variants v LEFT JOIN cms_unknown_stock u ON u.revision_id=v.revision_id AND u.sku=v.sku
+        WHERE v.revision_id=? ORDER BY v.id
+    """, (revision_id,)).fetchall()
 
 
 def products(stage='live'):
@@ -250,8 +274,10 @@ def products(stage='live'):
     db = connection()
     sort = 'products.created DESC, products.code' if current_app.extensions['ayavi_postgres'] else 'products.rowid'
     rows = db.execute(f"""
-        SELECT revisions.*, products.slug, products.created AS post_date
+        SELECT revisions.*, products.slug, products.created AS post_date, details.dispatch_min,
+               details.dispatch_max, details.measurements
         FROM cms_products products JOIN cms_product_revisions revisions ON revisions.code=products.code
+        LEFT JOIN cms_product_details details ON details.revision_id=revisions.id
         WHERE revisions.stage=? AND products.archived=0 ORDER BY {sort}
     """, (stage,)).fetchall()
     output = {}
@@ -311,8 +337,8 @@ def parsed_price(name):
     text = field(name, 14)
     if not text:
         return None
-    if not re.fullmatch(r'\d{1,9}(?:\.\d{1,2})?', text):
-        raise ValueError('Use a nonnegative price with up to two decimal places.')
+    if not re.fullmatch(r'[0-9]{1,7}(?:\.[0-9]{1,2})?', text):
+        raise ValueError('Use a price between 0 and 9,999,999.99.')
     try:
         return int(Decimal(text) * 100)
     except InvalidOperation as error:
@@ -328,9 +354,10 @@ def valid_slug(name):
 
 def get_draft(code):
     row = connection().execute("""
-        SELECT r.*,p.slug,p.archived,
+        SELECT r.*,p.slug,p.archived,d.dispatch_min,d.dispatch_max,d.measurements,
           EXISTS(SELECT 1 FROM cms_product_revisions live WHERE live.code=p.code AND live.stage='live') AS published
         FROM cms_product_revisions r JOIN cms_products p ON p.code=r.code
+        LEFT JOIN cms_product_details d ON d.revision_id=r.id
         WHERE r.code=? AND r.stage='draft'
     """, (code,)).fetchone()
     if not row:
@@ -350,6 +377,13 @@ def product_form():
         raise ValueError('A sale price must be below the regular price.')
     values.update(price_cents=price, sale_cents=sale,
                   featured=int('featured' in request.form), new_arrival=int('new_arrival' in request.form))
+    days = [field(key, 3) for key in ('dispatch_min', 'dispatch_max')]
+    if any(day and not re.fullmatch(r'[0-9]{1,3}', day) for day in days):
+        raise ValueError('Use a whole number of days for dispatch.')
+    dispatch_min, dispatch_max = [int(day) if day else None for day in days]
+    if dispatch_max is not None and (dispatch_min is None or dispatch_max < dispatch_min):
+        raise ValueError('Set a valid dispatch range, or enter the minimum only.')
+    values.update(dispatch_min=dispatch_min, dispatch_max=dispatch_max, measurements=field('measurements', 2000))
     columns = [request.form.getlist(f'variant_{key}') for key in ('sku', 'size', 'color', 'stock')]
     if len({len(column) for column in columns}) != 1 or len(columns[0]) > 80:
         raise ValueError('Use up to 80 complete variant rows.')
@@ -358,9 +392,9 @@ def product_form():
         sku, size, color, stock = (value.strip() for value in (sku, size, color, stock))
         if not any((sku, size, color)):
             continue
-        if not all((sku, size, color)) or max(len(sku), len(size), len(color)) > 80 or not re.fullmatch(r'\d{1,6}', stock):
-            raise ValueError('Fill in each variant’s SKU, size, colour and stock.')
-        variants.append((sku, size, color, int(stock)))
+        if not all((sku, size, color)) or max(len(sku), len(size), len(color)) > 80 or (stock and not re.fullmatch(r'[0-9]{1,6}', stock)):
+            raise ValueError('Enter each variant’s SKU, size and colour. Leave stock blank when unknown.')
+        variants.append((sku, size, color, int(stock) if stock else None))
     if len({row[0].casefold() for row in variants}) != len(variants) or len({(row[1].casefold(), row[2].casefold()) for row in variants}) != len(variants):
         raise ValueError('Each variant needs a unique SKU and size/colour combination.')
     ids = request.form.getlist('gallery')
@@ -402,7 +436,12 @@ def save_product(code, existing):
                        [(revision, item, position) for position, item in enumerate(media_ids)])
         db.executemany('INSERT INTO cms_assignments VALUES (?,?)', [(revision, item) for item in collections])
         db.executemany('INSERT INTO cms_variants(revision_id,sku,size,color,stock) VALUES (?,?,?,?,?)',
-                       [(revision, *item) for item in variants])
+                       [(revision, sku, size, color, stock or 0) for sku, size, color, stock in variants])
+        db.executemany('INSERT INTO cms_unknown_stock VALUES (?,?)',
+                       [(revision, sku) for sku, _, _, stock in variants if stock is None])
+        db.execute("""INSERT INTO cms_product_details VALUES (?,?,?,?) ON CONFLICT(revision_id) DO UPDATE SET
+                   dispatch_min=excluded.dispatch_min, dispatch_max=excluded.dispatch_max, measurements=excluded.measurements""",
+                   (revision, values['dispatch_min'], values['dispatch_max'], values['measurements']))
         audit('Saved product draft', code)
 
 
@@ -457,9 +496,11 @@ def export_products():
     writer = csv.writer(output)
     writer.writerow(('Product ID', 'Name', 'URL slug', 'SKU', 'Size', 'Colour', 'Draft stock', 'Regular price', 'Sale price'))
     rows = connection().execute("""
-        SELECT p.code,r.name,p.slug,v.sku,v.size,v.color,v.stock,r.price_cents,r.sale_cents
+        SELECT p.code,r.name,p.slug,v.sku,v.size,v.color,CASE WHEN u.sku IS NULL THEN v.stock ELSE NULL END AS stock,r.price_cents,r.sale_cents
         FROM cms_product_revisions r JOIN cms_products p ON p.code=r.code
-        LEFT JOIN cms_variants v ON v.revision_id=r.id WHERE r.stage='draft' AND p.archived=0
+        LEFT JOIN cms_variants v ON v.revision_id=r.id
+        LEFT JOIN cms_unknown_stock u ON u.revision_id=v.revision_id AND u.sku=v.sku
+        WHERE r.stage='draft' AND p.archived=0
         ORDER BY r.name,v.id
     """).fetchall()
     for row in rows:
@@ -749,7 +790,7 @@ def parse_settings(scope, values):
         for key, length in {
             'brand': 64, 'email': 254, 'phone': 60, 'address': 400, 'shipping': 1800, 'returns': 1800,
             'privacy': 5000, 'terms': 5000, 'announcement': 160, 'footer': 400, 'about': 4000,
-            'seo_title': 100, 'seo_description': 200, 'social_label': 45,
+            'seo_title': 100, 'seo_description': 200, 'social_label': 45, 'size_guide': 2400,
         }.items():
             values[key] = field(key, length, key == 'brand')
         if values['email'] and not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', values['email']):
@@ -946,7 +987,7 @@ def prepare_enquiry(slug):
     if not selected or raw_quantity not in ('1', '2', '3', '4', '5'):
         abort(400, 'Select a listed size and colour and a quantity from 1 to 5.')
     quantity = int(raw_quantity)
-    if product['availability'] == 'Available' and quantity > selected['stock']:
+    if product['availability'] == 'Available' and quantity > (selected['stock'] or 0):
         abort(400, 'That quantity isn’t available for this size and colour.')
     reference = None
     if not catalogue:
@@ -1006,7 +1047,11 @@ def enquiries():
         return redirect(url_for('cms.enquiries'), code=303)
     query, status, records = enquiry_records(200)
     return cms_page('Instagram enquiries', 'enquiries', records=records, statuses=ENQUIRY_STATES,
-                    enquiry_query=query, enquiry_status=status)
+                    enquiry_query=query, enquiry_status=status, restock=connection().execute("""
+                        SELECT i.email,i.created,r.name FROM cms_restock_interest i
+                        LEFT JOIN cms_product_revisions r ON r.code=i.code AND r.stage='draft'
+                        ORDER BY i.created DESC LIMIT 200
+                    """).fetchall())
 
 
 def enquiry_records(limit):

@@ -1,4 +1,5 @@
 <!doctype html>
+{% from 'price.html' import price with context %}
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -41,11 +42,11 @@
       <p>{{ product.description }}</p>
       <p class="piece-color"><span class="swatch swatch-{{ product.color|lower }}" aria-hidden="true"></span>{{ product.color }}</p>
       <p class="stock-note">{{ 'In stock' if product.availability == 'Available' else product.availability }}</p>
-      {% if product.price_cents is not none %}<p class="piece-price">{% if product.sale_cents is not none %}<s>{{ money(product.price_cents,store.currency) }}</s> {{ money(product.sale_cents,store.currency) }}{% else %}{{ money(product.price_cents,store.currency) }}{% endif %}</p>{% endif %}
-      {% if product.availability == 'Made to order' and store.shipping %}<p>{{ store.shipping }}</p>{% endif %}
-      {% set choices = product.variants|selectattr('stock', 'gt', 0)|list if product.availability == 'Available' else product.variants %}
+      <p class="piece-price">{{ price(product,store) }}</p>
+      {% if product.availability == 'Made to order' and product.dispatch_min is not none %}<p>Dispatch in {{ product.dispatch_min }}{% if product.dispatch_max is not none and product.dispatch_max != product.dispatch_min %}–{{ product.dispatch_max }}{% endif %} days.</p>{% endif %}
+      {% set choices = product.variants|selectattr('stock')|list if product.availability == 'Available' else product.variants %}
       {% if not preview and can_enquire and choices %}
-      <form method="{{ 'get' if catalog_only else 'post' }}" action="{{ url_for('cms.prepare_enquiry',slug=product.slug) }}" class="piece-request">
+      <form id="piece-enquiry" method="{{ 'get' if catalog_only else 'post' }}" action="{{ url_for('cms.prepare_enquiry',slug=product.slug) }}" class="piece-request">
         {% if not catalog_only %}
         <input type="hidden" name="csrf" value="{{ csrf }}">
         <input type="hidden" name="enquiry_nonce" value="{{ enquiry_nonce }}">
@@ -56,6 +57,7 @@
           <option value="{{ variant.sku }}" data-max-quantity="{{ [variant.stock, 5]|min if product.availability == 'Available' else 5 }}">{{ variant.size }} · {{ variant.color }}</option>{% endfor %}</select></label>
           <label for="piece-quantity">Qty<select id="piece-quantity" name="quantity">{% for i in range(1,6) %}<option>{{ i }}</option>{% endfor %}</select></label>
         </div>
+        <a class="text-link piece-size-guide" href="{{ url_for('size_guide') }}" data-size-guide>Size guide</a>
         <button class="button" type="submit">Enquire on Instagram <span aria-hidden="true">↗</span></button>
       </form>
       {% if not catalog_only %}<p><a class="text-link" href="{{ url_for('order_page', design=code) }}">{{ 'Request a restock' if product.availability == 'Sold out' else 'Request this piece' }} on AYAVI</a></p>{% endif %}
@@ -64,10 +66,23 @@
         <input type="hidden" name="csrf" value="{{ csrf }}">
         <button class="text-button" type="submit" aria-pressed="{{ 'true' if saved else 'false' }}">{{ 'Remove from saved designs' if saved else 'Save this design' }}</button>
       </form>{% endif %}
+      {% if not preview and not catalog_only and product.availability == 'Sold out' and can_enquire %}
+      <details class="piece-restock" id="restock-interest"{% if request.args.get('restock') %} open{% endif %}>
+        <summary>Notify me</summary><p>Leave your email so the studio can contact you about this piece.</p>
+        <form method="post" action="{{ url_for('restock_interest',slug=product.slug) }}" class="commerce-form">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <label for="restock-email">Email address</label><input name="email" id="restock-email" type="email" maxlength="254" autocomplete="email" required>
+          <label class="check-label"><input type="checkbox" name="consent" value="yes" required> I agree to be contacted about this restock.</label>
+          <button type="submit" class="button">Record my interest</button>
+        </form>
+      </details>
+      {% endif %}
+      {% for message in get_flashed_messages() %}<p role="status" class="account-notice">{{ message }}</p>{% endfor %}
       <div class="piece-information">
         {% if product.specifications %}<details><summary>Product details</summary><p class="cms-public-copy">{{ product.specifications }}</p></details>{% endif %}
+        {% if product.measurements %}<details><summary>Garment measurements</summary><p class="cms-public-copy">{{ product.measurements }}</p></details>{% endif %}
         {% if product.fabric or product.care %}<details><summary>Fabric and care</summary><p>{{ fabric }}</p>{% if product.care %}<p class="cms-public-copy">{{ product.care }}</p>{% endif %}</details>{% endif %}
-        {% if store.shipping or store.returns %}<details><summary>Delivery and returns</summary><p>{{ store.shipping }}</p><p>{{ store.returns }}</p></details>{% endif %}
+        {% if store.shipping or store.returns %}<details><summary>Delivery and returns</summary><p>{{ store.shipping }}</p><p>{{ store.returns }}</p></details>{% endif %}<p><a class="text-link" href="/support">Delivery, fit and client services</a></p>
       </div>
     </div>
   </section>
@@ -93,6 +108,10 @@
     <div class="related-grid">{% for item in related %}<a href="{{ url_for('piece_page',slug=item.slug) }}"><img src="{{ '/assets/catalog/' ~ item.code ~ '-01-480.webp' if item.original_primary else item.image }}" alt="{{ item.description }}" width="480" height="600" loading="lazy"><span>{{ item.name }} ↗</span></a>{% endfor %}</div>
   </section>
 </main>
+{% if not preview and can_enquire and choices %}
+<aside class="piece-mobile-bar" aria-label="Enquire about this design"><div><strong>{{ name }}</strong><span>{{ price(product,store) }}</span></div><a class="button" href="#piece-enquiry">{{ 'Request a restock' if product.availability == 'Sold out' else 'Request this piece' if product.availability in ('Available','Made to order') else 'Enquire about this piece' }}</a></aside>
+<dialog id="size-guide-dialog" class="size-guide-dialog" aria-labelledby="size-guide-title"><header class="viewer-bar"><h2 id="size-guide-title">Size guide</h2><form method="dialog"><button class="cms-secondary" autofocus>Close</button></form></header><section class="size-guide-copy">{% include 'size-guide-copy.html' %}</section></dialog>
+{% endif %}
 {% include 'photo-dialog.html' %}
 {% include 'site-footer.html' %}
 </body>

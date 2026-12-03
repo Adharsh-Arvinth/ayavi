@@ -18,7 +18,7 @@
 {% macro variant(row) %}
 <div class="variant-row">
 {{ input('SKU','variant_sku',row.sku) }}{{ input('Size','variant_size',row.size) }}
-{{ input('Colour','variant_color',row.color) }}{{ input('Stock','variant_stock',row.stock|default(0),'number') }}
+{{ input('Colour','variant_color',row.color) }}{{ input('Stock (blank if unknown)','variant_stock',row.stock|default(''),'number') }}
 <button type="button" class="cms-icon" data-remove-variant>Remove</button>
 </div>
 {% endmacro %}
@@ -86,6 +86,9 @@
       {{ input('Regular price','price',submitted.get('price','') if submitted else (('%.2f'|format(product.price_cents/100)) if product and product.price_cents is not none else '')) }}
       {{ input('Sale price','sale_price',submitted.get('sale_price','') if submitted else (('%.2f'|format(product.sale_cents/100)) if product and product.sale_cents is not none else '')) }}
       {{ textarea('Description','description',submitted.get('description','') if submitted else product.description|default('')) }}{{ textarea('Specifications','specifications',submitted.get('specifications','') if submitted else product.specifications|default('')) }}
+      {{ input('Dispatch days','dispatch_min',submitted.get('dispatch_min','') if submitted else product.dispatch_min|default(''),'number') }}
+      {{ input('Upper dispatch estimate in days (optional)','dispatch_max',submitted.get('dispatch_max','') if submitted else product.dispatch_max|default(''),'number') }}
+      {{ textarea('Approved garment measurements and units','measurements',submitted.get('measurements','') if submitted else product.measurements|default('')) }}
       {{ textarea('Care instructions','care',submitted.get('care','') if submitted else product.care|default('')) }}
       <fieldset><legend>Collection placement</legend>
       <label class="cms-check"><input type="checkbox" name="featured"{% if (submitted and '{key}' in submitted) or (not submitted and product and product.featured) %} checked{% endif %}> Featured</label>
@@ -167,6 +170,9 @@
       {% for status in statuses %}<option{% if status==record.status %} selected{% endif %}>{{ status }}</option>{% endfor %}</select></label>
       <label>Internal notes<textarea name="notes" maxlength="1500" rows="3">{{ record.notes }}</textarea></label><button class="button">Save enquiry</button></form>
     </article>{% else %}<p class="cms-panel">No enquiries match these filters.</p>{% endfor %}
+    <section class="cms-panel"><h2>Restock interest</h2><p>Contact permission applies to the selected piece.</p>
+      <ul class="cms-events">{% for item in restock %}<li><strong>{{ item.name }}</strong><span>{{ item.email }} · {{ item.created }} UTC</span></li>{% else %}<li>No restock interest recorded.</li>{% endfor %}</ul>
+    </section>
     {% endif %}
   </main>
 </div>

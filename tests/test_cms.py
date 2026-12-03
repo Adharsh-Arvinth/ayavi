@@ -249,6 +249,41 @@ class StudioTests(unittest.TestCase):
         self.assertNotIn(b'Enquire on Instagram', self.get(self.guest, '/pieces/vellai-pura').data)
         self.assertEqual(self.post(self.guest, '/enquire/vellai-pura', enquiry_form, '/pieces/vellai-pura').status_code, 403)
 
+    def test_restock_interest_is_product_scoped_and_requires_consent(self):
+        path = '/pieces/vellai-pura/restock'
+        page = '/pieces/vellai-pura'
+        form = {'email': 'Restock@example.test', 'consent': 'yes'}
+        self.assertEqual(self.guest.post(path, base_url=self.base, data=form).status_code, 400)
+        self.assertEqual(self.post(self.guest, path, {'email': 'invalid', 'consent': 'yes'}, page).status_code, 400)
+        self.assertEqual(self.post(self.guest, path, {'email': form['email']}, page).status_code, 400)
+        for _ in range(2):
+            self.assertEqual(self.post(self.guest, path, form, page).status_code, 303)
+        self.assertIn(b'restock interest is recorded', self.get(self.guest, page).data)
+        self.assertIn(b'restock@example.test', self.get(self.admin, '/admin/enquiries').data)
+        self.assertEqual(self.get(self.guest, '/admin/enquiries').status_code, 404)
+        with self.app.app_context():
+            rows = server.db().execute('SELECT code,email FROM cms_restock_interest').fetchall()
+            self.assertEqual([(row['code'], row['email']) for row in rows], [('DgUCJYjkyoT', 'restock@example.test')])
+            self.assertEqual(server.db().execute('SELECT count(*) FROM subscribers').fetchone()[0], 0)
+
+    def test_optional_stock_dispatch_measurements_and_zero_price(self):
+        photo = self.upload()
+        invalid = self.product(photo, price='0', sale_price='1')
+        self.assertEqual(self.post(self.admin, '/admin/products/new', invalid).status_code, 400)
+        product = self.product(photo, price='0', sale_price='', availability='Made to order', variant_stock='',
+                               dispatch_min='4', dispatch_max='6', measurements='Synthetic garment measurement in cm')
+        editor = self.post(self.admin, '/admin/products/new', product).location
+        self.assertEqual(self.post(self.admin, editor+'/action', {'action': 'publish'}, editor).status_code, 303)
+        page = self.get(self.guest, '/pieces/test-atlas').data
+        self.assertIn(b'INR 0.00', page)
+        self.assertIn(b'Dispatch in 4', page)
+        self.assertIn(b'Synthetic garment measurement in cm', page)
+        self.assertIn(b'Enquire for price', self.get(self.guest, '/pieces/vellai-pura').data)
+        with self.app.test_request_context():
+            from cms import products
+            atlas = next(item for item in products().values() if item['slug']=='test-atlas')
+            self.assertIsNone(atlas['variants'][0]['stock'])
+
 
 if __name__ == '__main__':
     unittest.main()

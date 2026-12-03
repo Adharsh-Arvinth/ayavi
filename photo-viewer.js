@@ -1,4 +1,15 @@
 const enquiryVariant = document.querySelector('#piece-variant');
+const sizeGuideLink = document.querySelector('[data-size-guide]');
+const sizeGuideDialog = document.querySelector('#size-guide-dialog');
+if (sizeGuideLink && typeof sizeGuideDialog?.showModal === 'function') {
+  sizeGuideLink.setAttribute('aria-haspopup', 'dialog');
+  sizeGuideLink.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    sizeGuideDialog.showModal();
+  });
+  sizeGuideDialog.addEventListener('close', () => sizeGuideLink.focus());
+}
 if (enquiryVariant) {
   const quantity = document.querySelector('#piece-quantity');
   const updateQuantity = () => {

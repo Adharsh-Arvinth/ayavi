@@ -52,7 +52,7 @@
             {% for size in sizes %}<option>{{ size }}</option>{% endfor %}
           </select></div>
         </div>
-        <a class="text-link" href="https://www.instagram.com/stories/highlights/18170939995486811/">View AYAVI’s size chart ↗</a>
+        <a class="text-link" href="{{ url_for('size_guide') }}">View the size guide</a>
         <label>Fit or custom details <span class="optional">(optional)</span><textarea name="notes" rows="3" maxlength="500" placeholder="Tell AYAVI what fit, fabric, or details you have in mind."></textarea></label>
         <label for="city">Delivery city or postcode</label><input id="city" name="city" maxlength="100" required autocomplete="address-level2">
         <button class="button" type="submit">Submit order request <span aria-hidden="true">↘</span></button>

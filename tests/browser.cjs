@@ -61,7 +61,7 @@ if (screenshotDir) mkdirSync(screenshotDir, { recursive: true });
         assert.equal(await page.locator('#photo-count').textContent(), '3 of 10');
       }
       await page.keyboard.press('Escape');
-      const orderLink = page.getByRole('link', { name: 'Request a restock' });
+      const orderLink = page.getByRole('link', { name: 'Request a restock on AYAVI' });
       assert.equal(await orderLink.getAttribute('href'), '/order.html?design=Dfv5y0ak-ak');
       await page.locator('#piece-variant').selectOption('MANJAL-VEYIL-M');
       await page.locator('#piece-quantity').selectOption('2');

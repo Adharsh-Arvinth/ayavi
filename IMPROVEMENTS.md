@@ -11,7 +11,7 @@ The starting revision was `9a2055f` on the local commercial-review branch. It al
 | Phase | Status | Acceptance checks |
 | --- | --- | --- |
 | 0 · Audit | Verified | Baseline tests, route captures, network and lab metrics |
-| 1 · Conversion | Pending | Restock consent and deduplication, size/price guidance, request links |
+| 1 · Conversion | Verified | Restock consent and deduplication, size/price guidance, request links |
 | 2 · Design system | Pending | AYAVI tokens and reference principles |
 | 3 · Storefront | Pending | Gallery, layout, discovery, motion, no-script fallback |
 | 4 · Studio | Pending | Owner editing and publishing on isolated data |
@@ -41,3 +41,7 @@ Verify commercial hosting eligibility, a backup and restore rehearsal, account r
 ### Phase 0 · Baseline
 
 Python 3.12 ran all 16 unittest cases in 1.660 seconds with no failures or skips. Python compilation and JavaScript syntax checks passed. Chromium ran the two existing browser suites on isolated SQLite stores. The audit captured 24 public routes or redirects and 10 authenticated Studio views at 390 and 1440 px. `docs/audit/before-metrics.json` contains response, resource and rendering measurements. Guest `/profile` shows the sign-in destination. The baseline archive used commit `9a2055f`; application changes were not included in these captures.
+
+### Phase 1 · Conversion
+
+Added an account-free size guide with native navigation and optional dialog, mobile enquiry shortcuts, intentional unknown prices, owner-entered dispatch and measurements, and distinct unknown and zero inventory. A product-specific consent form records restock interest separately from newsletter subscriptions. It provides no delivery guarantee. The Studio inbox lists restock interest. Product routes, Instagram preparation, and protected website requests retain their roles. Eighteen server tests passed, including restock CSRF, email and consent validation, deduplication, and persistence of approved price, dispatch and stock fields.

@@ -93,7 +93,7 @@ def close_db(error):
         g.database.close()
 
 def initialize_database():
-    if DATABASE_URL and db().execute("SELECT to_regclass('cms_enquiry_notes')").fetchone()[0] and db().execute(
+    if DATABASE_URL and db().execute("SELECT to_regclass('cms_restock_interest')").fetchone()[0] and db().execute(
             "SELECT 1 FROM cms_settings WHERE stage='live'").fetchone():
         return
     db().executescript("""
@@ -159,7 +159,7 @@ def load_user():
     if CATALOG_ONLY:
         catalog_endpoints = {
             'home', 'shop', 'piece_page', 'assets', 'lookbook_data', 'robots', 'sitemap',
-            'support', 'cms.public_collection', 'cms.public_information', 'cms.prepare_enquiry',
+            'support', 'size_guide', 'cms.public_collection', 'cms.public_information', 'cms.prepare_enquiry',
         }
         public_files = {'style.css', 'app.js', 'shop.js', 'photo-viewer.js', 'instagram-enquiry.js'}
         if request.method not in ('GET', 'HEAD') or not (
@@ -217,6 +217,7 @@ def template_values():
             'public_url': PUBLIC_URL, 'catalog_only': CATALOG_ONLY,
             'upload_file_mb': app.config['MAX_UPLOAD_FILE_MB'],
             'upload_request_mb': app.config['MAX_CONTENT_LENGTH'] // (1024 * 1024),
+            'saved_count': 0 if CATALOG_ONLY else len(saved_codes()),
             'decode_items': json.loads, 'bag_count': sum(row['quantity'] for row in session.get('bag', []))}
 
 
@@ -449,6 +450,28 @@ def piece_page(slug):
     return render_product(product)
 
 
+@app.get('/size-guide')
+def size_guide():
+    return render_template('size-guide.html')
+
+
+@app.post('/pieces/<slug>/restock')
+def restock_interest(slug):
+    product = next((item for item in cms.products().values() if item['slug'] == slug), None)
+    if not product or product['availability'] != 'Sold out' or not cms.enquiry_is_open(product, cms.site_content()):
+        abort(404)
+    limit('restock-network', request.remote_addr, 30)
+    email = email_field()
+    limit('restock-email', email, 10)
+    if request.form.get('consent') != 'yes':
+        abort(400, 'Confirm that the studio can contact you about this restock.')
+    with db():
+        db().execute('INSERT INTO cms_restock_interest(code,email) VALUES (?,?) ON CONFLICT(code,email) DO NOTHING',
+                     (product['code'], email))
+    flash('Your restock interest is recorded. The studio can contact you if the piece returns.')
+    return redirect(url_for('piece_page', slug=slug, restock='recorded') + '#restock-interest', code=303)
+
+
 def requestable_products():
     store = cms.site_content()
     return {code: item for code, item in cms.products().items() if cms.enquiry_is_open(item, store)}
@@ -569,9 +592,10 @@ def upload_photo():
     return redirect(url_for('admin_dashboard') + '#photos', code=303)
 
 def saved_codes():
-    if g.user:
-        return {row['code'] for row in db().execute('SELECT code FROM wishlist WHERE user_id=?', (g.user['id'],))}
-    return set(session.get('favourites', []))
+    if 'saved_codes' not in g:
+        g.saved_codes = ({row['code'] for row in db().execute('SELECT code FROM wishlist WHERE user_id=?', (g.user['id'],))}
+                         if g.user else set(session.get('favourites', [])))
+    return g.saved_codes
 
 
 @app.get('/shop')
@@ -603,7 +627,7 @@ def shop():
                              for word in query.casefold().split()))
         and (not category or item['category'] == category)
         and (not color or item['color'] == color)
-        and (not size or any(variant['size'] == size and (item['availability'] != 'Available' or variant['stock'] > 0)
+        and (not size or any(variant['size'] == size and (item['availability'] != 'Available' or (variant['stock'] or 0) > 0)
                              for variant in item['variants']))
         and (not availability or item['availability'] == availability)
         and price_matches(item)

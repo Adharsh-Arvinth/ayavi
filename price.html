@@ -1,0 +1,5 @@
+{% macro price(item, store) %}
+  {% if item.price_cents is none %}Enquire for price
+  {% elif item.sale_cents is not none %}<s>{{ money(item.price_cents,store.currency) }}</s> {{ money(item.sale_cents,store.currency) }}
+  {% else %}{{ money(item.price_cents,store.currency) }}{% endif %}
+{% endmacro %}
