@@ -17,3 +17,19 @@ The lower sequence uses three distinct crops per original design. Captions ident
 ## Skills and tools
 
 Read the workspace copy of Anthropic's Frontend Design skill, Product Design Audit, Emil Kowalski's Gestures, the workspace Webapp Testing skill, and Superpowers testing and verification guidance. The requested critique, handoff, copy, accessibility, testing and review paths under `/mnt/skills` were unavailable. The equivalent here is a screenshot-based critique, this interaction specification, a copy and accessibility review against the actual page, Playwright and axe regression checks, and a final diff review. Local screenshot audit artifacts are saved in the requested repository folder. Motion uses native CSS and browser APIs under the existing same-origin CSP.
+
+## Verification
+
+The comparison uses original product pages from commit `3ba8879` and the redesigned gallery, captured in Chromium at 390, 768 and 1440 px for each of the three designs. The screenshots include the whole product page. [Before and after screenshots](docs/audit/product-gallery/)
+
+| Product | Mobile performance | Initial transfer | Final accessibility | Final best practices |
+| --- | --- | --- | --- | --- |
+| Vellai Pura | 93 to 92 | 701 kB to 502 kB | 100 | 100 |
+| Sevvanam | 94 to 93 | 554 kB to 449 kB | 100 | 100 |
+| Manjal Veyil | 95 to 92 | 677 kB to 433 kB | 100 | 100 |
+
+Initial transfer and performance met the requested budgets. The final measured lab LCP range was 3.01–3.18 s. Layout shift measured about 0.0002 on each page. The isolated product script is approximately 4.5 kB gzipped. [Mobile Lighthouse run data](docs/audit/product-gallery/lighthouse-mobile.json)
+
+The new Playwright suite ran at all three widths and tested native horizontal and vertical touch movement, mouse drag, horizontal wheel, arrow keys, thumbnail jumps, zoom with two contacts and double-tap, image panning, synchronized modal position and focus, reduced-motion layouts, scroll reveals and the static no-script gallery. Axe found zero violations on all three products at 390 and 1440 px. The existing storefront browser suite, 20 Python tests, Python compilation and JavaScript syntax checks passed. The Studio fixture confirmed media ordering and the single-image state. Gesture verification used Chromium emulation. Physical Android and iOS devices and Safari were unavailable.
+
+The three editorial sequences use manually chosen crops of original brand assets, so new Studio media enters the full gallery immediately but requires approved crop coordinates and captions to appear in “In detail”. The lowest-resolution originals are kept at their native width. The architectural lattice and fine grain are a single local SVG. There are no new client dependencies.

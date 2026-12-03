@@ -1,0 +1,84 @@
+{
+  "lighthouseVersion": "12.8.2",
+  "conditions": "Headless Chromium against local Waitress and isolated SQLite. Mobile Lighthouse default simulated throttle. Independent navigations for each capture. Lab results.",
+  "measurements": {
+    "before-vellai-pura": {
+      "scores": {
+        "performance": 93,
+        "accessibility": 100,
+        "best-practices": 100
+      },
+      "transferredBytes": 700917,
+      "imageBytes": 574233,
+      "requests": 19,
+      "lcpMs": 3086.3,
+      "cls": 0,
+      "tbtMs": 0
+    },
+    "before-sevvanam": {
+      "scores": {
+        "performance": 94,
+        "accessibility": 100,
+        "best-practices": 100
+      },
+      "transferredBytes": 554289,
+      "imageBytes": 426400,
+      "requests": 21,
+      "lcpMs": 2864.33,
+      "cls": 0,
+      "tbtMs": 0
+    },
+    "before-manjal-veyil": {
+      "scores": {
+        "performance": 95,
+        "accessibility": 100,
+        "best-practices": 100
+      },
+      "transferredBytes": 676896,
+      "imageBytes": 548817,
+      "requests": 21,
+      "lcpMs": 2870.84,
+      "cls": 7e-05,
+      "tbtMs": 0
+    },
+    "after-vellai-pura": {
+      "scores": {
+        "performance": 92,
+        "accessibility": 100,
+        "best-practices": 100
+      },
+      "transferredBytes": 502475,
+      "imageBytes": 340451,
+      "requests": 25,
+      "lcpMs": 3176.74,
+      "cls": 0.00021,
+      "tbtMs": 44.0
+    },
+    "after-sevvanam": {
+      "scores": {
+        "performance": 93,
+        "accessibility": 100,
+        "best-practices": 100
+      },
+      "transferredBytes": 449005,
+      "imageBytes": 281397,
+      "requests": 27,
+      "lcpMs": 3014.94,
+      "cls": 0.00021,
+      "tbtMs": 38
+    },
+    "after-manjal-veyil": {
+      "scores": {
+        "performance": 92,
+        "accessibility": 100,
+        "best-practices": 100
+      },
+      "transferredBytes": 433218,
+      "imageBytes": 265335,
+      "requests": 27,
+      "lcpMs": 3088.71,
+      "cls": 0.00022,
+      "tbtMs": 0
+    }
+  }
+}
