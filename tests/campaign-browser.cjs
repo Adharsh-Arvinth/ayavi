@@ -71,6 +71,17 @@ const routes = ['/', '/shop', '/pieces/vellai-pura', '/order.html', '/about', '/
         assert.equal(await alternate.getAttribute('aria-pressed'), 'true');
         await alternate.click();
         assert.equal(await alternate.getAttribute('aria-pressed'), 'false');
+        assert.equal(await card.locator('.catalog-primary img').evaluate(el => getComputedStyle(el).transform), 'none');
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        const photo = card.locator('.catalog-primary img');
+        const bounds = await card.locator('.catalog-views').boundingBox();
+        await photo.hover();
+        await page.waitForFunction(() => {
+          const image = document.querySelector('.catalog-primary img');
+          return new DOMMatrixReadOnly(getComputedStyle(image).transform).a > 1.01;
+        });
+        assert.deepEqual(await card.locator('.catalog-views').boundingBox(), bounds);
+        assert.equal(await card.locator('.catalog-secondary').evaluate(el => getComputedStyle(el).opacity), '0');
       }
       assert.deepEqual(errors, []);
       await context.close();

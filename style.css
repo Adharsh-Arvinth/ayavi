@@ -16,7 +16,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .wordmark span{color:#a26625}
 nav{display:flex;gap:32px}
 nav a,.order{font-size:13px;font-weight:600}
-nav a:hover,.order:hover,footer a:hover{text-decoration:underline;text-underline-offset:5px}
+nav a,.order,footer a{text-decoration:underline;text-decoration-color:transparent;text-underline-offset:.35em}
+nav a:is(:hover,:focus-visible),.order:is(:hover,:focus-visible),footer a:is(:hover,:focus-visible){text-decoration-color:currentColor}
 .order{justify-self:end}
 .order span{margin-left:6px}
 .eyebrow{font-size:12px;font-weight:600;letter-spacing:.045em}
@@ -24,8 +25,8 @@ h1,h2,p,figure{margin:0}
 h1{font:400 clamp(84px,10.2vw,166px)/.79 var(--serif);letter-spacing:-.058em;margin:24px 0 27px}
 h1 i{font-weight:400;color:#56634e}
 .lede{max-width:30ch;font-size:17px;line-height:1.55}
-.button{display:inline-flex;align-items:center;gap:27px;margin-top:26px;background:var(--green);color:#fff9e7;padding:15px 19px;border-radius:2px;font-size:13px;font-weight:600;transition:background 160ms}
-.button:hover{background:#202b23}
+.button{display:inline-flex;align-items:center;gap:27px;margin-top:26px;background:var(--green);color:#fff9e7;padding:15px 19px;border-radius:2px;font-size:13px;font-weight:600}
+.button:hover{background:#263529;color:#fff5dc}
 .button:active{background:#283529}
 figcaption{color:#505848;font-size:11px;text-align:right;margin-top:10px}
 .lookbook{border-top:1px solid var(--line);padding:45px 0 65px}
@@ -51,7 +52,7 @@ footer>a:last-child{font-size:13px}
 .brand img{border-radius:50%;object-fit:cover}
 .text-link{font-size:13px}
 .text-link,.studio-order{text-decoration:underline;text-underline-offset:4px}
-.text-link:hover{color:#725321}
+.text-link:hover{color:#725321;text-decoration-color:currentColor}
 .studio-order{display:inline-block;margin-top:18px;font-size:14px}
 .photo-dialog{width:min(92vw,690px);max-height:94dvh;padding:16px 20px 20px;border:0;background:var(--paper);color:var(--ink)}
 .photo-dialog::backdrop{background:#202620bd}
@@ -146,7 +147,6 @@ footer>a:last-child{font-size:13px}
 .bag-count{display:inline-grid;place-items:center;min-width:20px;height:20px;padding-inline:3px;border-radius:50%;background:var(--green);color:var(--paper);font-size:11px}
 .mobile-menu{display:none}
 .desktop-nav a,.header-actions a,.site-footer nav a{position:relative}
-@media(hover:hover){.desktop-nav a::after,.header-actions>a::after{content:"";position:absolute;bottom:5px;left:0;right:0;height:1px;background:#96763f;opacity:0;transition:opacity 200ms}.desktop-nav a:is(:hover,:focus-visible)::after,.header-actions>a:is(:hover,:focus-visible)::after{opacity:1}}
 .lookbook{padding-block:clamp(46px,7vw,110px)}
 .site-footer{gap:20px;padding-block:28px;flex-wrap:wrap}
 .site-footer nav{display:flex;gap:18px;flex-wrap:wrap}
@@ -446,7 +446,7 @@ body:has(.piece-page) .photo-dialog{width:min(1100px,calc(100vw - 20px));max-wid
 body:has(.piece-page) #viewer-photo{height:min(72dvh,760px)}
 
 /* Shared storefront surfaces */
-:root{--ease-settle:cubic-bezier(.23,1,.32,1);--motion-settle:260ms;--header-height:72px}
+:root{--ease-settle:cubic-bezier(.23,1,.32,1);--motion-settle:360ms;--motion-control:240ms;--header-height:72px}
 .masthead-shell{position:sticky;top:0;z-index:6;background:var(--paper);border-bottom:1px solid var(--line)}
 .masthead-shell .masthead{min-height:var(--header-height);border:0}
 .masthead-shell .brand img{width:46px;height:46px}
@@ -634,14 +634,22 @@ body:has(.piece-page) #viewer-photo{height:min(72dvh,760px)}
 .campaign-controls button:focus-visible{outline-color:var(--focus-ring)}
 .campaign-intro h1::after{content:"";display:block;width:clamp(38px,7vw,88px);height:4px;margin-top:clamp(15px,2.2vw,32px);border-block:1px solid var(--gold)}
 .order-pieces li>a:first-child:is(:hover,:focus-visible){border-color:var(--edge-marigold);background:var(--paper-touch)}
-.save-button:is(:hover,:focus-visible){outline:1px solid var(--edge-marigold);outline-offset:2px}
-.save-button:focus-visible{outline-width:2px}
-:where(.text-link,.catalog-caption h2 a,.catalog-caption h3 a):is(:hover,:focus-visible){text-decoration:underline;text-decoration-color:var(--edge-marigold);text-underline-offset:.29em}
+.save-button:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.catalog-caption :is(h2,h3) a{text-decoration:underline;text-decoration-color:transparent;text-underline-offset:.23em;text-decoration-thickness:1px}
+.catalog-card:focus-within .catalog-caption :is(h2,h3) a,.catalog-caption :is(h2,h3) a:hover{text-decoration-color:var(--edge-marigold)}
 .catalog-views,.piece-slide{position:relative}
-.catalog-views::after,.piece-slide::after{position:absolute;inset:0;content:"";border:1px solid transparent;pointer-events:none}
-.catalog-views:is(:hover,:focus-within)::after,.piece-slide:is(:hover,:focus-visible)::after{border-color:var(--edge-marigold)}
 @media(prefers-reduced-motion:no-preference){
- .button,.save-button,.catalog-view-toggle,.shop-chips a,.order-pieces li>a:first-child,.piece-gallery-tools button,.piece-thumbnails button,.campaign-controls button,.cms-secondary,.cms-icon{transition:background-color 200ms ease-out,border-color 200ms ease-out,color 200ms ease-out}
- .catalog-views::after,.piece-slide::after{transition:border-color 200ms ease-out}
+ .button,.save-button,.catalog-view-toggle,.shop-chips a,.order-pieces li>a:first-child,.piece-gallery-tools button,.piece-thumbnails button,.campaign-controls button,.cms-secondary,.cms-icon{transition:background-color var(--motion-control) var(--ease-settle),border-color var(--motion-control) var(--ease-settle),color var(--motion-control) var(--ease-settle)}
+ :is(.masthead-shell a,.site-footer a,.text-link,.catalog-caption h2 a,.catalog-caption h3 a){transition:color var(--motion-control) var(--ease-settle),text-decoration-color var(--motion-control) var(--ease-settle)}
 }
 @media(max-width:650px){.campaign-media{border-inline-start:0}}
+
+@media(hover:hover) and (pointer:fine){
+ .catalog-card:hover .catalog-caption :is(h2,h3) a{text-decoration-color:var(--edge-marigold)}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .catalog-views picture{overflow:hidden}
+ .catalog-views img,.piece-slide img{transition:transform var(--motion-settle) var(--ease-settle)}
+ .catalog-views:hover img{transform:translateY(-2px) scale(1.02)}
+ .piece-track:not(.is-dragging) .piece-slide:hover img{transform:scale(1.018)}
+}
