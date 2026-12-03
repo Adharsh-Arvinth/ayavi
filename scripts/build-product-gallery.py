@@ -1,0 +1,84 @@
+"""Generate gallery images and editorial crops from AYAVI's catalog photography."""
+import json
+from pathlib import Path
+import sys
+
+from PIL import Image, ImageOps
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from catalog import PRODUCTS
+
+OUTPUT = ROOT / 'assets/catalog/product-gallery'
+WIDTHS = (480, 640, 800, 1200)
+# Each box is a fraction of the source width and height.
+DETAILS = {
+    'DgUCJYjkyoT': (
+        ('01', (.49, .40, .74, .74), 'Patterned indigo dupatta'),
+        ('05', (.36, .30, .72, .92), 'Indigo dupatta drape'),
+        ('02', (.31, .14, .77, .98), 'Ivory Kota silhouette'),
+    ),
+    'Df909jZE3UU': (
+        ('02', (.33, .29, .83, .76), 'Red Tussar in detail'),
+        ('04', (.42, .36, .82, .88), 'Draped red dupatta'),
+        ('06', (.29, .22, .77, .98), 'Red Tussar silhouette'),
+    ),
+    'Dfv5y0ak-ak': (
+        ('03', (.27, .25, .73, .69), 'Floral embroidery on yellow Chanderi'),
+        ('01', (.39, .39, .77, .80), 'Yellow dupatta drape'),
+        ('09', (.30, .19, .77, .99), 'Yellow Chanderi silhouette'),
+    ),
+}
+
+
+def variant_set(image, stem, widths, formats, profile):
+    variants = {}
+    for file_format, quality in formats:
+        suffix = file_format.lower()
+        candidates = []
+        for width in sorted({min(size, image.width) for size in widths}):
+            size = (width, round(width * image.height / image.width))
+            preview = image.resize(size, Image.Resampling.LANCZOS)
+            path = OUTPUT / f'{stem}-{width}.{suffix}'
+            preview.save(path, format=file_format, quality=quality, icc_profile=profile)
+            candidates.append((f'/{path.relative_to(ROOT).as_posix()}', width))
+        variants[suffix] = candidates
+    return variants
+
+
+def build():
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    posts = {
+        post['path']: post for post in json.loads(
+            (ROOT / 'instagram.js').read_text().removeprefix('const instagramPosts = ').strip().removesuffix(';')
+        )
+    }
+    manifest = {'photos': {}, 'details': {}}
+    for code, product in PRODUCTS.items():
+        photos = posts[f'p/{code}']['images'] + posts[f"reel/{product['reel']}"]['images'][:1]
+        for original, *_ in photos:
+            source = ROOT / original.lstrip('/')
+            with Image.open(source) as original_image:
+                image = ImageOps.exif_transpose(original_image).convert('RGB')
+                profile = original_image.info.get('icc_profile')
+                photoset = variant_set(image, source.stem, WIDTHS, [('WEBP', 76), ('AVIF', 48)], profile)
+                photoset['thumb'] = variant_set(image, source.stem, (96,), [('WEBP', 72)], profile)['webp'][0][0]
+                manifest['photos'][f'/{source.relative_to(ROOT).as_posix()}'] = photoset
+        crops = []
+        for index, (number, box, caption) in enumerate(DETAILS[code], 1):
+            source = ROOT / 'assets/instagram' / f'{code}-{number}.webp'
+            with Image.open(source) as original_image:
+                image = ImageOps.exif_transpose(original_image).convert('RGB')
+                left, top, right, bottom = box
+                cropped = image.crop((round(left * image.width), round(top * image.height),
+                                      round(right * image.width), round(bottom * image.height)))
+                crop = variant_set(cropped, f'{code}-detail-{index}', (480, 800), [('WEBP', 79), ('AVIF', 52)],
+                                   original_image.info.get('icc_profile'))
+            crops.append({**crop, 'source': f'/{source.relative_to(ROOT).as_posix()}', 'caption': caption,
+                          'width': cropped.width, 'height': cropped.height})
+        manifest['details'][code] = crops
+    (OUTPUT.parent / 'product-gallery.json').write_text(json.dumps(manifest, indent=2) + '\n')
+
+
+if __name__ == '__main__':
+    build()
