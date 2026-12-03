@@ -386,8 +386,14 @@ def render_home(stage='live'):
         story_photo = story_images[5] if len(story_images) > 5 else story_images[2] if len(story_images) > 2 else None
         if story_photo:
             photos.append(story_photo)
+    variants = gallery_variants(photos)
+    campaign_variants = {}
+    for path, width, _, _ in campaign:
+        smaller = [(url, size) for url, size in variants.get(path, {}).get('webp', []) if size < width]
+        campaign_variants[path] = {'webp': [*smaller, (path, width)]}
     return render_template('index.html', store=site, featured=featured[:6], campaign=frames, fabrics=fabrics,
-                           story_photo=story_photo, gallery_variants=gallery_variants(photos), preview=stage == 'draft')
+                           story_photo=story_photo, gallery_variants=variants, campaign_variants=campaign_variants,
+                           preview=stage == 'draft')
 
 
 @app.get('/')

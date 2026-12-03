@@ -1,7 +1,8 @@
 (() => {
   const media = document.querySelector('[data-campaign]');
-  const toggle = media?.querySelector('.campaign-toggle');
-  if (!toggle || !('IntersectionObserver' in window) || !Element.prototype.animate) return;
+  const setting = document.querySelector('.campaign-motion');
+  if (!media || !setting || !('IntersectionObserver' in window) || !Element.prototype.animate) return;
+  const toggle = setting.querySelector('input');
   const frames = [...media.querySelectorAll('[data-campaign-frame]')];
   const hero = media.closest('.campaign-hero');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -13,13 +14,12 @@
   const easing = getComputedStyle(media).getPropertyValue('--ease-settle').trim();
   let current = 0;
   let visible = false;
-  let paused = false;
   let timer;
   let sequence = 0;
   let transition;
 
-  const mayPlay = () => visible && !document.hidden && !paused && !reduced.matches &&
-    !hero.querySelector(':focus-visible') && failures.size < frames.length - 1;
+  const mayPlay = () => visible && !document.hidden && toggle.checked && !reduced.matches &&
+    !hero.querySelector('a:focus-visible') && failures.size < frames.length - 1;
 
   function refresh() {
     clearTimeout(timer);
@@ -89,16 +89,10 @@
   }
 
   function describe() {
-    toggle.hidden = reduced.matches;
-    toggle.setAttribute('aria-label', paused ? 'Play campaign photographs' : 'Pause campaign photographs');
-    toggle.toggleAttribute('data-paused', paused);
+    setting.hidden = reduced.matches;
   }
 
-  toggle.addEventListener('click', () => {
-    paused = !paused;
-    describe();
-    refresh();
-  }, options);
+  toggle.addEventListener('change', refresh, options);
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     refresh();

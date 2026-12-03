@@ -3,15 +3,15 @@
 {% from 'responsive-photo.html' import photograph, candidates with context %}
 {% set hero = store.sections|selectattr('key','equalto','hero')|first %}
 {% set hero_photo = campaign[0].image if campaign else none %}
-{% set hero_asset = gallery_variants.get(hero_photo[0]) if hero_photo else none %}
-{% set hero_sizes = '(max-width:650px) 100vw, (max-width:1300px) 56vw, 760px' %}
+{% set hero_asset = campaign_variants.get(hero_photo[0]) if hero_photo else none %}
+{% set hero_sizes = '(max-width:650px) 100vw, clamp(340px, min(45vw, 57svh), 650px)' %}
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="{{ store.seo_description }}">
 <title>{{ store.seo_title or store.brand }}</title>
 <link rel="icon" href="{{ store.favicon_url }}">
-{% if hero.visible and hero_asset %}<link rel="preload" as="image" type="image/avif" imagesrcset="{{ candidates(hero_asset.avif) }}" imagesizes="{{ hero_sizes }}" fetchpriority="high">{% endif %}
+{% if hero.visible and hero_asset %}<link rel="preload" as="image" type="image/webp" imagesrcset="{{ candidates(hero_asset.webp) }}" imagesizes="{{ hero_sizes }}" fetchpriority="high">{% endif %}
 <link rel="stylesheet" href="{{ asset_url('style.css') }}">
 <script src="{{ asset_url('app.js') }}" defer></script>
 {% if public_url and not preview %}
@@ -31,21 +31,17 @@
       <h1 id="hero-title">{{ section.heading }}</h1>
       {% if section.subtitle %}<p>{{ section.subtitle }}</p>{% endif %}
       {% if section.cta %}<a class="button campaign-cta" href="{{ section.url }}">{{ section.cta }} <span aria-hidden="true">↗</span></a>{% endif %}
+      {% if campaign|length > 1 %}<label class="campaign-motion" hidden><input type="checkbox" checked> Auto-rotate campaign photos</label>{% endif %}
     </div>
     {% if hero_photo %}<div class="campaign-media" data-campaign>
       {% for frame in campaign %}
       {% set photo = frame.image %}
       <figure class="campaign-frame" data-campaign-frame data-desktop-focal="{{ frame.desktop }}" data-mobile-focal="{{ frame.mobile }}"{% if not loop.first %} hidden aria-hidden="true"{% endif %}>
-        {% if loop.first %}{{ photograph(photo, gallery_variants.get(photo[0]), hero_sizes, true) }}
-        {% else %}<template>{{ photograph(photo, gallery_variants.get(photo[0]), hero_sizes) }}</template>{% endif %}
+        {% if loop.first %}{{ photograph(photo, campaign_variants.get(photo[0]), hero_sizes, true) }}
+        {% else %}<template>{{ photograph(photo, campaign_variants.get(photo[0]), hero_sizes) }}</template>{% endif %}
         {% if frame.caption %}<figcaption class="campaign-caption">{{ frame.caption }}</figcaption>{% endif %}
       </figure>
       {% endfor %}
-      {% if campaign|length > 1 %}
-      <button class="campaign-toggle" type="button" aria-label="Pause campaign photographs" hidden>
-        <span class="campaign-toggle-icon" aria-hidden="true"></span>
-      </button>
-      {% endif %}
     </div>{% endif %}
   </section>
   {% elif section.key == 'lookbook' %}

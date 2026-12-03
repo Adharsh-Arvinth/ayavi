@@ -22,7 +22,7 @@ const origin = process.env.AYAVI_TEST_ORIGIN || 'http://127.0.0.1:3097';
         }
       }).observe(document, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
     });
-    await page.route(/Df909jZE3UU-02-.*\.(avif|webp)/, async route => {
+    await page.route(/Df909jZE3UU-02(?:-\d+)?\.webp/, async route => {
       await new Promise(resolve => setTimeout(resolve, 1800));
       await route.continue();
     });
@@ -34,6 +34,7 @@ const origin = process.env.AYAVI_TEST_ORIGIN || 'http://127.0.0.1:3097';
     assert.deepEqual(await page.locator('.campaign-caption').allTextContents(), captions);
     assert.equal(await selected(), 0);
     assert.equal(await page.locator('[data-campaign-step]').count(), 0);
+    assert.equal(await page.locator('[data-campaign] button').count(), 0);
     for (let move = 1; move <= total * 2; move++) {
       await page.waitForFunction(target => {
         const frames = [...document.querySelectorAll('.campaign-frame')];
@@ -43,13 +44,16 @@ const origin = process.env.AYAVI_TEST_ORIGIN || 'http://127.0.0.1:3097';
       const caption = page.locator('.campaign-frame:not([aria-hidden]) .campaign-caption');
       assert.equal(await caption.textContent(), captions[move % total]);
       assert.equal(await caption.evaluate(node => getComputedStyle(node).opacity), '1');
+      const image = page.locator('.campaign-frame:not([aria-hidden]) img');
+      assert.equal(await image.evaluate(node => getComputedStyle(node).objectFit), 'contain');
+      assert.match(await image.getAttribute('srcset'), /\/assets\/instagram\/[^ ,]+ 1080w/);
     }
     assert.deepEqual(await page.evaluate(() => window.campaignSamples), { blank: false, overlap: true });
-    await page.getByRole('button', { name: 'Pause campaign photographs' }).click();
-    await page.getByRole('button', { name: 'Play campaign photographs' }).waitFor();
+    const motion = page.getByRole('checkbox', { name: 'Auto-rotate campaign photos' });
+    await motion.uncheck();
     await page.waitForTimeout(5300);
     assert.equal(await selected(), 0);
-    await page.getByRole('button', { name: 'Play campaign photographs' }).click();
+    await motion.check();
     await page.evaluate(() => {
       document.activeElement.blur();
       Object.defineProperty(document, 'hidden', { configurable: true, value: true });
