@@ -25,7 +25,8 @@ The first launch writes `admin-setup-code.txt` inside the private data directory
 | --- | --- | --- |
 | `AYAVI_DATA` | Flask | Absolute path to a private persistent directory. Holds SQLite, uploaded images in the database, and local setup secrets. |
 | `AYAVI_SECRET_KEY` | Flask | Strong per-environment signing secret. Leave unset only for environments that can persist the generated private key file. Rotating it invalidates outstanding sessions and any in-progress checkout form. |
-| `AYAVI_PUBLIC_URL` | Flask | Approved canonical HTTPS origin. Keep empty for private staging. Setting it enables public catalog SEO routes. |
+| `AYAVI_PUBLIC_URL` | Flask | Approved canonical HTTPS origin. Keep empty for private staging. Indexing requires explicit approval. |
+| `AYAVI_INDEXING_ENABLED` | Flask | Set to `1` only after approving production indexing. Requires an HTTPS `AYAVI_PUBLIC_URL` and database-enabled mode. Vercel Preview deployments stay noindex. |
 | `AYAVI_PORT` | Flask | Listen port, default 3000. |
 | `AYAVI_LOCAL_HTTP` | Flask | Set to 1 for local HTTP only. Omit in HTTPS. |
 | `AYAVI_DATABASE_URL` | Flask / Vercel | Server-only PostgreSQL URL for the writable store. Configure verified TLS and a login restricted to the store schema. |

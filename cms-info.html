@@ -1,6 +1,8 @@
 <!doctype html>
+{% from 'seo.html' import social %}
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ title }} | {{ store.brand }}</title><link rel="icon" href="{{ store.favicon_url }}"><link rel="stylesheet" href="{{ asset_url('style.css') }}"></head>
+<title>{{ title }} | {{ store.brand }}</title><meta name="description" content="{{ body|truncate(155,true,'') }}">
+{% if public_url %}{{ social(title ~ ' | ' ~ store.brand,body|truncate(155,true,''),public_url ~ request.path,public_url ~ store.logo_url) }}{% endif %}<link rel="icon" href="{{ store.favicon_url }}"><link rel="stylesheet" href="{{ asset_url('style.css') }}"></head>
 <body>{% include 'site-header.html' %}<main class="editorial-page" id="main-content">
 <header class="editorial-heading"><h1>{{ title }}</h1></header><p class="cms-public-copy">{{ body }}</p>
 {% if about_page %}{% for label,copy in [('The studio',store.studio_notes),('Textile choices',store.textile_notes)] if copy %}<section class="size-guide-copy"><h2>{{ label }}</h2><p class="cms-public-copy">{{ copy }}</p></section>{% endfor %}<p><a class="text-link" href="/shop">Explore the collection</a></p>{% endif %}

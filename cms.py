@@ -951,7 +951,7 @@ def public_collection(slug):
     item = connection().execute('SELECT * FROM cms_collections WHERE slug=? AND visible=1', (slug,)).fetchone()
     if not item:
         abort(404)
-    return redirect(url_for('shop', collection=slug))
+    return current_app.extensions['ayavi_render_shop'](collection_page=item)
 
 
 @studio.get('/about')

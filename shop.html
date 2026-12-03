@@ -1,10 +1,13 @@
 <!doctype html>
+{% from 'seo.html' import social %}
+{% set page_title = 'Saved designs' if wishlist_page else collection_page.name if collection_page else 'The collection' %}
+{% set description = collection_page.description if collection_page and collection_page.description else store.seo_description %}
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ 'Saved designs' if wishlist_page else 'The collection' }} | {{ store.brand }}</title>
-<meta name="description" content="{{ store.seo_description }}">
-{% if public_url and not wishlist_page %}<link rel="canonical" href="{{ public_url }}/shop"><meta property="og:title" content="The {{ store.brand }} collection"><meta property="og:image" content="{{ public_url }}/assets/instagram/DgUCJYjkyoT-01.webp">{% endif %}
+<title>{{ page_title }} | {{ store.brand }}</title>
+<meta name="description" content="{{ description }}">
+{% if public_url and not wishlist_page %}{{ social(page_title ~ ' | ' ~ store.brand, description, public_url ~ shop_path, public_url ~ store.logo_url) }}<script type="application/ld+json">{{ breadcrumb_data|tojson }}</script>{% endif %}
 <link rel="stylesheet" href="{{ asset_url('style.css') }}">
 <script src="{{ asset_url('shop.js') }}" defer></script>
 <link rel="icon" type="image/webp" href="{{ store.favicon_url }}">
@@ -13,12 +16,12 @@
 {% include 'site-header.html' %}
 <main class="editorial-page" id="main-content">
   <header class="editorial-heading">
-    <h1>{{ 'Saved designs' if wishlist_page else 'The collection' }}</h1>
-    <p>{{ 'Keep the pieces you’d like to come back to.' if wishlist_page else 'Browse designs from the studio.' }}</p>
+    <h1>{{ page_title }}</h1>
+    <p>{{ 'Keep the pieces you’d like to come back to.' if wishlist_page else collection_page.description if collection_page and collection_page.description else 'Browse designs from the studio.' }}</p>
   </header>
   {% if not wishlist_page %}
   <details class="filter-panel" open data-active="{{ 'true' if filters_active else 'false' }}"><summary>Search and filter</summary>
-  <form class="catalog-filters" method="get" action="/shop" aria-label="Browse collection">
+  <form class="catalog-filters" method="get" action="{{ shop_path }}" aria-label="Browse collection">
     <div><label for="q">Search</label><input id="q" name="q" type="search" list="design-suggestions" value="{{ request.args.get('q','') }}" maxlength="100" placeholder="Name, fabric or color"></div>
     <datalist id="design-suggestions">{% for item in all_products %}<option value="{{ item.name }}">{% endfor %}</datalist>
     {% for label, field, options in [('Color','color',colors),('Listed size','size',product_sizes)] %}
@@ -31,7 +34,7 @@
       {% for name, label, values in [('category', 'Category', categories), ('fabric', 'Fabric', fabrics), ('availability', 'Availability', availability_states)] %}
       <div><label for="{{ name }}">{{ label }}</label><select id="{{ name }}" name="{{ name }}"><option value="">All</option>{% for item in values %}<option value="{{ item }}"{% if request.args.get(name) == item %} selected{% endif %}>{{ 'In stock' if item == 'Available' else item }}</option>{% endfor %}</select></div>
       {% endfor %}
-      {% if collections %}<div><label for="collection">Collection</label><select id="collection" name="collection"><option value="">All</option>{% for item in collections %}<option value="{{ item.slug }}"{% if request.args.get('collection')==item.slug %} selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></div>{% endif %}
+      {% if collections and not collection_page %}<div><label for="collection">Collection</label><select id="collection" name="collection"><option value="">All</option>{% for item in collections %}<option value="{{ item.slug }}"{% if request.args.get('collection')==item.slug %} selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></div>{% endif %}
       <div><label for="sort">Sort</label><select id="sort" name="sort"><option value="newest">Newest first</option><option value="name"{% if request.args.get('sort') == 'name' %} selected{% endif %}>Name A–Z</option></select></div>
       {% if has_prices %}{% for field,label in [('min_price','Minimum price'),('max_price','Maximum price')] %}<div><label for="{{ field }}">{{ label }} ({{ store.currency }})</label><input id="{{ field }}" name="{{ field }}" type="number" min="0" max="9999999.99" step="0.01" value="{{ request.args.get(field,'') }}"></div>{% endfor %}{% endif %}
       </div>

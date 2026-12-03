@@ -1,5 +1,6 @@
 <!doctype html>
 {% from 'price.html' import price with context %}
+{% from 'seo.html' import social %}
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -8,12 +9,10 @@
 <title>{{ product.seo_title or (name ~ ' | ' ~ store.brand) }}</title>
 <link rel="stylesheet" href="{{ asset_url('style.css') }}">
 <script src="{{ asset_url('photo-viewer.js') }}" defer></script>
-{% if public_url and not preview and images %}
-<link rel="canonical" href="{{ public_url }}{{ url_for('piece_page', slug=product.slug) }}">
-<meta property="og:type" content="product"><meta property="og:title" content="{{ product.seo_title or (name ~ ' | ' ~ store.brand) }}">
-<meta property="og:description" content="{{ product.description }}">
-<meta property="og:image" content="{{ public_url }}/{{ images[0][0].lstrip('/') }}">
-<script type="application/ld+json">{{ {'@context':'https://schema.org','@type':'Product','name':name,'description':product.description,'brand':{'@type':'Brand','name':store.brand},'image':public_url ~ '/' ~ images[0][0].lstrip('/'),'color':product.color,'category':product.category}|tojson }}</script>
+{% if structured_product and images %}
+{{ social(product.seo_title or (name ~ ' | ' ~ store.brand), product.seo_description or product.description, structured_product.url, structured_product.image[0], 'product') }}
+<script type="application/ld+json">{{ structured_product|tojson }}</script>
+<script type="application/ld+json">{{ breadcrumb_data|tojson }}</script>
 {% endif %}
 <link rel="icon" type="image/webp" href="{{ store.favicon_url }}">
 </head>
@@ -21,7 +20,7 @@
 {% if preview %}<p class="preview-bar">Private product draft <a href="/admin/products/{{ code }}">Back to the editor</a></p>{% endif %}
 {% include 'site-header.html' %}
 <main id="main-content" class="order-page piece-page" data-design="{{ code }}" data-photo-group="{{ {'title': name, 'images': images, 'source': product.source}|tojson|forceescape }}">
-  <a class="text-link" href="/#lookbook">← Back to the lookbook</a>
+  <nav aria-label="Breadcrumb" class="piece-breadcrumb"><a class="text-link" href="/">Home</a><span aria-hidden="true">/</span><a class="text-link" href="/shop">Collection</a><span aria-hidden="true">/</span><span aria-current="page">{{ name }}</span></nav>
   <section class="order-layout piece-layout" aria-labelledby="piece-title">
     {% if images %}<div class="piece-stage">
       <div class="piece-scene">

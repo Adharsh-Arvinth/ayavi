@@ -75,6 +75,12 @@ Image.MAX_IMAGE_PIXELS = MAX_PHOTO_PIXELS
 PUBLIC_URL = os.environ.get('AYAVI_PUBLIC_URL', '').rstrip('/')
 if PUBLIC_URL and not re.fullmatch(r'https://[a-zA-Z0-9.-]+(?::[0-9]+)?', PUBLIC_URL):
     raise RuntimeError('AYAVI_PUBLIC_URL must be an HTTPS origin.')
+INDEXING_APPROVED = bool(PUBLIC_URL and os.environ.get('AYAVI_INDEXING_ENABLED') == '1'
+                         and (not ON_VERCEL or os.environ.get('VERCEL_ENV') == 'production'))
+
+
+def indexing_enabled():
+    return INDEXING_APPROVED and not CATALOG_ONLY
 
 
 def db():
@@ -196,7 +202,10 @@ def protect(response):
         "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
         "object-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'"
     )
-    if not PUBLIC_URL or request.endpoint not in ('home', 'piece_page', 'shop', 'sitemap', 'robots'):
+    indexable = request.endpoint in ('home', 'piece_page', 'shop', 'sitemap', 'robots', 'support', 'size_guide', 'cms.public_collection')
+    if request.endpoint == 'cms.public_information':
+        indexable = request.view_args.get('policy') in (None, 'shipping', 'returns', 'privacy', 'terms')
+    if not indexing_enabled() or not indexable or request.method not in ('GET', 'HEAD') or response.status_code >= 400:
         response.headers['X-Robots-Tag'] = 'noindex, nofollow'
     if request.path.startswith('/admin'):
         response.headers['Content-Security-Policy'] = response.headers['Content-Security-Policy'].replace("img-src 'self' data:", "img-src 'self' data: blob:")
@@ -220,7 +229,7 @@ def template_values():
         session['csrf'] = secrets.token_urlsafe(32)
     return {'csrf': session.get('csrf'), 'designs': display_titles(), 'sizes': SIZES, 'states': STATES,
             'store': cms.site_content(), 'money': cms.money, 'price_input': cms.price_input, 'asset_url': asset_url,
-            'public_url': PUBLIC_URL, 'catalog_only': CATALOG_ONLY,
+            'public_url': PUBLIC_URL if indexing_enabled() else '', 'catalog_only': CATALOG_ONLY,
             'upload_file_mb': app.config['MAX_UPLOAD_FILE_MB'],
             'upload_request_mb': app.config['MAX_CONTENT_LENGTH'] // (1024 * 1024),
             'saved_count': 0 if CATALOG_ONLY else len(saved_codes()),
@@ -441,12 +450,40 @@ def profile():
 
 app.add_url_rule('/sign-in', endpoint='login_public', build_only=True)
 
+
+def breadcrumbs(*pages):
+    return {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': position, 'name': title, 'item': PUBLIC_URL + path}
+        for position, (title, path) in enumerate(pages, 1)
+    ]}
+
+
+def product_metadata(product, store):
+    uri = PUBLIC_URL + url_for('piece_page', slug=product['slug'])
+    item = {'@context': 'https://schema.org', '@type': 'Product', 'name': product['name'], 'url': uri,
+            'description': product['seo_description'] or product['description'],
+            'brand': {'@type': 'Brand', 'name': store['brand']},
+            'image': [PUBLIC_URL + image[0] for image in product['images']],
+            'color': product['color'], 'category': product['category']}
+    variants = product['variants']
+    if len(variants) == 1:
+        item['sku'] = variants[0]['sku']
+    price = product['sale_cents'] if product['sale_cents'] is not None else product['price_cents']
+    availability = {'Available': 'InStock', 'Sold out': 'OutOfStock'}.get(product['availability'])
+    if price is not None and availability and store['currency'] in cms.CURRENCIES:
+        item['offers'] = {'@type': 'Offer', 'url': uri, 'price': cms.price_input(price), 'priceCurrency': store['currency'],
+                         'availability': f'https://schema.org/{availability}'}
+    return item
+
 def render_product(product, preview=False):
     store = cms.site_content('draft' if preview else 'live')
     return render_template('piece.html', code=product['code'], name=product['name'], fabric=product['fabric'],
                            images=product['images'], product=product, preview=preview,
                            enquiry_nonce=secrets.token_urlsafe(24),
                            store=store, can_enquire=cms.enquiry_is_open(product, store),
+                           structured_product=product_metadata(product, store) if indexing_enabled() and not preview else None,
+                           breadcrumb_data=breadcrumbs(('Home', '/'), ('Collection', '/shop'),
+                                                       (product['name'], url_for('piece_page', slug=product['slug']))),
                            saved=product['code'] in saved_codes(),
                            related=[item for item in cms.products().values() if item['code'] != product['code']][:3])
 
@@ -608,7 +645,7 @@ def saved_codes():
 
 
 @app.get('/shop')
-def shop():
+def shop(collection_page=None):
     query = request.args.get('q', '').strip()[:100]
     category = request.args.get('category', '')
     fabric = request.args.get('fabric', '')
@@ -622,7 +659,7 @@ def shop():
         bounds.append(int(Decimal(value) * 100) if re.fullmatch(r'[0-9]{1,7}(?:\.[0-9]{1,2})?', value) else None)
     minimum, maximum = bounds
     catalog = cms.products()
-    selected_collection = request.args.get('collection', '')
+    selected_collection = collection_page['slug'] if collection_page else request.args.get('collection', '')
     advanced_active = bool(category or fabric or selected_collection or availability or minimum is not None or maximum is not None)
     filters_active = bool(query or color or size or sort == 'name' or advanced_active)
     colors = sorted({item['color'] for item in catalog.values() if item['color']})
@@ -648,7 +685,12 @@ def shop():
         results.sort(key=lambda item: item['name'])
     else:
         results.sort(key=lambda item: item['post_date'], reverse=True)
+    shop_path = url_for('cms.public_collection', slug=selected_collection) if collection_page else url_for('shop')
+    trail = [('Home', '/'), ('Collection', '/shop')]
+    if collection_page:
+        trail.append((collection_page['name'], shop_path))
     return render_template('shop.html', products=results, all_products=catalog.values(), colors=colors,
+                           collection_page=collection_page, shop_path=shop_path, breadcrumb_data=breadcrumbs(*trail),
                            availability_states=[state for state in cms.PRODUCT_STATES if any(item['availability'] == state for item in catalog.values())],
                            filter_keys=SHOP_FILTERS, filters_active=filters_active, advanced_active=advanced_active,
                            show_advanced=advanced_active or len(catalog) >= 6 or any(item['price_cents'] is not None for item in catalog.values()),
@@ -895,16 +937,24 @@ def resolve_message(message_id):
 
 @app.get('/robots.txt')
 def robots():
-    rules = (f'User-agent: *\nDisallow: /studio-admin\nDisallow: /admin\nDisallow: /profile\nSitemap: {PUBLIC_URL}/sitemap.xml\n'
-             if PUBLIC_URL else 'User-agent: *\nDisallow: /\n')
+    private_paths = ('/studio-admin', '/admin', '/profile', '/bag', '/checkout', '/saved', '/track', '/enquire', '/register', '/sign-in')
+    rules = 'User-agent: *\nDisallow: /\n'
+    if indexing_enabled():
+        rules = 'User-agent: *\n' + ''.join(f'Disallow: {path}\n' for path in private_paths) + f'Sitemap: {PUBLIC_URL}/sitemap.xml\n'
     return app.response_class(rules, mimetype='text/plain')
 
 
 @app.get('/sitemap.xml')
 def sitemap():
-    if not PUBLIC_URL:
+    if not indexing_enabled():
         abort(404)
-    paths = ['/', '/shop', *(url_for('piece_page', slug=item['slug']) for item in cms.products().values())]
+    store = cms.site_content()
+    paths = ['/', '/shop', '/support', '/size-guide', *(url_for('piece_page', slug=item['slug']) for item in cms.products().values())]
+    paths.extend(url_for('cms.public_collection', slug=row['slug']) for row in db().execute(
+        'SELECT slug FROM cms_collections WHERE visible=1 ORDER BY slug'))
+    if store['about']:
+        paths.append('/about')
+    paths.extend(url_for('cms.public_information', policy=key) for key in ('shipping', 'returns', 'privacy', 'terms') if store[key])
     xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
     xml += ''.join(f'<url><loc>{PUBLIC_URL}{path}</loc></url>' for path in paths) + '</urlset>'
     return app.response_class(xml, mimetype='application/xml')
@@ -924,7 +974,7 @@ def show_error(error):
 app.extensions.update(ayavi_db=db, ayavi_limit=limit, ayavi_integrity_error=IntegrityError,
                       ayavi_catalog_only=CATALOG_ONLY, ayavi_public_url=PUBLIC_URL,
                       ayavi_postgres=bool(DATABASE_URL),
-                      ayavi_render_home=render_home, ayavi_render_product=render_product)
+                      ayavi_render_home=render_home, ayavi_render_product=render_product, ayavi_render_shop=shop)
 app.register_blueprint(cms.studio)
 if not DATABASE_URL:
     with app.app_context():

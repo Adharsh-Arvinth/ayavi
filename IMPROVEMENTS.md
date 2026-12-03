@@ -16,7 +16,7 @@ The starting revision was `9a2055f` on the local commercial-review branch. It al
 | 3 · Storefront | Implemented | Gallery, layout, discovery, motion, no-script fallback |
 | 4 · Studio | Verified | Owner editing and publishing on isolated data |
 | 5 · Performance | Implemented | Validated caching and cache isolation, local metrics |
-| 6 · SEO | Pending | Explicit opt-in, accurate structured data and indexable sitemap |
+| 6 · SEO | Verified locally | Explicit opt-in, accurate structured data and indexable sitemap |
 | 7 · Accessibility | Pending | Representative widths, focus, axe and reduced motion |
 | 8 · Security and QA | Pending | Authorization, CSRF, checkout regression, database compatibility |
 | 9 · Visual and lab review | Pending | Before/after screenshots and measurements |
@@ -53,3 +53,7 @@ Centralized editorial tokens, removed skew from the campaign and product entranc
 ### Phase 5 · Asset and cache boundaries
 
 Validated SHA-256 content versions receive immutable cache headers. Unversioned and incorrect versions stay revalidatable. Shared HTML caching is limited to the cookie-free catalogue homepage. Two isolated sessions verified that saved counts stay private. Retained local font delivery and supplied the upstream font notices. All eighteen server tests passed.
+
+### Phase 6 · Search visibility
+
+Separated canonical origin from approval to index. The demonstration still uses noindex. A production-equivalent local test verified collection pages, private exclusions, the sitemap, multi-image Product JSON-LD, and offers only for configured prices with a supported availability mapping. The published sitemap uses real collection and policy URLs. Unit tests passed. Live indexing was outside this pass.

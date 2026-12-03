@@ -298,6 +298,12 @@ class StudioTests(unittest.TestCase):
             from cms import products
             atlas = next(item for item in products().values() if item['slug']=='test-atlas')
             self.assertIsNone(atlas['variants'][0]['stock'])
+        editor_form = {**product, 'availability': 'Available', 'variant_stock': '2', 'price': '2400.10'}
+        self.assertEqual(self.post(self.admin, editor, editor_form).status_code, 303)
+        self.assertEqual(self.post(self.admin, editor+'/action', {'action': 'publish'}, editor).status_code, 303)
+        published = self.get(self.guest, '/pieces/test-atlas').data
+        self.assertIn(b'"price": "2400.10"', published)
+        self.assertIn(b'https://schema.org/InStock', published)
 
 
 if __name__ == '__main__':

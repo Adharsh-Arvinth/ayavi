@@ -5,12 +5,14 @@ import re
 import secrets
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from PIL import Image
 
 temporary_data = tempfile.TemporaryDirectory()
 os.environ['AYAVI_DATA'] = temporary_data.name
 os.environ['AYAVI_PUBLIC_URL'] = 'https://ayavi.example'
+os.environ['AYAVI_INDEXING_ENABLED'] = '1'
 from server import PRIVATE, app
 
 
@@ -59,6 +61,20 @@ class StoreTests(unittest.TestCase):
     def test_canonical_sitemap_and_status(self):
         self.assertIn(b'https://ayavi.example/pieces/manjal-veyil', self.get('/sitemap.xml').data)
         self.assertIn(b'rel="canonical"', self.get('/pieces/manjal-veyil').data)
+        product = self.get('/pieces/manjal-veyil').data
+        scripts = [json.loads(body) for body in re.findall(rb'<script type="application/ld\+json">([^<]+)</script>', product)]
+        self.assertEqual(scripts[0]['@type'], 'Product')
+        self.assertGreater(len(scripts[0]['image']), 1)
+        self.assertNotIn('offers', scripts[0])
+        self.assertEqual(scripts[1]['@type'], 'BreadcrumbList')
+        self.assertIn(b'https://ayavi.example/collections/suit-sets', self.get('/sitemap.xml').data)
+        self.assertEqual(self.get('/collections/suit-sets').status_code, 200)
+        self.assertNotIn('X-Robots-Tag', self.get('/policies/shipping').headers)
+        self.assertIn('noindex', self.get('/saved').headers['X-Robots-Tag'])
+        with patch('server.INDEXING_APPROVED', False):
+            self.assertEqual(self.get('/sitemap.xml').status_code, 404)
+            self.assertIn(b'Disallow: /\n', self.get('/robots.txt').data)
+            self.assertIn('noindex', self.get('/').headers['X-Robots-Tag'])
         self.assertIn(b'Sold out', self.get('/pieces/manjal-veyil').data)
         self.assertEqual(self.get('/checkout').headers['X-Robots-Tag'], 'noindex, nofollow')
 

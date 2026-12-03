@@ -1,4 +1,5 @@
 <!doctype html>
+{% from 'seo.html' import social %}
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,11 +9,7 @@
 <link rel="stylesheet" href="{{ asset_url('style.css') }}">
 <script src="{{ asset_url('photo-viewer.js') }}" defer></script><script src="{{ asset_url('app.js') }}" defer></script>
 {% if public_url and not preview %}
-<link rel="canonical" href="{{ public_url }}/">
-<meta property="og:title" content="{{ store.seo_title or store.brand }}">
-<meta property="og:description" content="{{ store.seo_description }}">
-<meta property="og:image" content="{{ public_url ~ (featured[0].image if featured and featured[0].image else store.logo_url) }}">
-<meta property="og:url" content="{{ public_url }}/">
+{{ social(store.seo_title or store.brand, store.seo_description, public_url ~ '/', public_url ~ (featured[0].image if featured and featured[0].image else store.logo_url)) }}
 <script type="application/ld+json">{{ {'@context':'https://schema.org','@type':'Organization','name':store.brand,'url':public_url,'logo':public_url ~ store.logo_url,'sameAs':[store.instagram_profile]}|tojson }}</script>
 {% endif %}
 </head>
