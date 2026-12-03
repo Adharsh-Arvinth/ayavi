@@ -103,10 +103,10 @@
   {% if product.videos %}<section class="lookbook" aria-labelledby="product-video-title"><h2 id="product-video-title">See the design in motion</h2>
     {% for video in product.videos %}<video class="piece-video" src="{{ video }}" controls playsinline preload="none"></video>{% endfor %}
   </section>{% endif %}
-  <section class="lookbook" aria-labelledby="related-title">
+  {% if related %}<section class="lookbook" aria-labelledby="related-title">
     <h2 id="related-title">Also in the collection</h2>
-    <div class="related-grid">{% for item in related %}<a href="{{ url_for('piece_page',slug=item.slug) }}"><img src="{{ '/assets/catalog/' ~ item.code ~ '-01-480.webp' if item.original_primary else item.image }}" alt="{{ item.description }}" width="480" height="600" loading="lazy"><span>{{ item.name }} ↗</span></a>{% endfor %}</div>
-  </section>
+    <div class="related-grid">{% for item in related %}{% with product=item, compact_card=true %}{% include 'product-card.html' %}{% endwith %}{% endfor %}</div>
+  </section>{% endif %}
 </main>
 {% if not preview and can_enquire and choices %}
 <aside class="piece-mobile-bar" aria-label="Enquire about this design"><div><strong>{{ name }}</strong><span>{{ price(product,store) }}</span></div><a class="button" href="#piece-enquiry">{{ 'Request a restock' if product.availability == 'Sold out' else 'Request this piece' if product.availability in ('Available','Made to order') else 'Enquire about this piece' }}</a></aside>

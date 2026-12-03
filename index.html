@@ -63,14 +63,16 @@
     <ul id="gallery" class="gallery">
       {% for product in products if product.images %}
       {% set target = url_for('cms.preview_product',code=product.code) if preview else url_for('piece_page',slug=product.slug) %}
-      {% set cover = product.images[0] %}
+      {% set editorial_index = 1 if product.images|length > 1 else 0 %}
+      {% set cover = product.images[editorial_index] %}
+      {% set editorial_preview = '/assets/catalog/thumbnails/' ~ cover[0].rsplit('/',1)[-1] if cover[0].startswith('/assets/instagram/') and cover[1] > 480 else cover[0] %}
       <li data-photo-group="{{ {'title': product.name, 'images': product.images, 'source': product.source}|tojson|forceescape }}">
-        <a class="gallery-photo portrait-preview" data-photo-index="0" href="{{ target }}" aria-label="View {{ product.name }} photos">
-          <span class="portrait-frame"><img src="{{ '/assets/catalog/' ~ product.code ~ '-01-800.webp' if product.original_primary else cover[0] }}" {% if product.original_primary %}srcset="/assets/catalog/{{ product.code }}-01-480.webp 480w, /assets/catalog/{{ product.code }}-01-800.webp 800w" sizes="(max-width:650px) 48vw, (max-width:900px) 45vw, 31vw"{% endif %}
+        <a class="gallery-photo portrait-preview" data-photo-index="{{ editorial_index }}" href="{{ target }}" aria-label="View {{ product.name }} photos">
+          <span class="portrait-frame"><img src="{{ editorial_preview }}" {% if editorial_preview != cover[0] %}srcset="{{ editorial_preview }} 480w, {{ cover[0] }} {{ cover[1] }}w" sizes="(max-width:650px) 48vw, (max-width:900px) 45vw, 31vw"{% endif %}
             width="{{ cover[1] }}" height="{{ cover[2] }}" alt="{{ cover[3] or product.name }}" loading="lazy"></span>
           <span class="gallery-photo-count">{{ product.images|length }} photos</span>
         </a>
-        <div class="gallery-details"><h3>{{ product.name }}</h3><p>{{ product.fabric }}{% if product.fabric %} · {% endif %}{{ product.availability }}</p>
+        <div class="gallery-details"><h3>{{ product.name }}</h3>{% if product.fabric %}<p>{{ product.fabric }}</p>{% endif %}
           <a href="{{ target }}">View this piece ↗</a></div>
       </li>
       {% endfor %}

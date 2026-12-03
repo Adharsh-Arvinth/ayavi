@@ -67,7 +67,7 @@ app.config.update(
 DESIGNS = {**{code: product['name'] for code, product in PRODUCTS.items()}, 'custom': 'Custom piece'}
 SIZES = REQUEST_SIZES
 STATES = ('Submitted', 'Under review', 'Confirmed', 'In production', 'Dispatched', 'Closed')
-SHOP_FILTERS = ('q', 'category', 'color', 'size', 'sort', 'collection', 'availability', 'min_price', 'max_price')
+SHOP_FILTERS = ('q', 'category', 'color', 'size', 'sort', 'collection', 'fabric', 'availability', 'min_price', 'max_price')
 DUMMY_PASSWORD = generate_password_hash(secrets.token_urlsafe(32))
 BASE_POSTS = json.loads((ROOT / 'instagram.js').read_text().removeprefix('const instagramPosts = ').strip().removesuffix(';'))
 MAX_PHOTO_PIXELS = 24_000_000
@@ -161,7 +161,7 @@ def load_user():
             'home', 'shop', 'piece_page', 'assets', 'lookbook_data', 'robots', 'sitemap',
             'support', 'size_guide', 'cms.public_collection', 'cms.public_information', 'cms.prepare_enquiry',
         }
-        public_files = {'style.css', 'app.js', 'shop.js', 'photo-viewer.js', 'instagram-enquiry.js'}
+        public_files = {'style.css', 'app.js', 'shop.js', 'photo-viewer.js', 'instagram-enquiry.js', 'navigation.js'}
         if request.method not in ('GET', 'HEAD') or not (
             request.endpoint in catalog_endpoints
             or request.endpoint == 'public_file' and request.view_args.get('name') in public_files
@@ -331,7 +331,7 @@ def home():
 def assets(name):
     return send_from_directory(ROOT / 'assets', name, max_age=86400)
 
-@app.get('/<any("style.css","app.js","collection.js","order.js","shop.js","photo-viewer.js","admin-cms.js","instagram-enquiry.js"):name>')
+@app.get('/<any("style.css","app.js","collection.js","order.js","shop.js","photo-viewer.js","admin-cms.js","instagram-enquiry.js","navigation.js"):name>')
 def public_file(name):
     return send_from_directory(ROOT, name)
 
@@ -602,6 +602,7 @@ def saved_codes():
 def shop():
     query = request.args.get('q', '').strip()[:100]
     category = request.args.get('category', '')
+    fabric = request.args.get('fabric', '')
     color = request.args.get('color', '')
     size = request.args.get('size', '')
     sort = request.args.get('sort', 'newest')
@@ -613,8 +614,8 @@ def shop():
     minimum, maximum = bounds
     catalog = cms.products()
     selected_collection = request.args.get('collection', '')
-    filters_active = bool(query or category or color or size or selected_collection or availability or sort == 'name'
-                          or minimum is not None or maximum is not None)
+    advanced_active = bool(category or fabric or selected_collection or availability or minimum is not None or maximum is not None)
+    filters_active = bool(query or color or size or sort == 'name' or advanced_active)
     colors = sorted({item['color'] for item in catalog.values() if item['color']})
     categories = sorted({item['category'] for item in catalog.values() if item['category']})
     def price_matches(item):
@@ -626,6 +627,7 @@ def shop():
         if (not query or all(word in ' '.join((item['name'], item['fabric'], item['color'], item['description'])).casefold()
                              for word in query.casefold().split()))
         and (not category or item['category'] == category)
+        and (not fabric or item['fabric'] == fabric)
         and (not color or item['color'] == color)
         and (not size or any(variant['size'] == size and (item['availability'] != 'Available' or (variant['stock'] or 0) > 0)
                              for variant in item['variants']))
@@ -639,7 +641,9 @@ def shop():
         results.sort(key=lambda item: item['post_date'], reverse=True)
     return render_template('shop.html', products=results, all_products=catalog.values(), colors=colors,
                            availability_states=[state for state in cms.PRODUCT_STATES if any(item['availability'] == state for item in catalog.values())],
-                           filter_keys=SHOP_FILTERS, filters_active=filters_active,
+                           filter_keys=SHOP_FILTERS, filters_active=filters_active, advanced_active=advanced_active,
+                           show_advanced=advanced_active or len(catalog) >= 6 or any(item['price_cents'] is not None for item in catalog.values()),
+                           fabrics=sorted({item['fabric'] for item in catalog.values() if item['fabric']}),
                            has_prices=any(item['price_cents'] is not None for item in catalog.values()),
                            categories=categories, product_sizes=sorted({variant['size'] for item in catalog.values() for variant in item['variants']}), saved=saved_codes(),
                            collections=db().execute('SELECT name,slug FROM cms_collections WHERE visible=1 ORDER BY name').fetchall())

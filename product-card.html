@@ -3,12 +3,12 @@
     <span class="portrait-frame"><img src="{{ '/assets/catalog/' ~ product.code ~ '-01-800.webp' if product.original_primary else product.image }}" {% if product.original_primary %}srcset="/assets/catalog/{{ product.code }}-01-480.webp 480w, /assets/catalog/{{ product.code }}-01-800.webp 800w" sizes="(max-width:650px) 50vw, (max-width:900px) 45vw, 32vw"{% endif %} alt="{{ product.images[0][3] or product.name }}" width="{{ product.images[0][1] }}" height="{{ product.images[0][2] }}" loading="lazy" decoding="async"></span>
   </a>
   <div class="catalog-caption"><div>
-    <h2><a href="{{ url_for('piece_page',slug=product.slug) }}">{{ product.name }}</a></h2>
+    {% set heading = 'h3' if compact_card else 'h2' %}<{{ heading }}><a href="{{ url_for('piece_page',slug=product.slug) }}">{{ product.name }}</a></{{ heading }}>
     <p>{{ product.fabric }} · {{ product.color }}</p>
     <small>{{ 'In stock' if product.availability == 'Available' else product.availability }}{% if product.new_arrival %} · New arrival{% endif %}</small>
     <p>{{ price(product,store) }}</p>
   </div>
-  {% if not catalog_only %}<form method="post" action="{{ url_for('toggle_saved',code=product.code) }}">
+  {% if not catalog_only and not compact_card %}<form method="post" action="{{ url_for('toggle_saved',code=product.code) }}">
     <input type="hidden" name="csrf" value="{{ csrf }}">
     <input type="hidden" name="origin" value="{{ 'saved' if wishlist_page else 'shop' }}">
     {% if not wishlist_page %}{% for key in filter_keys if request.args.get(key) %}<input type="hidden" name="{{ key }}" value="{{ request.args.get(key) }}">{% endfor %}{% endif %}
