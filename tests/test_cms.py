@@ -201,6 +201,9 @@ class StudioTests(unittest.TestCase):
 
     def test_catalogue_enquiry_prepares_message_without_writing(self):
         with patch.object(server, 'CATALOG_ONLY', True), patch.dict(self.app.extensions, ayavi_catalog_only=True):
+            home = self.get(self.guest, '/')
+            self.assertIn('s-maxage=60', home.headers['Cache-Control'])
+            self.assertNotIn('Set-Cookie', home.headers)
             page = self.get(self.guest, '/pieces/vellai-pura')
             self.assertIn(b'method="get" action="/enquire/vellai-pura"', page.data)
             self.assertNotIn(b'name="csrf"', page.data)
@@ -236,8 +239,20 @@ class StudioTests(unittest.TestCase):
         self.assertNotIn(b'private note', self.get(self.guest, '/pieces/vellai-pura').data)
         with self.get(self.admin, '/style.css') as stylesheet:
             self.assertIn('public, max-age=', stylesheet.headers['Cache-Control'])
+            self.assertNotIn('immutable', stylesheet.headers['Cache-Control'])
             self.assertNotIn('Set-Cookie', stylesheet.headers)
             self.assertNotIn('Cookie', stylesheet.vary)
+        with self.get(self.guest, '/style.css?v=incorrect') as stale:
+            self.assertNotIn('immutable', stale.headers['Cache-Control'])
+        with self.get(self.guest, server.asset_url('style.css')) as fingerprinted:
+            self.assertEqual(fingerprinted.headers['Cache-Control'], 'public, max-age=31536000, immutable')
+        self.assertEqual(self.get(self.guest, '/pieces/vellai-pura').headers['Cache-Control'], 'no-store')
+        self.assertEqual(self.post(self.guest, '/saved/DgUCJYjkyoT', {}, '/pieces/vellai-pura').status_code, 303)
+        first = self.get(self.guest, '/')
+        second = self.get(self.app.test_client(), '/')
+        self.assertIn(b'Saved (1)', first.data)
+        self.assertEqual(first.headers['Cache-Control'], 'no-store')
+        self.assertNotIn(b'Saved (1)', second.data)
 
     def test_owner_can_close_restock_enquiries(self):
         guest_page = self.get(self.guest, '/pieces/vellai-pura')

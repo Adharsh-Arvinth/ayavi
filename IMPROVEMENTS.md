@@ -15,7 +15,7 @@ The starting revision was `9a2055f` on the local commercial-review branch. It al
 | 2 · Design system | Implemented | AYAVI tokens and reference principles |
 | 3 · Storefront | Implemented | Gallery, layout, discovery, motion, no-script fallback |
 | 4 · Studio | Verified | Owner editing and publishing on isolated data |
-| 5 · Performance | Pending | Validated caching and cache isolation, local metrics |
+| 5 · Performance | Implemented | Validated caching and cache isolation, local metrics |
 | 6 · SEO | Pending | Explicit opt-in, accurate structured data and indexable sitemap |
 | 7 · Accessibility | Pending | Representative widths, focus, axe and reduced motion |
 | 8 · Security and QA | Pending | Authorization, CSRF, checkout regression, database compatibility |
@@ -49,3 +49,7 @@ Added an account-free size guide with native navigation and optional dialog, mob
 ### Phases 2–4 · Design, storefront and Studio
 
 Centralized editorial tokens, removed skew from the campaign and product entrance, differentiated the lookbook with secondary original photos, aligned related items with shop cards, and improved filter discovery and mobile menu dismissal. The owner can search the media library by title, alt text and folder, see stored upload sizes and photo dimensions, and edit optional care, service and studio copy. Draft/publish protections and existing media storage remain in place. Eighteen unit tests and the isolated Chromium Studio scenario passed. A test locator was updated to match the new stock label and to distinguish the mobile shortcut from the account order link.
+
+### Phase 5 · Asset and cache boundaries
+
+Validated SHA-256 content versions receive immutable cache headers. Unversioned and incorrect versions stay revalidatable. Shared HTML caching is limited to the cookie-free catalogue homepage. Two isolated sessions verified that saved counts stay private. Retained local font delivery and supplied the upstream font notices. All eighteen server tests passed.

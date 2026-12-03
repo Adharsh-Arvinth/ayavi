@@ -201,8 +201,14 @@ def protect(response):
     if request.path.startswith('/admin'):
         response.headers['Content-Security-Policy'] = response.headers['Content-Security-Policy'].replace("img-src 'self' data:", "img-src 'self' data: blob:")
     if request.endpoint == 'public_file':
-        response.headers['Cache-Control'] = 'public, max-age=3600, stale-while-revalidate=86400'
-    elif request.endpoint == 'home' and not g.user:
+        name = request.view_args['name']
+        if response.status_code in (200, 304) and request.args.get('v') == asset_revision(name):
+            response.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
+        else:
+            response.headers['Cache-Control'] = 'public, max-age=3600, must-revalidate'
+    elif CATALOG_ONLY and request.endpoint == 'home' and not request.cookies and not session.modified:
+        response.headers['Cache-Control'] = 'public, max-age=0, s-maxage=60, stale-while-revalidate=120'
+    elif request.endpoint == 'home' and not g.user and not request.cookies and not session.modified:
         response.headers['Cache-Control'] = 'no-cache'
     elif not request.path.startswith(('/assets/', '/media/', '/catalog-media/')):
         response.headers['Cache-Control'] = 'no-store'
@@ -222,9 +228,12 @@ def template_values():
 
 
 @lru_cache(maxsize=12)
+def asset_revision(name):
+    return hashlib.sha256((ROOT / name).read_bytes()).hexdigest()[:12]
+
+
 def asset_url(name):
-    revision = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()[:12]
-    return f'/{name}?v={revision}'
+    return f'/{name}?v={asset_revision(name)}'
 
 def limit(scope, key, maximum):
     bucket = int(time.time() // 900)
