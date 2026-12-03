@@ -29,6 +29,11 @@ DETAILS = {
         ('09', (.30, .19, .77, .99), 'Yellow Chanderi silhouette'),
     ),
 }
+ORDER_PHOTOS = {
+    'DgUCJYjkyoT': ('01', (.22, .36, .74, .85), 'Ivory Kota kurta with a patterned indigo dupatta'),
+    'Df909jZE3UU': ('06', (.31, .30, .97, .92), 'Red Tussar kurta neckline, sleeves and draped dupatta'),
+    'Dfv5y0ak-ak': ('03', (.14, .09, .92, .83), 'Yellow Chanderi neckline, floral embroidery and dupatta'),
+}
 
 
 def variant_set(image, stem, widths, formats, profile):
@@ -46,6 +51,20 @@ def variant_set(image, stem, widths, formats, profile):
     return variants
 
 
+def crop_variants(code, entry, suffix, widths):
+    number, box, caption = entry
+    source = ROOT / 'assets/instagram' / f'{code}-{number}.webp'
+    with Image.open(source) as original:
+        image = ImageOps.exif_transpose(original).convert('RGB')
+        left, top, right, bottom = box
+        cropped = image.crop((round(left * image.width), round(top * image.height),
+                              round(right * image.width), round(bottom * image.height)))
+        variants = variant_set(cropped, f'{code}-{suffix}', widths, [('WEBP', 79), ('AVIF', 52)],
+                               original.info.get('icc_profile'))
+    return {**variants, 'source': f'/{source.relative_to(ROOT).as_posix()}', 'caption': caption,
+            'width': cropped.width, 'height': cropped.height}
+
+
 def build():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     posts = {
@@ -53,7 +72,7 @@ def build():
             (ROOT / 'instagram.js').read_text().removeprefix('const instagramPosts = ').strip().removesuffix(';')
         )
     }
-    manifest = {'photos': {}, 'details': {}}
+    manifest = {'photos': {}, 'details': {}, 'order': {}}
     for code, product in PRODUCTS.items():
         photos = posts[f'p/{code}']['images'] + posts[f"reel/{product['reel']}"]['images'][:1]
         for original, *_ in photos:
@@ -64,19 +83,9 @@ def build():
                 photoset = variant_set(image, source.stem, WIDTHS, [('WEBP', 76), ('AVIF', 48)], profile)
                 photoset['thumb'] = variant_set(image, source.stem, (96,), [('WEBP', 72)], profile)['webp'][0][0]
                 manifest['photos'][f'/{source.relative_to(ROOT).as_posix()}'] = photoset
-        crops = []
-        for index, (number, box, caption) in enumerate(DETAILS[code], 1):
-            source = ROOT / 'assets/instagram' / f'{code}-{number}.webp'
-            with Image.open(source) as original_image:
-                image = ImageOps.exif_transpose(original_image).convert('RGB')
-                left, top, right, bottom = box
-                cropped = image.crop((round(left * image.width), round(top * image.height),
-                                      round(right * image.width), round(bottom * image.height)))
-                crop = variant_set(cropped, f'{code}-detail-{index}', (480, 800), [('WEBP', 79), ('AVIF', 52)],
-                                   original_image.info.get('icc_profile'))
-            crops.append({**crop, 'source': f'/{source.relative_to(ROOT).as_posix()}', 'caption': caption,
-                          'width': cropped.width, 'height': cropped.height})
-        manifest['details'][code] = crops
+        manifest['details'][code] = [crop_variants(code, entry, f'detail-{index}', (480, 800))
+                                     for index, entry in enumerate(DETAILS[code], 1)]
+        manifest['order'][code] = crop_variants(code, ORDER_PHOTOS[code], 'order', (240, 480, 800))
     (OUTPUT.parent / 'product-gallery.json').write_text(json.dumps(manifest, indent=2) + '\n')
 
 

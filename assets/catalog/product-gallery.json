@@ -1270,5 +1270,109 @@
         "height": 1152
       }
     ]
+  },
+  "order": {
+    "DgUCJYjkyoT": {
+      "webp": [
+        [
+          "/assets/catalog/product-gallery/DgUCJYjkyoT-order-240.webp",
+          240
+        ],
+        [
+          "/assets/catalog/product-gallery/DgUCJYjkyoT-order-480.webp",
+          480
+        ],
+        [
+          "/assets/catalog/product-gallery/DgUCJYjkyoT-order-561.webp",
+          561
+        ]
+      ],
+      "avif": [
+        [
+          "/assets/catalog/product-gallery/DgUCJYjkyoT-order-240.avif",
+          240
+        ],
+        [
+          "/assets/catalog/product-gallery/DgUCJYjkyoT-order-480.avif",
+          480
+        ],
+        [
+          "/assets/catalog/product-gallery/DgUCJYjkyoT-order-561.avif",
+          561
+        ]
+      ],
+      "source": "/assets/instagram/DgUCJYjkyoT-01.webp",
+      "caption": "Ivory Kota kurta with a patterned indigo dupatta",
+      "width": 561,
+      "height": 706
+    },
+    "Df909jZE3UU": {
+      "webp": [
+        [
+          "/assets/catalog/product-gallery/Df909jZE3UU-order-240.webp",
+          240
+        ],
+        [
+          "/assets/catalog/product-gallery/Df909jZE3UU-order-480.webp",
+          480
+        ],
+        [
+          "/assets/catalog/product-gallery/Df909jZE3UU-order-713.webp",
+          713
+        ]
+      ],
+      "avif": [
+        [
+          "/assets/catalog/product-gallery/Df909jZE3UU-order-240.avif",
+          240
+        ],
+        [
+          "/assets/catalog/product-gallery/Df909jZE3UU-order-480.avif",
+          480
+        ],
+        [
+          "/assets/catalog/product-gallery/Df909jZE3UU-order-713.avif",
+          713
+        ]
+      ],
+      "source": "/assets/instagram/Df909jZE3UU-06.webp",
+      "caption": "Red Tussar kurta neckline, sleeves and draped dupatta",
+      "width": 713,
+      "height": 893
+    },
+    "Dfv5y0ak-ak": {
+      "webp": [
+        [
+          "/assets/catalog/product-gallery/Dfv5y0ak-ak-order-240.webp",
+          240
+        ],
+        [
+          "/assets/catalog/product-gallery/Dfv5y0ak-ak-order-480.webp",
+          480
+        ],
+        [
+          "/assets/catalog/product-gallery/Dfv5y0ak-ak-order-800.webp",
+          800
+        ]
+      ],
+      "avif": [
+        [
+          "/assets/catalog/product-gallery/Dfv5y0ak-ak-order-240.avif",
+          240
+        ],
+        [
+          "/assets/catalog/product-gallery/Dfv5y0ak-ak-order-480.avif",
+          480
+        ],
+        [
+          "/assets/catalog/product-gallery/Dfv5y0ak-ak-order-800.avif",
+          800
+        ]
+      ],
+      "source": "/assets/instagram/Dfv5y0ak-ak-03.webp",
+      "caption": "Yellow Chanderi neckline, floral embroidery and dupatta",
+      "width": 843,
+      "height": 1065
+    }
   }
 }

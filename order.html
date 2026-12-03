@@ -1,4 +1,5 @@
 <!doctype html>
+{% from 'responsive-photo.html' import photograph with context %}
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -19,9 +20,11 @@
       {% for slug, (code, fabric) in pieces.items() %}
       <li>
         <a href="{{ url_for('order_page', design=code) }}" {% if code == selected %}aria-current="true"{% endif %}>
-          <img src="{{ catalog[code].image }}" alt="" width="480" height="600">
-          <strong>{{ designs[code] }}</strong>
-          <span>{{ fabric }}</span>
+          {% if code in order_photos %}
+          {% set photo, variants = order_photos[code] %}
+          {{ photograph(photo, variants, '(max-width:600px) 44vw, (max-width:1530px) 31vw, 460px', class_name='order-design-photo') }}
+          {% endif %}
+          <div class="order-design-name"><strong>{{ designs[code] }}</strong><span>{{ fabric }}</span></div>
         </a>
         <a class="text-link" href="{{ url_for('piece_page', slug=slug) }}">View photos <span class="sr-only">of {{ designs[code] }}</span> ↗</a>
       </li>
