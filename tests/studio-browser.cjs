@@ -99,7 +99,7 @@ if (screenshots) mkdirSync(screenshots, { recursive: true });
     await owner.locator('input[name=heading_fabrics]').fill('Fabric chapter QA');
     await owner.getByRole('button', { name: 'Save homepage draft' }).click();
     await owner.getByText('Draft saved. Preview before publishing.', { exact: true }).waitFor();
-    await owner.getByRole('link', { name: 'Preview saved draft' }).click();
+    await owner.locator('.cms-page-heading').getByRole('link', { name: 'Preview saved draft' }).click();
     await owner.getByRole('heading', { name: 'Fabric chapter QA' }).waitFor();
     await visitor.goto(origin + '/');
     assert.equal(await visitor.getByRole('heading', { name: 'Fabric chapter QA' }).count(), 0);

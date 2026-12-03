@@ -40,3 +40,13 @@ Regenerate checked-in derivatives with `python scripts/build-product-gallery.py`
 ## Reproduce product gallery checks
 
 Run the Flask site with an isolated SQLite directory and install Playwright and axe in a separate test environment. Set `AYAVI_TEST_ORIGIN`, `AYAVI_PLAYWRIGHT`, `AYAVI_CHROMIUM` and `AYAVI_AXE` if dependencies are outside the repository, then run `node tests/product-gallery.cjs`. The test uses real Chromium touch events, pointer drag, horizontal wheel, keyboard, the original image link with JavaScript disabled, and the modal's zoom and focus behavior. Test storefront transactions only against isolated data.
+
+## Campaign and shopping system
+
+The campaign pairs a full-bleed original photograph with a single headline and a marigold collection link. The phone layout puts the image first and keeps type on a solid evergreen field. Manual image changes load and decode the next photograph before settling it into place. The opening does not autoplay or run a blocking entrance animation.
+
+The featured edit uses one card per selected design. The separate fabric chapters pair a wider styling photograph with a crop of real textile detail. Desktop keeps the chapter navigational rail in view while the photographs advance with normal scrolling. Only image layers move, leaving the headings and links readable. Browsers without view timelines get the static composition. Flower embroidery, weave and drape descriptions are drawn from AYAVI’s approved product material and media.
+
+The shop combines GET fabric links, a small search/sort disclosure, a result count and published collection links. The browser enhances only the fabric chips and clear-filter links. Search forms and saved-design writes retain their existing server submission behavior. One larger lead card and two companion cards resolve the three-item mobile grid. Secondary views use horizontal snap scrolling on touch and a quick reveal on pointer hover.
+
+Studio's Homepage form edits the campaign, featured selection, fabric chapter heading and image, story, enquiry and banner. Product descriptions provide chapter captions. The Studio can override the first campaign image and feature specific products to change its follow-up photographs. Subscription management is separate from enquiry status and from any future email-delivery system.

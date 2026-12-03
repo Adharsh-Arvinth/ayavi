@@ -1,0 +1,315 @@
+{
+  "lighthouseVersion": "12.8.2",
+  "conditions": "Local Waitress, isolated SQLite and Chromium. Default mobile simulated network and 4\u00d7 CPU slowdown. Baseline was an intentionally noindex demo. Candidate is explicitly indexable in the local equivalent. Lab measurements only.",
+  "viewport": {
+    "mobile": true,
+    "width": 412,
+    "height": 823,
+    "deviceScaleFactor": 1.75,
+    "disabled": false
+  },
+  "throttle": {
+    "rttMs": 150,
+    "throughputKbps": 1638.4,
+    "requestLatencyMs": 562.5,
+    "downloadThroughputKbps": 1474.5600000000002,
+    "uploadThroughputKbps": 675,
+    "cpuSlowdownMultiplier": 4
+  },
+  "runs": {
+    "before-home": {
+      "scores": {
+        "performance": 93,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 66
+      },
+      "lcpMs": 3016.1,
+      "cls": 0.00339,
+      "tbtMs": 0,
+      "resources": {
+        "total": {
+          "requests": 17,
+          "transferBytes": 501965
+        },
+        "image": {
+          "requests": 7,
+          "transferBytes": 332497
+        },
+        "font": {
+          "requests": 4,
+          "transferBytes": 86525
+        },
+        "stylesheet": {
+          "requests": 1,
+          "transferBytes": 44990
+        },
+        "script": {
+          "requests": 3,
+          "transferBytes": 23499
+        },
+        "document": {
+          "requests": 1,
+          "transferBytes": 14454
+        },
+        "media": {
+          "requests": 0,
+          "transferBytes": 0
+        },
+        "other": {
+          "requests": 1,
+          "transferBytes": 0
+        },
+        "third-party": {
+          "requests": 0,
+          "transferBytes": 0
+        }
+      }
+    },
+    "after-home": {
+      "scores": {
+        "performance": 95,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 2864.73,
+      "cls": 0.00096,
+      "tbtMs": 0,
+      "resources": {
+        "total": {
+          "requests": 20,
+          "transferBytes": 449293
+        },
+        "image": {
+          "requests": 12,
+          "transferBytes": 311596
+        },
+        "font": {
+          "requests": 3,
+          "transferBytes": 63844
+        },
+        "stylesheet": {
+          "requests": 1,
+          "transferBytes": 48385
+        },
+        "document": {
+          "requests": 1,
+          "transferBytes": 22080
+        },
+        "script": {
+          "requests": 2,
+          "transferBytes": 3388
+        },
+        "media": {
+          "requests": 0,
+          "transferBytes": 0
+        },
+        "other": {
+          "requests": 1,
+          "transferBytes": 0
+        },
+        "third-party": {
+          "requests": 0,
+          "transferBytes": 0
+        }
+      }
+    },
+    "before-shop": {
+      "scores": {
+        "performance": 97,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 66
+      },
+      "lcpMs": 2414.77,
+      "cls": 0.00147,
+      "tbtMs": 0,
+      "resources": {
+        "total": {
+          "requests": 12,
+          "transferBytes": 236204
+        },
+        "image": {
+          "requests": 4,
+          "transferBytes": 118087
+        },
+        "font": {
+          "requests": 3,
+          "transferBytes": 63692
+        },
+        "stylesheet": {
+          "requests": 1,
+          "transferBytes": 44990
+        },
+        "document": {
+          "requests": 1,
+          "transferBytes": 7413
+        },
+        "script": {
+          "requests": 2,
+          "transferBytes": 2022
+        },
+        "media": {
+          "requests": 0,
+          "transferBytes": 0
+        },
+        "other": {
+          "requests": 1,
+          "transferBytes": 0
+        },
+        "third-party": {
+          "requests": 0,
+          "transferBytes": 0
+        }
+      }
+    },
+    "after-shop": {
+      "scores": {
+        "performance": 97,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 2339.62,
+      "cls": 0.00077,
+      "tbtMs": 0,
+      "resources": {
+        "total": {
+          "requests": 12,
+          "transferBytes": 244270
+        },
+        "image": {
+          "requests": 4,
+          "transferBytes": 108589
+        },
+        "font": {
+          "requests": 3,
+          "transferBytes": 63844
+        },
+        "stylesheet": {
+          "requests": 1,
+          "transferBytes": 48385
+        },
+        "document": {
+          "requests": 1,
+          "transferBytes": 19001
+        },
+        "script": {
+          "requests": 2,
+          "transferBytes": 4451
+        },
+        "media": {
+          "requests": 0,
+          "transferBytes": 0
+        },
+        "other": {
+          "requests": 1,
+          "transferBytes": 0
+        },
+        "third-party": {
+          "requests": 0,
+          "transferBytes": 0
+        }
+      }
+    },
+    "before-product": {
+      "scores": {
+        "performance": 85,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 66
+      },
+      "lcpMs": 3110.45,
+      "cls": 0.00021,
+      "tbtMs": 320,
+      "resources": {
+        "total": {
+          "requests": 25,
+          "transferBytes": 502336
+        },
+        "image": {
+          "requests": 17,
+          "transferBytes": 340348
+        },
+        "font": {
+          "requests": 3,
+          "transferBytes": 63692
+        },
+        "stylesheet": {
+          "requests": 1,
+          "transferBytes": 44990
+        },
+        "document": {
+          "requests": 1,
+          "transferBytes": 34769
+        },
+        "script": {
+          "requests": 2,
+          "transferBytes": 18537
+        },
+        "media": {
+          "requests": 0,
+          "transferBytes": 0
+        },
+        "other": {
+          "requests": 1,
+          "transferBytes": 0
+        },
+        "third-party": {
+          "requests": 0,
+          "transferBytes": 0
+        }
+      }
+    },
+    "after-product": {
+      "scores": {
+        "performance": 91,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 3240.18,
+      "cls": 0.00021,
+      "tbtMs": 0,
+      "resources": {
+        "total": {
+          "requests": 27,
+          "transferBytes": 528617
+        },
+        "image": {
+          "requests": 19,
+          "transferBytes": 354737
+        },
+        "font": {
+          "requests": 3,
+          "transferBytes": 63844
+        },
+        "stylesheet": {
+          "requests": 1,
+          "transferBytes": 48385
+        },
+        "document": {
+          "requests": 1,
+          "transferBytes": 43012
+        },
+        "script": {
+          "requests": 2,
+          "transferBytes": 18639
+        },
+        "media": {
+          "requests": 0,
+          "transferBytes": 0
+        },
+        "other": {
+          "requests": 1,
+          "transferBytes": 0
+        },
+        "third-party": {
+          "requests": 0,
+          "transferBytes": 0
+        }
+      }
+    }
+  }
+}

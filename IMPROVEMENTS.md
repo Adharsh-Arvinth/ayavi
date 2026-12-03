@@ -119,3 +119,58 @@ Desktop performance scored 100 on all three before and after. Mobile and desktop
 | 8 | `f3b73c0` | Record security regression and PostgreSQL upgrade verification |
 | 9 | `d7bea6e` | Stabilize collection layout and record visual and lab evidence |
 | 10 | Packaging commit | Build and document the local commercial handover |
+
+## Campaign and commerce refinement
+
+**Candidate scope.** This pass starts from `49b2f5b`, the committed swipe-gallery build. It refines the full storefront design, verifies the retained product gallery, and adds owner-managed fabric and enquiry sections, responsive media renditions and separate subscription operations. The photographic campaign and textile chapters use AYAVI's original assets. Prices, stock, policies, payments and order-state rules did not change.
+
+**Reference review.** Apple informed the hierarchy of one image, one proposition and one action. Nike and Zara's public navigation informed fast access to search, categories and collections. Fear of God’s editorial separation informed the featured edit. Raw Mango’s named crafts and Nicobar’s separation of editorial and service informed fabric chapters and the enquiry close. COS’s location gateway was accessible, while its regional editorial page and the requested Sabyasachi collection endpoint could not be fully inspected through the reference tool. [Apple](https://www.apple.com/) · [Nike](https://www.nike.com/) · [Zara India](https://www.zara.com/in/) · [Fear of God](https://fearofgod.com/) · [COS](https://www.cos.com/) · [Raw Mango](https://rawmango.com/pages/raw-mango) · [Nicobar](https://www.nicobar.com/) · [Sabyasachi](https://www.sabyasachi.com/)
+
+**Refinement passes.** Initial captures showed the small mounted opening and repetitive product presentation. The first pass replaced both with an unframed split campaign, distinct featured and fabric sections, and a disciplined card system. Mobile and desktop inspection led to a taller mobile image field, simpler chapter links and a three-card composition with a single wide lead. Browser and reviewer findings then led to a scrollable sticky menu, separate built-in and explicit collection filter state, clear fabric names, bounded media queries and graceful malformed-form errors. Lighthouse exposed avoidable alternate-photo downloads. The final shop defers alternate photography until the customer hovers or swipes. [Before and after captures](docs/audit/campaign/)
+
+### Commercial rubric
+
+These are review judgments on a 10-point scale. They are not derived mechanically from tool scores. The baseline and revised candidate were inspected at matching widths. Each remaining gap explains why the revised score is below the requested standard.
+
+| Area | Before | Revised | Evidence, refinement and remaining limitation |
+| --- | ---: | ---: | --- |
+| Brand identity | 8.0 | 9.0 | Retained the elephant mark, two typefaces, textiles and colors. The campaign now uses a distinct AYAVI photograph and a dedicated fabric story. An owner-approved campaign library is still small. |
+| Visual sophistication | 7.5 | 8.8 | Removed the stage backing and repeated grid. Added an editorial triptych and art-directed textile pairings. The range of wide originals still limits composition. |
+| Typography | 8.0 | 8.8 | Restored a clear display, text and caption scale across shopping and campaign. Studio copy and unusually long names need broader owner-supplied content testing. |
+| Colour system | 8.5 | 9.0 | Evergreen, paper and marigold have defined roles in navigation, content and action. Automated contrast checks do not replace a full manual review. |
+| Layout and spacing | 7.8 | 8.8 | A wide lead plus two smaller cards resolves the mobile orphan. Some detail and policy screens still use the established legacy layout. |
+| Product photography | 8.3 | 9.0 | Photographer originals, native proportions, responsive variants and real crops. Legacy uploads still need replacement or an approved batch regeneration to obtain new renditions. |
+| Homepage | 7.3 | 9.0 | One CTA, manual campaign transitions, three fabric chapters and an enquiry close. The story remains limited to the owner’s approved information. |
+| Shopping | 7.7 | 9.0 | Immediate fabric chips, live counts, native filters and browser history. A larger real collection still needs usability review. |
+| Product pages | 8.5 | 9.0 | Existing purchase information and zoom were verified. Desktop pins the gallery beside the product story. The right-hand detail column continues to scroll, and approved measurements and actual prices are missing. |
+| Gallery interactions | 9.0 | 9.1 | Native swipe, mouse drag, wheel, thumbnail selection and synchronized zoom passed in Chromium. Real iOS hardware and WebKit are unverified. |
+| Motion | 7.8 | 8.6 | Removed tilted stage chrome. Added manual photographic settling, dark/light editorial sections and native view-timeline effects. Shared-element handoffs and representative hardware frame rates were not verified. |
+| Mobile | 8.2 | 8.9 | Seven-width sweep, restrained menu, touch cards and fixed enquiry access. Physical phones and tablets remain unverified. |
+| Navigation | 7.8 | 8.8 | Sticky header, explicit current state, scrollable short-screen menu and grouped footer. A large customized Studio menu needs real owner testing. |
+| Conversion | 7.0 | 8.0 | Verified guest copy-and-open Instagram enquiry, restock and customer account flows. Inventory, policies and merchant response time constrain launch. |
+| Accessibility | 8.4 | 9.0 | Product and primary public views checked with axe, keyboard and reduced motion. Screen-reader and physical device audits remain outstanding. |
+| Performance | 8.2 | 8.8 | Responsive uploads, viewport preload, deferred alternate photography, and validated immutable static assets. See the measured LCP and browser caveats below. |
+| SEO | 8.2 | 9.1 | Canonical metadata, BreadcrumbList, genuine Product data and explicit indexing remained in place. A local production-equivalent indexable audit does not verify the deployed crawl. |
+| Backend | 8.4 | 9.0 | SQLite and isolated PostgreSQL exercised publishing, enquiries, image privacy and new subscription operations. Production durability and recovery have not been rehearsed. |
+| CMS usability | 7.9 | 8.7 | Published storefront controls, responsive upload handling and separate audience management now work in Studio. No moderated owner usability session has run. |
+| Security | 8.5 | 9.0 | Regression coverage for CSRF, roles, private drafts/media, session-bound data and verified fingerprints. Production MFA and recovery are still operational gaps. |
+| Maintainability | 8.1 | 8.7 | Shared photo template, bounded queries and existing Flask architecture. Core CSS still serves public and Studio surfaces together. |
+| Commercial readiness | 7.0 | 8.1 | Local workflows can be demonstrated. A public commercial launch needs approved business data, hosting, recovery and device checks. |
+
+### Release decisions and content needed
+
+The owner must confirm actual prices, availability, size charts and garment measurements, care, final shipping and returns terms, an approved contact and fulfilment workflow, and the photography choices for future campaigns. Confirm commercial hosting, production indexing approval, deployment ownership, backup and restore, and admin MFA and recovery. Newsletter and restock automation require a configured and approved provider. Payments remain disabled.
+
+### Verified measurements
+
+| Mobile Lighthouse | Performance before → after | LCP before → after | Transfer before → after | Candidate CLS |
+| --- | --- | --- | --- | --- |
+| Homepage | 93 → 95 | 3.02 s → 2.86 s | 502 → 449 kB | 0.00096 |
+| Shop | 97 → 97 | 2.41 s → 2.34 s | 236 → 244 kB | 0.00077 |
+| Vellai Pura | 85 → 91 | 3.11 s → 3.24 s | 502 → 529 kB | 0.00021 |
+
+All three achieved 100 for accessibility and best practices. The production-equivalent local candidate achieved 100 for SEO. The baseline SEO score was 66 under its intentional demo noindex configuration. The product page met the 700 kB transfer budget and all pages met the 0.1 CLS threshold. The homepage and product missed 2.5 s LCP, and the product missed the desired 95 performance score. Lighthouse flagged render-blocking shared CSS on those pages. The product loads its first responsive textile image at high priority and retains image quality. These lab timings vary across runs and do not measure field INP or frame cadence. [Mobile Lighthouse measurements](docs/audit/campaign/lighthouse-mobile.json)
+
+Verification also included 22 Python tests, Python compilation, JavaScript syntax checks, catalogue-only smoke checks, and the Chromium storefront, campaign, product gallery and Studio suites. The campaign run checked 11 routes at 320, 390, 430, 768, 1024, 1440 and 1920 px. Axe found zero reported violations in the audited public, gallery and storefront regression views. The isolated PostgreSQL test upgraded the prior schema and verified upload, protected derivatives, publish, unpublish and subscription removal. Firefox, WebKit and physical devices were unavailable in this environment. The results cover the tested workflows and configurations. They do not establish full WCAG conformance or exhaustive cross-device verification.
+
+**CONDITIONAL GO — private client demonstration.** The average rubric score is 8.8/10, up from 8.0/10. The owner can demonstrate the store with synthetic data. Commercial release remains conditional on approved stock, prices, fit and policies, production persistence and account recovery checks, and independent real-device and accessibility review.
