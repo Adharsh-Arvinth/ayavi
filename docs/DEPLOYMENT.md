@@ -1,7 +1,7 @@
 # Running and releasing AYAVI
 
 For Phase 2 content management and Instagram enquiry setup, see [Studio handover](STUDIO.md).
-For the commercial candidate, see the [release assessment](COMMERCIAL-RELEASE.md) and [owner guide](OWNER-HANDOVER.md).
+For the current commercial candidate, see the [release assessment](../IMPROVEMENTS.md) and [owner guide](OWNER-HANDOVER.md). The [previous release assessment](COMMERCIAL-RELEASE.md) describes the earlier version.
 ## Local development
 
 Use Python 3.12. Install the pinned dependencies in a virtual environment.
@@ -41,7 +41,7 @@ for file in *.js scripts/*.mjs tests/*.cjs; do node --check "$file" || exit 1; d
 python scripts/build.py
 ```
 
-The last command produces `dist/AYAVI-storefront.zip` without database files, environment secrets, cached dependencies, old archives, or the Git directory. CI runs source and server checks for pull requests. The browser suite uses an isolated origin and submits synthetic requests to it. See `docs/VERIFICATION.md`.
+The last command produces `dist/AYAVI-storefront.zip` from source, public assets and handover documentation. The audit screenshots and measurements are packaged separately. Inspect the archive list with `python -m zipfile -l dist/AYAVI-storefront.zip` and record its SHA-256 before distribution. CI runs source and server checks for pull requests. The browser suite uses an isolated origin and submits synthetic requests to it. See `docs/VERIFICATION.md`.
 
 Run `python scripts/build-thumbnails.py` when the source catalogue's original images change. The command regenerates the checked-in WebP previews and responsive AVIF covers. Keep the full originals for the gallery viewer.
 
@@ -54,6 +54,8 @@ Vercel runs `app.py`. Without `AYAVI_DATABASE_URL`, the entry point serves the s
 For a fresh managed PostgreSQL deployment, grant a dedicated login `USAGE` and `CREATE` on the private `ayavi` schema, and set the login's default `search_path` to `ayavi`. Keep the schema outside Supabase's exposed Data API schemas. Do not grant URL access to browser clients or reuse a database owner credential. For an isolated preview, provision a separate login and `ayavi_preview` schema, and configure separate signing and setup secrets. Use the provider's session pooler and verify TLS on the database URL. The app uses `verify-full` and Supabase's published root certificate for Supabase pooler hosts. Enter the credentials as protected Vercel environment variables. A Vercel deployment needs a new build to pick up environment changes.
 
 After release, the owner can redeem the private setup code at `/studio-admin/setup` and choose their own email and password. Subsequent setup requests return 404. The code should then be removed from Vercel. Verify that a customer can send an order request from a product page and see its status in their profile. Verify that the customer cannot access Studio routes. Keep regular backups of the managed database. A new PostgreSQL database starts with the committed catalog. Migrating records from an existing SQLite database is a separate data operation.
+
+Before an approved release, back up the target database and rehearse startup migrations and media reads against an isolated restored copy. After promotion, verify site health, public media delivery, private responses and the configured indexability. For rollback, restore the previous application release first and verify it against the current schema. If data restoration is required, coordinate it with the owner because it can discard writes made after the backup. Keep a recoverable copy of the newer data. Confirm the hosting plan permits commercial use before a client launch. [Vercel Fair Use Guidelines](https://vercel.com/docs/limits/fair-use-guidelines)
 
 The Docker release can also use `server.py` and SQLite on a persistent volume. Use one active Flask origin per SQLite database.
 

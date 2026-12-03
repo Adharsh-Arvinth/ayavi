@@ -20,7 +20,7 @@ The starting revision was `9a2055f` on the local commercial-review branch. It al
 | 7 · Accessibility | Verified in Chromium | Representative widths, focus, axe and reduced motion |
 | 8 · Security and QA | Verified locally | Authorization, CSRF, checkout regression, database compatibility |
 | 9 · Visual and lab review | Verified with targets outstanding | Before/after screenshots and measurements |
-| 10 · Packaging | Pending | Owner guide, deployment guide, validated archive and local Git log |
+| 10 · Packaging | Verified locally | Owner guide, deployment guide, validated archive and local Git log |
 
 ## Decisions needed
 
@@ -97,3 +97,25 @@ Matched 390 and 1440 px captures are in `docs/audit/`. The comparison sheets sho
 Desktop performance scored 100 on all three before and after. Mobile and desktop accessibility and best-practices scores were 100 on the audited pages. Demo SEO was 66 with deliberate noindex. Vellai Pura scored 100 in the separate, index-enabled, synthetic production-equivalent SEO check. Lighthouse measured about 701 kB on the mobile product page. Its request window and device profile differ from the 522 kB direct 390 px capture. Captured homepage and Vellai Pura LCP exceeded the 2.5 s target. Homepage also missed Performance 90. Render-blocking CSS and rendering delay remain optimization opportunities.
 
 `docs/audit/lighthouse.json` records throttling, transfer, request counts, CLS, local server response, and TBT per run. `docs/audit/before-metrics.json` and `docs/audit/after-metrics.json` record per-page browser bytes for images, fonts, JavaScript and CSS, navigation timing and errors. The final 24 direct public viewport captures reported no console errors or failed requests. These are lab measurements using isolated SQLite and Waitress on loopback. The Lighthouse mobile simulation used 150 ms RTT, approximately 1.6 Mbps download and 4× CPU slowdown. Desktop used the Lighthouse desktop preset. Field INP and live customer performance were unavailable.
+
+### Phase 10 · Handover and packaging
+
+`docs/OWNER-HANDOVER.md` explains the product, media, draft and publishing workflow and separates newsletter consent from per-piece restock interest. `docs/DEPLOYMENT.md` describes the deployment environments, cache limits, database migration, persistent media, and rollback decisions. The build packages application source, public media, tests and handover documents. Synthetic audit files travel in a separate evidence archive. Archive integrity, entry names, recognized credential patterns, and catalogue and SQLite smoke tests were verified against the extracted source.
+
+**Verdict: CONDITIONAL GO — DEMONSTRATION WITH LIMITATIONS.** The storefront and owner workflows can be demonstrated with isolated data. A commercial launch still requires approved brand information and hosting, production persistence and recovery checks, and broader browser and real-device validation. Production data, credentials and deployment were outside this implementation. No payments, domains or paid infrastructure were activated.
+
+## Local Git record
+
+| Phase | Commit | Subject |
+| --- | --- | --- |
+| 0 | `b96db63` | Record AYAVI architecture and local baseline evidence |
+| 1 | `4b7370e` | Add product guidance and consented restock interest |
+| 2 | `63d850d` | Define AYAVI editorial design tokens and principles |
+| 3 | `f3dccf4` | Refine campaign, editorial pages and catalogue discovery |
+| 4 | `03b9540` | Improve owner content and media administration |
+| 5 | `b3a44a9` | Enforce fingerprinted caching and private HTML isolation |
+| 6 | `b0fb7f4` | Gate search indexing and publish accurate structured data |
+| 7 | `ac13c97` | Verify responsive layouts, accessibility and native fallbacks |
+| 8 | `f3b73c0` | Record security regression and PostgreSQL upgrade verification |
+| 9 | `d7bea6e` | Stabilize collection layout and record visual and lab evidence |
+| 10 | Packaging commit | Build and document the local commercial handover |
