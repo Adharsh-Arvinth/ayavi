@@ -346,14 +346,15 @@ def render_home(stage='live'):
                     if any(row['slug'] == site['featured_collection'] for row in item['collections'])]
     if not featured:
         featured = [item for item in catalog.values() if item['featured']] or list(catalog.values())
+    hero = next(section for section in site['sections'] if section['key'] == 'hero')
     campaign = []
     sandstone_sequence = [f'/assets/instagram/DgUCJYjkyoT-{index:02}.webp' for index in (1, 2, 3)]
     for item in (item for item in featured if item['images']):
         images = item['images']
         opening = 2 if [image[0] for image in images[:3]] == sandstone_sequence else min(1, len(images) - 1)
-        campaign.append((item, images[opening]))
-        if len(campaign) == 3:
-            break
+        campaign.append(images[opening])
+    configured = [image for image in [hero['image'], *hero['campaign_images']] if image]
+    campaign = list({image[0]: image for image in (configured or campaign)}.values())
     fabrics = []
     for name in ('Kota', 'Tussar', 'Chanderi'):
         item = next((item for item in catalog.values() if name.lower() in item['fabric'].lower().split() and item['images']), None)
@@ -364,7 +365,7 @@ def render_home(stage='live'):
         styling = item['images'][min(4, len(item['images']) - 1)]
         fabrics.append((name, item, styling, crop))
     photos = [section['image'] for section in site['sections'] if section['image']] + card_photos(featured[:6])
-    photos.extend(photo for _, photo in campaign)
+    photos.extend(campaign)
     photos.extend(styling for _, _, styling, _ in fabrics)
     story_photo = None
     if fabrics:

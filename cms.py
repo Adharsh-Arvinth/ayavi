@@ -136,7 +136,7 @@ DEFAULTS = {
     'email': '', 'phone': '', 'address': '', 'social_label': '', 'social_url': '', 'currency': 'INR',
     'shipping': 'AYAVI lists dispatch within 12–15 days for made-to-order pieces. Confirm the estimate with the studio.',
     'returns': 'Confirm the applicable exchange and return terms with the studio before ordering.',
-    'privacy': '', 'terms': '', 'announcement': '', 'seo_title': 'AYAVI | Made-to-order clothing',
+    'privacy': '', 'terms': '', 'announcement': '', 'seo_title': 'AYAVI',
     'seo_description': 'Explore AYAVI’s original Kota, Tussar and Chanderi sets.',
     'store_open': True, 'restock_enquiries': True, 'footer': '', 'about': 'AYAVI makes clothing for everyday celebrations.',
     'planned_mode': 'Instagram', 'provider': 'None', 'gateway_enabled': False, 'gateway_environment': 'Test',
@@ -328,6 +328,8 @@ def site_content(stage='live'):
     db = connection()
     values = json.loads(db.execute('SELECT content FROM cms_settings WHERE stage=?', (stage,)).fetchone()['content'])
     values = {**DEFAULTS, **values}
+    if values['seo_title'] == 'AYAVI | Made-to-order clothing':
+        values['seo_title'] = values['brand']
     values['instagram_profile'] = f"https://www.instagram.com/{values['instagram']}/"
     values['instagram_link'] = values['instagram_destination'] or f"https://ig.me/m/{values['instagram']}"
     values['active_mode'] = 'Instagram'
@@ -339,6 +341,13 @@ def site_content(stage='live'):
         content = {**dict(row), **json.loads(row['content'])}
         media = db.execute('SELECT id, original, width, height, alt FROM cms_library WHERE id=?', (content.get('media', ''),)).fetchone()
         content['image'] = upload_reference(media) if media else None
+        if content['key'] == 'hero':
+            content['campaign_media'] = content.get('campaign_media', [])
+            content['campaign_images'] = []
+            for media_id in content['campaign_media']:
+                image = db.execute('SELECT id, original, width, height, alt FROM cms_library WHERE id=?', (media_id,)).fetchone()
+                if image:
+                    content['campaign_images'].append(upload_reference(image))
         values['sections'].append(content)
     # Older databases acquire the new sections without overwriting owner-authored rows.
     for key, before in (('fabrics', 'story'), ('enquiry', 'banner')):
@@ -688,11 +697,15 @@ def decode_upload(upload: FileStorage) -> tuple[bytes, str, int, int]:
         raise ValueError('Choose a valid JPG, PNG, WebP, AVIF or MP4 file.') from error
 
 
+def content_media(content):
+    return (*[content.get(key) for key in ('logo', 'favicon', 'media')], *content.get('campaign_media', []))
+
+
 def media_referenced(db, media_id):
     if db.execute('SELECT 1 FROM cms_gallery WHERE media_id=?', (media_id,)).fetchone():
         return True
     for row in db.execute('SELECT content FROM cms_settings UNION ALL SELECT content FROM cms_sections'):
-        if media_id in [v for k, v in json.loads(row['content']).items() if k in ('logo', 'favicon', 'media')]:
+        if media_id in content_media(json.loads(row['content'])):
             return True
     return False
 
@@ -811,8 +824,7 @@ def media_file(media_id):
     if not live:
         metadata = db.execute("""SELECT content FROM cms_settings WHERE stage='live'
             UNION ALL SELECT content FROM cms_sections WHERE stage='live' AND visible=1""").fetchall()
-        live = any(media_id in [value for key, value in json.loads(item['content']).items()
-                               if key in ('logo', 'favicon', 'media')] for item in metadata)
+        live = any(media_id in content_media(json.loads(item['content'])) for item in metadata)
     if not live and (not g.user or g.user['role'] != 'admin'):
         abort(404)
     rendition = request.args.get('view', '')
@@ -921,6 +933,12 @@ def read_sections():
             'url': web_url(field('url_' + key, 400), local=True),
             'media': image_id(field('media_' + key, 80)),
         }
+        if key == 'hero':
+            candidates = request.form.getlist('campaign_media')
+            if len(candidates) > 16 or any(len(candidate) > 80 for candidate in candidates):
+                raise ValueError('Choose up to 16 extra campaign photographs.')
+            content['campaign_media'] = [image_id(candidate) for candidate in dict.fromkeys(candidates)
+                                         if candidate and candidate != content['media']]
         if bool(content['cta']) != bool(content['url']):
             raise ValueError(f'{SECTION_LABELS[key]} needs both a button label and a destination.')
         rows.append(('draft', key, positions[key], int('visible_' + key in request.form), json.dumps(content)))

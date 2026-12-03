@@ -11,7 +11,11 @@
   {{ input('Position (1–' ~ draft.sections|length ~ ')','position_'~key,loop.index,'number',true) }}
   {{ input('Heading','heading_'~key,section.heading) }}{{ textarea('Text','subtitle_'~key,section.subtitle) }}
   {{ input('Button text','cta_'~key,section.cta) }}{{ input('Button destination','url_'~key,section.url) }}
-  {{ image_picker('Section image','media_'~key,section.media) }}</div></section>
+  {{ image_picker('Section image','media_'~key,section.media) }}
+  {% if key=='hero' %}
+    {% for chosen in section.campaign_media %}{{ image_picker('Campaign follow-up ' ~ loop.index,'campaign_media',chosen) }}{% endfor %}
+    {% if section.campaign_media|length < 16 %}{{ image_picker('Add a campaign follow-up','campaign_media','') }}{% endif %}
+  {% endif %}</div></section>
   {% endfor %}<button class="button">Save homepage draft</button>
 </form>
 {% elif view=='settings' %}

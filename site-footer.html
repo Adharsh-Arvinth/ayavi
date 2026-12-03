@@ -1,6 +1,6 @@
 <footer class="site-footer">
   <div class="footer-inner">
-    <a class="brand" href="/" aria-label="{{ store.brand }} home"><img src="{{ store.logo_url }}" width="48" height="48" alt="" loading="lazy"><span>{{ store.brand }}</span></a>
+    <a class="brand" href="/" aria-label="{{ store.brand }} home"><span class="brand-mark{% if not store.logo %} brand-mark-original{% endif %}"><img src="{{ store.logo_url }}" width="48" height="48" alt="" loading="lazy"></span><span>{{ store.brand }}</span></a>
     <nav aria-label="Footer navigation">
       <a href="/shop">Collection</a><a href="/about">About</a><a href="/support">Client services</a>
       {% for key,label in [('shipping','Shipping'),('returns','Returns'),('privacy','Privacy'),('terms','Terms')] if store[key] %}<a href="/policies/{{ key }}">{{ label }}</a>{% endfor %}

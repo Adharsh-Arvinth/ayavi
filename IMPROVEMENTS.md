@@ -174,3 +174,25 @@ All three achieved 100 for accessibility and best practices. The production-equi
 Verification also included 22 Python tests, Python compilation, JavaScript syntax checks, catalogue-only smoke checks, and the Chromium storefront, campaign, product gallery and Studio suites. The campaign run checked 11 routes at 320, 390, 430, 768, 1024, 1440 and 1920 px. Axe found zero reported violations in the audited public, gallery and storefront regression views. The isolated PostgreSQL test upgraded the prior schema and verified upload, protected derivatives, publish, unpublish and subscription removal. Firefox, WebKit and physical devices were unavailable in this environment. The results cover the tested workflows and configurations. They do not establish full WCAG conformance or exhaustive cross-device verification.
 
 **CONDITIONAL GO — private client demonstration.** The average rubric score is 8.8/10, up from 8.0/10. The owner can demonstrate the store with synthetic data. Commercial release remains conditional on approved stock, prices, fit and policies, production persistence and account recovery checks, and independent real-device and accessibility review.
+
+## Cinematic homepage and AYAVI branding
+
+The homepage browser and share title now default to “AYAVI”. The exact former “AYAVI | Made-to-order clothing” title is normalized for existing Studio records. Custom titles and the made-to-order enquiry content retain their existing behavior. The header and footer render the original elephant mark larger, with tighter framing and more contrast on the built-in artwork. Custom Studio logos use their original proportions.
+
+The previous hero changed photographs only when visitors used an arrow, and hid the current frame before a 280 ms fade. The new showcase starts every five seconds when the page and hero are visible. It prepares only the next image, waits for decoding, then places it over the old photograph for a 1,100 ms crossfade. The previous frame remains underneath until the transition completes. The hero has a single discreet pause/play control. Reduced-motion visitors and browsers with scripting disabled see the lead image at rest.
+
+Studio can set a lead photograph and ordered follow-up photographs with the existing draft and publish flow. If the owner leaves the campaign media fields blank, the homepage uses one portrait per featured published design. A narrow pointer-only shop hover briefly waits before loading and fading to the alternate photograph. The explicit desktop toggle and mobile swipe remain available. The card and copy stay still, and the photo hover duration is 500 ms. No animation dependency was added.
+
+Baseline captures came from the previously deployed release. Candidate captures use the local application with an isolated SQLite catalogue. [Before and after screenshots](docs/audit/cinematic/)
+
+| Mobile Lighthouse 12.8.2 | Previous baseline | Cinematic candidate |
+| --- | ---: | ---: |
+| Performance | 95 | 95 |
+| Accessibility | 100 | 100 |
+| LCP | 2.86 s | 2.78 s |
+| CLS | 0.0010 | 0.0008 |
+| Initial transfer | 449 kB | 457 kB |
+
+Results use Chromium and local Waitress with Lighthouse’s simulated mobile 150 ms RTT, 1.6 Mbps throughput and 4× CPU slowdown. Homepage LCP is still above the 2.5 s target. The previous baseline is an earlier lab run, and small changes can fall within run-to-run variation. [Measured results](docs/audit/cinematic/lighthouse-mobile.json)
+
+All 22 unit tests, Python compilation, JavaScript syntax, Chromium campaign, storefront, gallery and Studio suites passed. The dedicated showcase check passed two complete cycles with a delayed image, verified overlapping decoded frames and stable headline geometry, and checked manual pause, simulated tab visibility and the no-script fallback. Studio tests verify campaign order and media privacy before publication. Physical-device frame cadence, Safari and owner-set per-photo focal points remain outside the verified scope. This release is prepared locally.
