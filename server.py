@@ -355,6 +355,19 @@ def render_home(stage='live'):
         campaign.append(images[opening])
     configured = [image for image in [hero['image'], *hero['campaign_images']] if image]
     campaign = list({image[0]: image for image in (configured or campaign)}.values())
+    campaign_names = {photo[0]: item['name'] for item in catalog.values() for photo in item['images']}
+    campaign_positions = {
+        '/assets/instagram/DgUCJYjkyoT-03.webp': ('upper', 'upper'),
+        '/assets/instagram/Df909jZE3UU-02.webp': ('center', 'center'),
+        '/assets/instagram/Dfv5y0ak-ak-02.webp': ('top', 'upper'),
+    }
+    frames = []
+    for photo in campaign:
+        path = photo[0]
+        settings = hero['campaign_settings'].get(path, {})
+        desktop, mobile = campaign_positions.get(path, ('', ''))
+        frames.append({'image': photo, 'caption': settings.get('caption') or campaign_names.get(path),
+                       'desktop': settings.get('desktop') or desktop, 'mobile': settings.get('mobile') or mobile})
     fabrics = []
     for name in ('Kota', 'Tussar', 'Chanderi'):
         item = next((item for item in catalog.values() if name.lower() in item['fabric'].lower().split() and item['images']), None)
@@ -373,7 +386,7 @@ def render_home(stage='live'):
         story_photo = story_images[5] if len(story_images) > 5 else story_images[2] if len(story_images) > 2 else None
         if story_photo:
             photos.append(story_photo)
-    return render_template('index.html', store=site, featured=featured[:6], campaign=campaign, fabrics=fabrics,
+    return render_template('index.html', store=site, featured=featured[:6], campaign=frames, fabrics=fabrics,
                            story_photo=story_photo, gallery_variants=gallery_variants(photos), preview=stage == 'draft')
 
 

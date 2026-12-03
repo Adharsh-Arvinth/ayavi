@@ -60,19 +60,28 @@
   async function advance(target, ticket) {
     if (ticket !== sequence || !mayPlay()) return;
     const frame = frames[target];
+    const outgoing = frames[current];
     const nextDeadline = performance.now() + period;
     frame.classList.add('campaign-entering');
     frame.hidden = false;
     transition = frame.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1100, easing });
+    const captions = [
+      outgoing.querySelector('.campaign-caption')?.animate([{ opacity: 1 }, { opacity: 0 }],
+        { delay: 150, duration: 450, easing, fill: 'both' }),
+      frame.querySelector('.campaign-caption')?.animate([
+        { opacity: 0, transform: 'translateY(3px)' }, { opacity: 1, transform: 'translateY(0)' }
+      ], { delay: 460, duration: 520, easing, fill: 'both' }),
+    ];
     try {
       await transition.finished;
-      frames[current].hidden = true;
-      frames[current].setAttribute('aria-hidden', 'true');
+      outgoing.hidden = true;
+      outgoing.setAttribute('aria-hidden', 'true');
       frame.removeAttribute('aria-hidden');
       current = target;
     } catch {
       frame.hidden = true;
     } finally {
+      captions.forEach(animation => animation?.cancel());
       transition = undefined;
       frame.classList.remove('campaign-entering');
       if (mayPlay()) schedule(ticket === sequence ? nextDeadline : performance.now() + period);

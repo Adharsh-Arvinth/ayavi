@@ -156,9 +156,14 @@ class StudioTests(unittest.TestCase):
             form[f'url_{key}'] = entry['url']
             form[f'visible_{key}'] = 'yes'
         form.update(heading_hero='Studio campaign 2', media_hero=image, campaign_media=[follow_up, image, follow_up])
+        form.update(campaign_caption_0='First campaign image', campaign_desktop_0='top', campaign_mobile_0='right',
+                    campaign_caption_1='Second <campaign> image', campaign_desktop_1='center', campaign_mobile_1='left')
+        self.post(self.admin, '/admin/content', {**form, 'campaign_mobile_0': 'invalid'})
+        self.assertIn(b'Choose a listed campaign framing option.', self.get(self.admin, '/admin/content').data)
         self.assertEqual(self.post(self.admin, '/admin/content', form).status_code, 303)
         self.assertIn(b'Studio campaign 2', self.get(self.admin, '/admin/preview').data)
         self.assertNotIn(b'Studio campaign 2', self.get(self.guest, '/').data)
+        self.assertNotIn(b'First campaign image', self.get(self.guest, '/').data)
         self.assertEqual(self.get(self.guest, '/catalog-media/' + image).status_code, 404)
         self.assertEqual(self.get(self.guest, '/catalog-media/' + follow_up).status_code, 404)
         self.post(self.admin, '/admin/settings', {'scope': 'brand', 'brand': 'Demo Atelier', 'announcement': 'New studio preview',
@@ -180,6 +185,10 @@ class StudioTests(unittest.TestCase):
         campaign = live.data.split(b'data-campaign>', 1)[1].split(b'</section>', 1)[0]
         self.assertEqual(campaign.count(b'data-campaign-frame'), 2)
         self.assertLess(campaign.index(image.encode()), campaign.index(follow_up.encode()))
+        self.assertIn(b'data-desktop-focal="top" data-mobile-focal="right"', campaign)
+        self.assertIn(b'data-desktop-focal="center" data-mobile-focal="left"', campaign)
+        self.assertIn(b'First campaign image', campaign)
+        self.assertIn(b'Second &lt;campaign&gt; image', campaign)
         self.assertEqual(self.get(self.guest, '/catalog-media/' + follow_up).status_code, 200)
         self.assertEqual(self.get(self.guest, '/catalog-media/' + image).status_code, 200)
         self.assertIn(b'Demo privacy notice', self.get(self.guest, '/policies/privacy').data)

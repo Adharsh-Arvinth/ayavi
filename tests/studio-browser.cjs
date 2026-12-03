@@ -97,17 +97,26 @@ if (screenshots) mkdirSync(screenshots, { recursive: true });
     }
     await owner.goto(origin + '/admin/content');
     await owner.locator('input[name=heading_fabrics]').fill('Fabric chapter QA');
+    const campaignImage = owner.locator('select[name=media_hero]');
+    await campaignImage.selectOption(file.split('/').pop());
+    await owner.locator('[name=campaign_desktop_0]').selectOption('center');
+    await owner.locator('[name=campaign_mobile_0]').selectOption('left');
+    await owner.locator('[name=campaign_caption_0]').fill('Campaign crop QA');
     await owner.getByRole('button', { name: 'Save homepage draft' }).click();
     await owner.getByText('Draft saved. Preview before publishing.', { exact: true }).waitFor();
     await owner.locator('.cms-page-heading').getByRole('link', { name: 'Preview saved draft' }).click();
     await owner.getByRole('heading', { name: 'Fabric chapter QA' }).waitFor();
+    assert.equal(await owner.locator('[data-campaign-frame] img').first().evaluate(image => getComputedStyle(image).objectPosition), '0% 50%');
+    await owner.getByText('Campaign crop QA', { exact: true }).waitFor();
     await visitor.goto(origin + '/');
     assert.equal(await visitor.getByRole('heading', { name: 'Fabric chapter QA' }).count(), 0);
+    assert.equal(await visitor.getByText('Campaign crop QA',{ exact: true }).count(), 0);
     await owner.goto(origin + '/admin/content');
     await owner.getByRole('button', { name: 'Publish site changes', exact: true }).click();
     await owner.getByText('Storefront published.', { exact: true }).waitFor();
     await visitor.reload();
     await visitor.getByRole('heading', { name: 'Fabric chapter QA' }).waitFor();
+    await visitor.getByText('Campaign crop QA', { exact: true }).waitFor();
     assert.deepEqual(errors, []);
     console.log('Mobile owner onboarding and login, upload, private draft, publishing, public enquiry, copy action, status persistence, and admin page layouts passed.');
   } finally {

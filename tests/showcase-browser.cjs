@@ -30,6 +30,8 @@ const origin = process.env.AYAVI_TEST_ORIGIN || 'http://127.0.0.1:3097';
     const total = await page.locator('.campaign-frame').count();
     assert.ok(total >= 3);
     const headline = await page.locator('#hero-title').boundingBox();
+    const captions = ['Vellai Pura', 'Sevvanam', 'Manjal Veyil'];
+    assert.deepEqual(await page.locator('.campaign-caption').allTextContents(), captions);
     assert.equal(await selected(), 0);
     assert.equal(await page.locator('[data-campaign-step]').count(), 0);
     for (let move = 1; move <= total * 2; move++) {
@@ -38,6 +40,9 @@ const origin = process.env.AYAVI_TEST_ORIGIN || 'http://127.0.0.1:3097';
         return frames.indexOf(document.querySelector('.campaign-frame:not([aria-hidden])')) === target;
       }, move % total, { timeout: 12500 });
       assert.deepEqual(await page.locator('#hero-title').boundingBox(), headline);
+      const caption = page.locator('.campaign-frame:not([aria-hidden]) .campaign-caption');
+      assert.equal(await caption.textContent(), captions[move % total]);
+      assert.equal(await caption.evaluate(node => getComputedStyle(node).opacity), '1');
     }
     assert.deepEqual(await page.evaluate(() => window.campaignSamples), { blank: false, overlap: true });
     await page.getByRole('button', { name: 'Pause campaign photographs' }).click();
@@ -63,6 +68,7 @@ const origin = process.env.AYAVI_TEST_ORIGIN || 'http://127.0.0.1:3097';
     const staticPage = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 850 } });
     await staticPage.goto(origin);
     assert.equal(await staticPage.locator('.campaign-frame:visible').count(), 1);
+    assert.equal(await staticPage.locator('.campaign-frame:visible img').evaluate(image => getComputedStyle(image).objectPosition), '50% 22%');
     assert.ok(await staticPage.getByRole('link', { name: 'Explore the collection' }).isVisible());
     console.log('Two complete campaign loops, slow image, stable copy, pause, visibility and no-JavaScript passed');
   } finally { await browser.close(); }

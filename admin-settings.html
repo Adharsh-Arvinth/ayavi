@@ -1,3 +1,14 @@
+{% macro campaign_details(section, chosen, position) %}
+  {% set framing = section.campaign_framing.get(chosen, {}) %}
+  <div class="campaign-editor-fields">
+  {% for screen in ('desktop', 'mobile') %}
+  <label>{{ screen|capitalize }} framing<select name="campaign_{{ screen }}_{{ position }}">
+    {% for key, label in focal_points.items() %}<option value="{{ key }}"{% if framing.get(screen, '') == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select></label>
+  {% endfor %}
+  <label>Photograph caption <input name="campaign_caption_{{ position }}" maxlength="80" value="{{ framing.get('caption', '') }}"></label>
+  </div>
+{% endmacro %}
 {% if view=='content' %}
 <form method="post" class="cms-form">{{ csrf_input() }}<input type="hidden" name="scope" value="homepage">
   <section class="cms-panel"><h2>Featured collection</h2><div class="cms-fields">
@@ -13,8 +24,9 @@
   {{ input('Button text','cta_'~key,section.cta) }}{{ input('Button destination','url_'~key,section.url) }}
   {{ image_picker('Section image','media_'~key,section.media) }}
   {% if key=='hero' %}
-    {% for chosen in section.campaign_media %}{{ image_picker('Campaign follow-up ' ~ loop.index,'campaign_media',chosen) }}{% endfor %}
-    {% if section.campaign_media|length < 16 %}{{ image_picker('Add a campaign follow-up','campaign_media','') }}{% endif %}
+    {{ campaign_details(section, section.media, 0) }}
+    {% for chosen in section.campaign_media %}{{ image_picker('Campaign follow-up ' ~ loop.index,'campaign_media',chosen) }}{{ campaign_details(section, chosen, loop.index) }}{% endfor %}
+    {% if section.campaign_media|length < 16 %}{{ image_picker('Add a campaign follow-up','campaign_media','') }}{{ campaign_details(section, '', section.campaign_media|length + 1) }}{% endif %}
   {% endif %}</div></section>
   {% endfor %}<button class="button">Save homepage draft</button>
 </form>

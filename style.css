@@ -494,7 +494,18 @@ body:has(.piece-page) #viewer-photo{height:min(72dvh,760px)}
 .campaign-frame{position:absolute;inset:0;margin:0}
 .campaign-frame.campaign-entering{z-index:1}
 .campaign-frame picture,.campaign-frame img{display:block;width:100%;height:100%}
-.campaign-frame img{object-fit:cover;object-position:center 34%}
+.campaign-frame img{object-fit:cover;object-position:var(--focal,center 34%)}
+@media(min-width:651px){
+ .campaign-frame[data-desktop-focal=top]{--focal:center top}
+ .campaign-frame[data-desktop-focal=upper]{--focal:center 24%}
+ .campaign-frame[data-desktop-focal=center]{--focal:center}
+ .campaign-frame[data-desktop-focal=lower]{--focal:center 73%}
+ .campaign-frame[data-desktop-focal=left]{--focal:left center}
+ .campaign-frame[data-desktop-focal=right]{--focal:right center}
+}
+.campaign-caption{position:absolute;inset:auto 0 0 auto;isolation:isolate;width:min(100%,360px);margin:0;padding:32px 74px 20px 28px;color:#fff7e7;text-align:right;font:clamp(23px,2.2vw,32px)/1.1 'Instrument Serif',Georgia,serif;pointer-events:none;overflow-wrap:anywhere}
+.campaign-caption::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 73% 105%,rgba(20,24,17,.94),rgba(20,24,17,.72) 51%,transparent 85%)}
+.campaign-editor-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:12px}
 .campaign-toggle{position:absolute;right:18px;bottom:18px;z-index:2;display:grid;place-items:center;width:44px;height:44px;padding:0;color:var(--ink);background:var(--paper);border:1px solid var(--line);font-size:17px;line-height:1;transition:background-color var(--motion-control) var(--ease-settle)}
 .campaign-toggle:is(:hover,:focus-visible){background:var(--paper-touch)}
 .campaign-toggle-icon{width:11px;height:13px;border-inline:3px solid currentColor}
@@ -558,7 +569,13 @@ body:has(.piece-page) #viewer-photo{height:min(72dvh,760px)}
 @media(max-width:650px){
   .campaign-hero{display:flex;flex-direction:column}
   .campaign-media{order:-1;min-height:0;aspect-ratio:4/5}
-  .campaign-frame img{object-position:center 29%}
+  .campaign-frame{--focal:center 29%}
+  .campaign-frame[data-mobile-focal=top]{--focal:center top}
+  .campaign-frame[data-mobile-focal=upper]{--focal:center 22%}
+  .campaign-frame[data-mobile-focal=center]{--focal:center}
+  .campaign-frame[data-mobile-focal=lower]{--focal:center 73%}
+  .campaign-frame[data-mobile-focal=left]{--focal:left center}
+  .campaign-frame[data-mobile-focal=right]{--focal:right center}
   .campaign-intro{padding:30px 18px 38px;align-self:start}
   .campaign-intro h1{max-width:none;font-size:clamp(62px,14vw,91px);margin-bottom:13px}
   .campaign-intro .button{margin-top:18px}

@@ -31,6 +31,10 @@ SECTION_LABELS = {
     'hero': 'Campaign', 'lookbook': 'Featured designs', 'fabrics': 'Fabric discovery',
     'story': 'Brand story', 'enquiry': 'Made-to-order enquiries', 'banner': 'Banner',
 }
+CAMPAIGN_FOCAL_POINTS = {
+    '': 'Automatic', 'top': 'Upper edge', 'upper': 'Upper centre', 'center': 'Centre',
+    'lower': 'Lower centre', 'left': 'Left', 'right': 'Right',
+}
 ENQUIRY_STATES = ('New', 'Contacted', 'Converted', 'Closed')
 PAYMENT_MODES = ('Instagram', 'Online', 'Hybrid')
 PAYMENT_PROVIDERS = ('None', 'Razorpay', 'UPI', 'Other')
@@ -343,11 +347,17 @@ def site_content(stage='live'):
         content['image'] = upload_reference(media) if media else None
         if content['key'] == 'hero':
             content['campaign_media'] = content.get('campaign_media', [])
+            content['campaign_framing'] = content.get('campaign_framing', {})
             content['campaign_images'] = []
+            content['campaign_settings'] = {}
+            if media:
+                content['campaign_settings'][content['image'][0]] = content['campaign_framing'].get(media['id'], {})
             for media_id in content['campaign_media']:
                 image = db.execute('SELECT id, original, width, height, alt FROM cms_library WHERE id=?', (media_id,)).fetchone()
                 if image:
-                    content['campaign_images'].append(upload_reference(image))
+                    reference = upload_reference(image)
+                    content['campaign_images'].append(reference)
+                    content['campaign_settings'][reference[0]] = content['campaign_framing'].get(media_id, {})
         values['sections'].append(content)
     # Older databases acquire the new sections without overwriting owner-authored rows.
     for key, before in (('fabrics', 'story'), ('enquiry', 'banner')):
@@ -937,8 +947,20 @@ def read_sections():
             candidates = request.form.getlist('campaign_media')
             if len(candidates) > 16 or any(len(candidate) > 80 for candidate in candidates):
                 raise ValueError('Choose up to 16 extra campaign photographs.')
-            content['campaign_media'] = [image_id(candidate) for candidate in dict.fromkeys(candidates)
-                                         if candidate and candidate != content['media']]
+            content['campaign_media'] = []
+            content['campaign_framing'] = {}
+            for index, candidate in enumerate([content['media'], *candidates]):
+                if not candidate or candidate in content['campaign_framing']:
+                    continue
+                desktop = field(f'campaign_desktop_{index}', 20)
+                mobile = field(f'campaign_mobile_{index}', 20)
+                if desktop not in CAMPAIGN_FOCAL_POINTS or mobile not in CAMPAIGN_FOCAL_POINTS:
+                    raise ValueError('Choose a listed campaign framing option.')
+                content['campaign_framing'][candidate] = {
+                    'desktop': desktop, 'mobile': mobile, 'caption': field(f'campaign_caption_{index}', 80),
+                }
+                if index:
+                    content['campaign_media'].append(image_id(candidate))
         if bool(content['cta']) != bool(content['url']):
             raise ValueError(f'{SECTION_LABELS[key]} needs both a button label and a destination.')
         rows.append(('draft', key, positions[key], int('visible_' + key in request.form), json.dumps(content)))
@@ -1005,7 +1027,7 @@ def site_editor():
     scope = request.path.rsplit('/', 1)[-1]
     return cms_page({'content': 'Homepage editor', 'settings': 'Store and SEO settings', 'payments': 'Payment planning',
                      'navigation': 'Navigation editor'}[scope], scope, draft=site_content('draft'),
-                    labels=SECTION_LABELS,
+                    labels=SECTION_LABELS, focal_points=CAMPAIGN_FOCAL_POINTS,
                     media=db.execute("SELECT id,title,folder FROM cms_library WHERE mime LIKE 'image/%' ORDER BY folder,title").fetchall(),
                     collections=db.execute('SELECT * FROM cms_collections ORDER BY name').fetchall(),
                     products=products('draft').values(), modes=PAYMENT_MODES, providers=PAYMENT_PROVIDERS, currencies=CURRENCIES)
