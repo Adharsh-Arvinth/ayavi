@@ -5,13 +5,13 @@
   <div class="catalog-caption"><div>
     <h2><a href="{{ url_for('piece_page',slug=product.slug) }}">{{ product.name }}</a></h2>
     <p>{{ product.fabric }} · {{ product.color }}</p>
-    <small>{{ product.availability }}{% if product.new_arrival %} · New arrival{% endif %}</small>
+    <small>{{ 'In stock' if product.availability == 'Available' else product.availability }}{% if product.new_arrival %} · New arrival{% endif %}</small>
     {% if product.price_cents is not none %}<p>{% if product.sale_cents is not none %}<s>{{ money(product.price_cents,store.currency) }}</s> {{ money(product.sale_cents,store.currency) }}{% else %}{{ money(product.price_cents,store.currency) }}{% endif %}</p>{% endif %}
   </div>
   {% if not catalog_only %}<form method="post" action="{{ url_for('toggle_saved',code=product.code) }}">
     <input type="hidden" name="csrf" value="{{ csrf }}">
     <input type="hidden" name="origin" value="{{ 'saved' if wishlist_page else 'shop' }}">
-    {% if not wishlist_page %}{% for key in ('q','category','color','size','sort','collection') if request.args.get(key) %}<input type="hidden" name="{{ key }}" value="{{ request.args.get(key) }}">{% endfor %}{% endif %}
+    {% if not wishlist_page %}{% for key in filter_keys if request.args.get(key) %}<input type="hidden" name="{{ key }}" value="{{ request.args.get(key) }}">{% endfor %}{% endif %}
     <button class="save-button" type="submit" aria-pressed="{{ 'true' if product.code in saved else 'false' }}" aria-label="{{ 'Remove' if product.code in saved else 'Save' }} {{ product.name }}{{ ' from saved designs' if product.code in saved else '' }}">{{ '♥' if product.code in saved else '♡' }}</button>
   </form>{% endif %}</div>
 </article>

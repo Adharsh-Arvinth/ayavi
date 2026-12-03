@@ -63,7 +63,6 @@ if (screenshotDir) mkdirSync(screenshotDir, { recursive: true });
       await page.keyboard.press('Escape');
       const orderLink = page.getByRole('link', { name: 'Request a restock' });
       assert.equal(await orderLink.getAttribute('href'), '/order.html?design=Dfv5y0ak-ak');
-      await page.getByText('Prefer to enquire on Instagram?', { exact: true }).click();
       await page.locator('#piece-variant').selectOption('MANJAL-VEYIL-M');
       await page.locator('#piece-quantity').selectOption('2');
       await page.getByRole('button', { name: 'Enquire on Instagram' }).click();

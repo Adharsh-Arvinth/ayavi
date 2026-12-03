@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ title }} | {{ store.brand }} Studio</title><meta name="robots" content="noindex,nofollow">
-<link rel="stylesheet" href="/style.css?v=studio-2-1"><script src="/admin-cms.js" defer></script></head>
+<link rel="stylesheet" href="{{ asset_url('style.css') }}"><script src="{{ asset_url('admin-cms.js') }}" defer></script></head>
 <body class="cms-body">
 {% macro csrf_input() %}<input type="hidden" name="csrf" value="{{ csrf }}">{% endmacro %}
 {% macro input(label,key,value='',type='text',required=false) %}
@@ -154,13 +154,19 @@
     {% include 'admin-settings.html' %}
 
     {% elif view=='enquiries' %}
-    <section class="cms-panel"><p>A new entry means the website prepared an enquiry. Update statuses when you confirm progress with the customer.</p></section>
+    <section class="cms-panel"><p>These records show messages prepared on the website. Update their status after confirming progress with the customer.</p>
+      <form class="cms-form" method="get" action="{{ url_for('cms.enquiries') }}"><div class="cms-fields">
+        {{ input('Search by reference, product or SKU', 'q', enquiry_query, 'search') }}
+        <label>Status<select name="status"><option value="">All statuses</option>{% for status in statuses %}<option{% if status == enquiry_status %} selected{% endif %}>{{ status }}</option>{% endfor %}</select></label>
+      </div><div class="cms-actions"><button class="cms-secondary" type="submit">Apply filters</button>
+      <a class="cms-secondary" href="{{ url_for('cms.export_enquiries',q=enquiry_query,status=enquiry_status) }}">Export CSV</a></div></form></section>
     {% for record in records %}<article class="cms-panel cms-enquiry">
       <div><h2>{{ record.product_name }}</h2><p>{{ record.id }} · {{ record.created }} UTC</p>
-      <p>{{ record.sku }} · {{ record.size }} · {{ record.color }} · Qty {{ record.quantity }}</p></div>
-      <form method="post">{{ csrf_input() }}<input type="hidden" name="reference" value="{{ record.id }}"><label>Status<select name="status">
-      {% for status in statuses %}<option{% if status==record.status %} selected{% endif %}>{{ status }}</option>{% endfor %}</select></label><button class="button">Save status</button></form>
-    </article>{% else %}<p class="cms-panel">No Instagram enquiries yet.</p>{% endfor %}
+      <p>{{ record.sku }} · {{ record.size }} · {{ record.color }} · Qty {{ record.quantity }}</p><p>Website to Instagram</p></div>
+      <form method="post" class="cms-form">{{ csrf_input() }}<input type="hidden" name="reference" value="{{ record.id }}"><label>Status<select name="status">
+      {% for status in statuses %}<option{% if status==record.status %} selected{% endif %}>{{ status }}</option>{% endfor %}</select></label>
+      <label>Internal notes<textarea name="notes" maxlength="1500" rows="3">{{ record.notes }}</textarea></label><button class="button">Save enquiry</button></form>
+    </article>{% else %}<p class="cms-panel">No enquiries match these filters.</p>{% endfor %}
     {% endif %}
   </main>
 </div>

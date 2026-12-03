@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Ask AYAVI about restocks, sizing, and made-to-order clothing.">
 <title>Order | {{ store.brand }}</title>
-<link rel="stylesheet" href="/style.css?v=editorial-3">
-<script src="/order.js?v=editorial" defer></script>
+<link rel="stylesheet" href="{{ asset_url('style.css') }}">
+<script src="{{ asset_url('order.js') }}" defer></script>
 <link rel="icon" type="image/webp" href="{{ store.favicon_url }}">
 </head>
 <body>
@@ -36,7 +36,8 @@
     <section class="inquiry" aria-labelledby="inquiry-title">
       <h2 id="inquiry-title">Start an enquiry</h2>
       <p>Send your request to the AYAVI studio and track its status in your account.</p>
-      {% if g.user and g.user.role == 'customer' %}
+      {% if not store.store_open %}<p>The studio is currently closed to new requests.</p>
+      {% elif g.user and g.user.role == 'customer' %}
       <form id="inquiry-form" method="post">
         <input name="csrf" type="hidden" value="{{ csrf }}">
         <input name="submission" type="hidden" value="{{ submission }}">

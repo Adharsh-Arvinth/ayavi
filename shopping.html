@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ title }} | {{ store.brand }}</title>
-<link rel="stylesheet" href="/style.css?v=editorial-3">
+<link rel="stylesheet" href="{{ asset_url('style.css') }}">
 <link rel="icon" type="image/webp" href="{{ store.favicon_url }}">
 </head>
 <body>
@@ -64,7 +64,7 @@
       {% if store.phone %}<p>{{ store.phone }}</p>{% endif %}
       {% if store.address %}<p class="cms-public-copy">{{ store.address }}</p>{% endif %}
       <p><a class="text-link" href="{{ store.instagram_profile }}">@{{ store.instagram }} ↗</a></p>
-      {% if catalog_only %}<p>Online ordering and contact forms are currently unavailable.</p>
+      {% if catalog_only %}<p>For a product enquiry, choose a piece from the <a class="text-link" href="/shop">collection</a> and prepare your Instagram message.</p>
       {% else %}<form class="commerce-form" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="contact">
         <label for="name">Name</label><input id="name" name="name" maxlength="100" autocomplete="name" required>
         <label for="email">Email</label><input id="email" name="email" type="email" maxlength="254" autocomplete="email" required>

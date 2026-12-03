@@ -1,6 +1,7 @@
 # Running and releasing AYAVI
 
 For Phase 2 content management and Instagram enquiry setup, see [Studio handover](STUDIO.md).
+For the commercial candidate, see the [release assessment](COMMERCIAL-RELEASE.md) and [owner guide](OWNER-HANDOVER.md).
 ## Local development
 
 Use Python 3.12. Install the pinned dependencies in a virtual environment.
@@ -41,9 +42,11 @@ python scripts/build.py
 
 The last command produces `dist/AYAVI-storefront.zip` without database files, environment secrets, cached dependencies, old archives, or the Git directory. CI runs source and server checks for pull requests. The browser suite uses an isolated origin and submits synthetic requests to it. See `docs/VERIFICATION.md`.
 
+Run `python scripts/build-thumbnails.py` when the source catalogue's original images change. The command regenerates the checked-in WebP previews and responsive AVIF covers. Keep the full originals for the gallery viewer.
+
 ## GitHub and Vercel
 
-Vercel runs `app.py`. Without `AYAVI_DATABASE_URL`, the entry point serves the source catalog, photos, lookbook, filters, and product pages from a temporary database with write routes disabled. With a database URL and a stable signing secret, it enables customer accounts, order requests, and the Studio.
+Vercel runs `app.py`. Without `AYAVI_DATABASE_URL`, the entry point serves the source catalog, photos, filters, product pages, and account-free Instagram message preparation. The catalogue does not create enquiry records or enable account and Studio routes. With a database URL and a stable signing secret, it enables enquiry records, customer accounts, order requests, and the Studio.
 
 For a fresh managed PostgreSQL deployment, grant a dedicated login `USAGE` and `CREATE` on the private `ayavi` schema, and set the login's default `search_path` to `ayavi`. Keep the schema outside Supabase's exposed Data API schemas. Do not grant URL access to browser clients or reuse a database owner credential. For an isolated preview, provision a separate login and `ayavi_preview` schema, and configure separate signing and setup secrets. Use the provider's session pooler and verify TLS on the database URL. The app uses `verify-full` and Supabase's published root certificate for Supabase pooler hosts. Enter the credentials as protected Vercel environment variables. A Vercel deployment needs a new build to pick up environment changes.
 

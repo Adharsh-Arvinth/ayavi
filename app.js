@@ -23,36 +23,48 @@ if (document.querySelector('#gallery')) {
 if (document.querySelectorAll('.showcase-slide').length > 1) {
   const showcase = document.querySelector('.hero-showcase');
   const slides = [...showcase.querySelectorAll('.showcase-slide')];
+  const controls = showcase.querySelector('.showcase-controls');
+  const stage = showcase.querySelector('.perspective');
+  const position = controls.querySelector('.showcase-position');
+  const play = controls.querySelector('.showcase-play');
   let featured = 0;
   let rotationTimer;
   let inView = false;
+  let playing = !reducedMotion.matches;
+
+  function updateControls(manual = false) {
+    position.setAttribute('aria-live', manual ? 'polite' : 'off');
+    position.textContent = `${featured + 1} of ${slides.length}`;
+    play.textContent = playing ? 'Pause' : 'Play';
+    play.hidden = reducedMotion.matches;
+  }
 
   function scheduleRotation() {
     clearTimeout(rotationTimer);
-    if (featured >= slides.length - 1 || reducedMotion.matches || !inView ||
-        document.hidden || showcase.matches(':focus-within') ||
-        (motion.matches && showcase.matches(':hover'))) return;
-    rotationTimer = setTimeout(showNextDesign, 1900);
+    if (!playing || reducedMotion.matches || !inView || document.hidden || stage.matches(':focus-within') ||
+        (motion.matches && stage.matches(':hover'))) return;
+    rotationTimer = setTimeout(() => showDesign(1), 5200);
   }
 
-  function showNextDesign() {
+  function showDesign(step, manual = false) {
     finishShowcaseMotion();
     const outgoing = slides[featured];
     outgoing.classList.remove('is-current');
     outgoing.inert = true;
-    const incoming = slides[++featured];
+    featured = (featured + step + slides.length) % slides.length;
+    const incoming = slides[featured];
     incoming.inert = false;
     incoming.classList.add('is-current');
 
-    outgoing.classList.add('is-exiting');
-    outgoing.animate([
-      { transform: 'translate3d(0,0,0) rotateY(0deg)', opacity: 1 },
-      { transform: 'translate3d(-28px,6px,-80px) rotateY(-36deg)', opacity: 0 },
-    ], { duration: 540, easing: ease }).onfinish = () => outgoing.classList.remove('is-exiting');
-    incoming.animate([
-      { transform: 'translate3d(36px,12px,-94px) rotateY(39deg)', opacity: .15 },
-      { transform: 'translate3d(0,0,0) rotateY(0deg)', opacity: 1 },
-    ], { duration: 820, easing: ease });
+    if (!reducedMotion.matches) {
+      outgoing.classList.add('is-exiting');
+      outgoing.animate([{ opacity: 1 }, { opacity: 0, transform: `translateX(${-step * 12}px)` }],
+        { duration: 280, easing: ease }).onfinish = () => outgoing.classList.remove('is-exiting');
+      incoming.animate([{ opacity: 0, transform: `translateX(${step * 18}px)` }, { opacity: 1, transform: 'none' }],
+        { duration: 400, easing: ease });
+    }
+    if (manual || featured === slides.length - 1) playing = false;
+    updateControls(manual);
     scheduleRotation();
   }
 
@@ -63,13 +75,27 @@ if (document.querySelectorAll('.showcase-slide').length > 1) {
     }
   }
 
-  showcase.addEventListener('pointerenter', scheduleRotation);
-  showcase.addEventListener('pointerleave', scheduleRotation);
-  showcase.addEventListener('focusin', scheduleRotation);
-  showcase.addEventListener('focusout', () => queueMicrotask(scheduleRotation));
+  controls.hidden = false;
+  updateControls();
+  for (const button of controls.querySelectorAll('[data-showcase-step]')) {
+    button.addEventListener('click', () => showDesign(Number(button.dataset.showcaseStep), true));
+  }
+  play.addEventListener('click', () => {
+    playing = !playing;
+    updateControls(true);
+    scheduleRotation();
+  });
+  stage.addEventListener('pointerenter', scheduleRotation);
+  stage.addEventListener('pointerleave', scheduleRotation);
+  stage.addEventListener('focusin', scheduleRotation);
+  stage.addEventListener('focusout', () => queueMicrotask(scheduleRotation));
   document.addEventListener('visibilitychange', scheduleRotation);
   reducedMotion.addEventListener('change', () => {
-    if (reducedMotion.matches) finishShowcaseMotion();
+    if (reducedMotion.matches) {
+      playing = false;
+      finishShowcaseMotion();
+    }
+    updateControls();
     scheduleRotation();
   });
   new IntersectionObserver(([entry]) => {

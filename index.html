@@ -5,8 +5,8 @@
 <meta name="description" content="{{ store.seo_description }}">
 <title>{{ store.seo_title or store.brand }}</title>
 <link rel="icon" href="{{ store.favicon_url }}">
-<link rel="stylesheet" href="/style.css?v=portrait-1">
-<script src="/photo-viewer.js?v=studio-2" defer></script><script src="/app.js?v=portrait-1" defer></script>
+<link rel="stylesheet" href="{{ asset_url('style.css') }}">
+<script src="{{ asset_url('photo-viewer.js') }}" defer></script><script src="{{ asset_url('app.js') }}" defer></script>
 {% if public_url and not preview %}
 <link rel="canonical" href="{{ public_url }}/">
 <meta property="og:title" content="{{ store.seo_title or store.brand }}">
@@ -45,7 +45,14 @@
         </picture></span><span class="photo-tag">{{ product.name }}</span><span class="sr-only"> · View {{ product.fabric or 'design' }}</span>
       </a>
       {% endfor %}{% endif %}
-      </div></div></div></section>
+      </div></div></div>
+      {% if not section.image and featured|selectattr('image')|list|length > 1 %}<div class="showcase-controls" hidden>
+        <button type="button" data-showcase-step="-1" aria-label="Previous featured design">←</button>
+        <span class="showcase-position" aria-live="off"></span>
+        <button type="button" data-showcase-step="1" aria-label="Next featured design">→</button>
+        <button type="button" class="showcase-play">Pause</button>
+      </div>{% endif %}
+    </section>
     {% endif %}
   </section>
   {% elif section.key=='lookbook' %}

@@ -34,7 +34,7 @@ ENQUIRY_STATES = ('New', 'Contacted', 'Converted', 'Closed')
 PAYMENT_MODES = ('Instagram', 'Online', 'Hybrid')
 PAYMENT_PROVIDERS = ('None', 'Razorpay', 'UPI', 'Other')
 CURRENCIES = ('INR', 'USD', 'EUR', 'GBP')
-PRODUCT_STATES = ('Available', 'Made to order', 'Sold out')
+PRODUCT_STATES = ('Available', 'Made to order', 'Available on enquiry', 'Sold out', 'Coming soon')
 MAX_PHOTO_PIXELS = 24_000_000
 
 SCHEMA = """
@@ -93,6 +93,11 @@ CREATE TABLE IF NOT EXISTS cms_enquiries (
  message TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'New' CHECK(status IN ('New','Contacted','Converted','Closed')),
  created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+CREATE INDEX IF NOT EXISTS cms_enquiries_status_created ON cms_enquiries(status,created);
+CREATE TABLE IF NOT EXISTS cms_enquiry_notes (
+ enquiry_id TEXT PRIMARY KEY REFERENCES cms_enquiries(id) ON DELETE CASCADE,
+ notes TEXT NOT NULL, updated TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 CREATE TABLE IF NOT EXISTS cms_audit (
  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), action TEXT NOT NULL,
  subject TEXT NOT NULL, created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -111,7 +116,7 @@ DEFAULTS = {
     'returns': 'Confirm the applicable exchange and return terms with the studio before ordering.',
     'privacy': '', 'terms': '', 'announcement': '', 'seo_title': 'AYAVI | Made-to-order clothing',
     'seo_description': 'Explore AYAVI’s original Kota, Tussar and Chanderi sets.',
-    'store_open': True, 'footer': '', 'about': 'AYAVI makes clothing for everyday celebrations.',
+    'store_open': True, 'restock_enquiries': True, 'footer': '', 'about': 'AYAVI makes clothing for everyday celebrations.',
     'planned_mode': 'Instagram', 'provider': 'None', 'gateway_enabled': False, 'gateway_environment': 'Test',
     'checkout_cta': 'Continue to checkout', 'featured_collection': '', 'featured_products': [],
 }
@@ -293,7 +298,14 @@ def site_content(stage='live'):
 
 
 def money(cents, currency):
-    return '' if cents is None else f'{currency} {cents / 100:,.2f}'
+    return '' if cents is None else f'{currency} {Decimal(cents) / 100:,.2f}'
+
+
+def csv_cell(value):
+    if isinstance(value, str) and (value.startswith(('\t', '\r', '\n'))
+                                   or value.lstrip().startswith(('=', '+', '-', '@', '＝', '＋', '－', '＠'))):
+        return "'" + value
+    return value
 
 def parsed_price(name):
     text = field(name, 14)
@@ -451,10 +463,9 @@ def export_products():
         ORDER BY r.name,v.id
     """).fetchall()
     for row in rows:
-        values = list(row)
-        values[-2:] = [f'{value/100:.2f}' if value is not None else '' for value in values[-2:]]
-        writer.writerow(["'" + value if isinstance(value, str) and value.startswith(('=', '+', '-', '@', '\t', '\r')) else value
-                         for value in values])
+        values = [row[key] for key in row.keys()]
+        values[-2:] = [f'{Decimal(value)/100:.2f}' if value is not None else '' for value in values[-2:]]
+        writer.writerow(map(csv_cell, values))
     return current_app.response_class(output.getvalue(), mimetype='text/csv',
                                       headers={'Content-Disposition': 'attachment; filename=ayavi-inventory.csv'})
 
@@ -749,6 +760,8 @@ def parse_settings(scope, values):
         values['logo'] = image_id(field('logo', 80))
         values['favicon'] = image_id(field('favicon', 80))
         values['store_open'] = 'store_open' in request.form
+        if 'restock_policy' in request.form:
+            values['restock_enquiries'] = 'restock_enquiries' in request.form
     elif scope == 'instagram':
         handle = field('instagram', 30, True).lstrip('@')
         destination = web_url(field('instagram_destination', 300))
@@ -907,43 +920,67 @@ def public_information(policy=None):
     return render_template('cms-info.html', title=title, body=body)
 
 
-@studio.post('/enquire/<slug>')
+def enquiry_is_open(product, settings):
+    availability = product['availability']
+    return (settings['store_open'] and availability != 'Coming soon'
+            and (availability != 'Sold out' or settings['restock_enquiries']))
+
+
+@studio.route('/enquire/<slug>', methods=['GET', 'POST'])
 def prepare_enquiry(slug):
+    catalogue = current_app.extensions['ayavi_catalog_only']
+    if (request.method == 'POST') == catalogue:
+        abort(405)
     settings = site_content()
-    if not settings['store_open']:
-        abort(403)
     product = next((value for value in products().values() if value['slug'] == slug), None)
     if not product:
         abort(404)
-    current_app.extensions['ayavi_limit']('cms-enquiry', request.remote_addr, 30)
-    sku = request.form.get('sku', '')
+    if not enquiry_is_open(product, settings):
+        abort(403, 'Enquiries are not open for this piece.')
+    if not catalogue:
+        current_app.extensions['ayavi_limit']('cms-enquiry', request.remote_addr, 30)
+    fields = request.args if catalogue else request.form
+    sku = fields.get('sku', '')
     selected = next((variant for variant in product['variants'] if variant['sku'] == sku), None)
-    raw_quantity = request.form.get('quantity', '')
+    raw_quantity = fields.get('quantity', '')
     if not selected or raw_quantity not in ('1', '2', '3', '4', '5'):
         abort(400, 'Select a listed size and colour and a quantity from 1 to 5.')
     quantity = int(raw_quantity)
-    nonce = request.form.get('enquiry_nonce', '')
-    if not re.fullmatch(r'[A-Za-z0-9_-]{20,60}', nonce):
-        abort(400, 'Refresh the product page and try again.')
-    secret = current_app.secret_key
-    if not secret:
-        raise RuntimeError('Enquiries require the store signing key.')
-    signing_key = secret.encode() if isinstance(secret, str) else secret
-    reference = 'IG-' + hmac.new(signing_key, json.dumps(
-        [product['code'], sku, quantity, nonce]).encode(), hashlib.sha256).hexdigest()[:16].upper()
-    message = (
-        f"Hi {settings['brand']}! I’d like to enquire about this product.\n\n"
-        f"Product: {product['name']}\nProduct ID: {product['code']}\nSKU: {selected['sku']}\n"
-        f"Size: {selected['size']}\nColour: {selected['color']}\nQuantity: {quantity}\n"
-        f"Website enquiry: {reference}\n\nCould you confirm availability, price and delivery? Thank you!"
-    )
-    with connection():
-        connection().execute("""
-            INSERT INTO cms_enquiries(id,code,product_name,sku,size,color,quantity,message)
-            VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING
-        """, (reference, product['code'], product['name'], selected['sku'], selected['size'],
-              selected['color'], quantity, message))
-    return render_template('instagram-enquiry.html', product=product, message=message, reference=reference)
+    if product['availability'] == 'Available' and quantity > selected['stock']:
+        abort(400, 'That quantity isn’t available for this size and colour.')
+    reference = None
+    if not catalogue:
+        nonce = fields.get('enquiry_nonce', '')
+        if not re.fullmatch(r'[A-Za-z0-9_-]{20,60}', nonce):
+            abort(400, 'Refresh the product page and try again.')
+        signing_key = current_app.secret_key
+        if isinstance(signing_key, str):
+            signing_key = signing_key.encode()
+        reference = 'IG-' + hmac.new(signing_key, json.dumps(
+            [product['code'], sku, quantity, nonce]).encode(), hashlib.sha256).hexdigest()[:16].upper()
+    product_path = url_for('piece_page', slug=slug)
+    origin = current_app.extensions['ayavi_public_url'] or request.url_root.rstrip('/')
+    price = product['sale_cents'] if product['sale_cents'] is not None else product['price_cents']
+    message_lines = [f"Hello {settings['brand']},", '', f"Product: {product['name']}"]
+    if product['fabric']:
+        message_lines.append(f"Fabric: {product['fabric']}")
+    message_lines += [f"SKU: {selected['sku']}", f"Size: {selected['size']}", f"Colour: {selected['color']}",
+                      f"Quantity: {quantity}", f"Product link: {origin}{product_path}"]
+    if price is not None:
+        message_lines.append(f"Listed price per item: {money(price, settings['currency'])}")
+    if reference:
+        message_lines.append(f'Website enquiry: {reference}')
+    request_text = ('Could you let me know if this piece will be restocked?' if product['availability'] == 'Sold out'
+                    else 'Could you confirm availability, price and delivery?')
+    message = '\n'.join([*message_lines, '', request_text, 'Thank you.'])
+    if reference:
+        with connection():
+            connection().execute("""
+                INSERT INTO cms_enquiries(id,code,product_name,sku,size,color,quantity,message)
+                VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING
+            """, (reference, product['code'], product['name'], selected['sku'], selected['size'],
+                  selected['color'], quantity, message))
+    return render_template('instagram-enquiry.html', product=product, message=message, reference=reference, product_path=product_path)
 
 
 @studio.route('/admin/enquiries', methods=['GET', 'POST'])
@@ -953,14 +990,49 @@ def enquiries():
     if request.method == 'POST':
         status = request.form.get('status', '')
         reference = request.form.get('reference', '')
-        if status not in ENQUIRY_STATES:
+        notes = request.form.get('notes')
+        if status not in ENQUIRY_STATES or (notes is not None and len(notes) > 1500):
             abort(400)
         with db:
             if not db.execute('UPDATE cms_enquiries SET status=? WHERE id=?', (status, reference)).rowcount:
                 abort(404)
+            if notes is not None:
+                db.execute("""
+                    INSERT INTO cms_enquiry_notes(enquiry_id,notes) VALUES (?,?)
+                    ON CONFLICT(enquiry_id) DO UPDATE SET notes=excluded.notes, updated=CURRENT_TIMESTAMP
+                """, (reference, notes.strip()))
             audit('Updated enquiry status', reference + ' · ' + status)
         flash('Enquiry status updated.')
         return redirect(url_for('cms.enquiries'), code=303)
-    return cms_page('Instagram enquiries', 'enquiries',
-                    records=db.execute('SELECT * FROM cms_enquiries ORDER BY created DESC LIMIT 200').fetchall(),
-                    statuses=ENQUIRY_STATES)
+    query, status, records = enquiry_records(200)
+    return cms_page('Instagram enquiries', 'enquiries', records=records, statuses=ENQUIRY_STATES,
+                    enquiry_query=query, enquiry_status=status)
+
+
+def enquiry_records(limit):
+    query = request.args.get('q', '').strip()[:100]
+    status = request.args.get('status', '')
+    if status not in ENQUIRY_STATES:
+        status = ''
+    pattern = '%' + query.lower().replace('!', '!!').replace('%', '!%').replace('_', '!_') + '%'
+    records = connection().execute("""
+        SELECT e.*, COALESCE(n.notes, '') AS notes FROM cms_enquiries e
+        LEFT JOIN cms_enquiry_notes n ON n.enquiry_id=e.id
+        WHERE (?='' OR e.status=?) AND lower(e.id || ' ' || e.product_name || ' ' || e.sku) LIKE ? ESCAPE '!'
+        ORDER BY e.created DESC, e.id DESC LIMIT ?
+    """, (status, status, pattern, limit)).fetchall()
+    return query, status, records
+
+
+@studio.get('/admin/enquiries.csv')
+def export_enquiries():
+    studio_only()
+    _, _, records = enquiry_records(5000)
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(('Reference', 'Created (UTC)', 'Product', 'SKU', 'Size', 'Colour', 'Quantity', 'Source', 'Status', 'Internal notes'))
+    for record in records:
+        values = [record[key] for key in ('id', 'created', 'product_name', 'sku', 'size', 'color', 'quantity')]
+        writer.writerow(map(csv_cell, [*values, 'Website to Instagram', record['status'], record['notes']]))
+    return current_app.response_class(output.getvalue(), mimetype='text/csv',
+                                      headers={'Content-Disposition': 'attachment; filename=ayavi-enquiries.csv'})

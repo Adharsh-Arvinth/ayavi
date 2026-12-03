@@ -21,7 +21,9 @@
   {{ input('Business email','email',draft.email,'email') }}{{ input('Business phone','phone',draft.phone,'tel') }}{{ textarea('Business address','address',draft.address) }}
   {{ input('Additional social link label','social_label',draft.social_label) }}{{ input('Additional social URL','social_url',draft.social_url,'url') }}
   {{ input('Announcement','announcement',draft.announcement) }}{{ textarea('Footer text','footer',draft.footer) }}
-  <label class="cms-check"><input type="checkbox" name="store_open"{% if draft.store_open %} checked{% endif %}> Accept new Instagram enquiries</label></div></section>
+  <label class="cms-check"><input type="checkbox" name="store_open"{% if draft.store_open %} checked{% endif %}> Accept new enquiries</label>
+  <input type="hidden" name="restock_policy" value="1">
+  <label class="cms-check"><input type="checkbox" name="restock_enquiries"{% if draft.restock_enquiries %} checked{% endif %}> Allow enquiries about sold-out pieces</label></div></section>
   <section class="cms-panel"><h2>Website content and policies</h2><div class="cms-fields">
   {% for label,name in [('About page','about'),('Shipping information','shipping'),('Returns','returns'),('Privacy notice','privacy'),('Terms and conditions','terms')] %}{{ textarea(label,name,draft[name]) }}{% endfor %}</div></section>
   <section class="cms-panel"><h2>Search and sharing</h2><div class="cms-fields">

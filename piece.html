@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="{{ product.seo_description or product.description or store.seo_description }}">
 <title>{{ product.seo_title or (name ~ ' | ' ~ store.brand) }}</title>
-<link rel="stylesheet" href="/style.css?v=portrait-1">
-<script src="/photo-viewer.js?v=studio-2" defer></script>
+<link rel="stylesheet" href="{{ asset_url('style.css') }}">
+<script src="{{ asset_url('photo-viewer.js') }}" defer></script>
 {% if public_url and not preview and images %}
 <link rel="canonical" href="{{ public_url }}{{ url_for('piece_page', slug=product.slug) }}">
 <meta property="og:type" content="product"><meta property="og:title" content="{{ product.seo_title or (name ~ ' | ' ~ store.brand) }}">
@@ -26,7 +26,10 @@
       <div class="piece-scene">
         <span class="piece-backing" aria-hidden="true"></span>
         <a class="piece-hero-photo portrait-preview" data-photo-index="0" href="/{{ images[0][0].lstrip('/') }}" aria-label="Open {{ name }} photos">
-          <span class="portrait-frame"><img class="piece-cover" {% if product.original_primary %}srcset="/assets/catalog/{{ code }}-01-480.webp 480w, /assets/catalog/{{ code }}-01-800.webp 800w" sizes="(max-width:650px) 90vw, 46vw"{% endif %} src="/{{ images[0][0].lstrip('/') }}" width="{{ images[0][1] }}" height="{{ images[0][2] }}" alt="{{ name }} · {{ fabric }}" fetchpriority="high"></span>
+          <span class="portrait-frame"><picture>
+            {% if product.original_primary %}<source type="image/avif" srcset="/assets/catalog/{{ code }}-01-480.avif 480w, /assets/catalog/{{ code }}-01-800.avif 800w" sizes="(max-width:650px) 90vw, 46vw">{% endif %}
+            <img class="piece-cover" {% if product.original_primary %}srcset="/assets/catalog/{{ code }}-01-480.webp 480w, /assets/catalog/{{ code }}-01-800.webp 800w" sizes="(max-width:650px) 90vw, 46vw"{% endif %} src="/{{ images[0][0].lstrip('/') }}" width="{{ images[0][1] }}" height="{{ images[0][2] }}" alt="{{ name }} · {{ fabric }}" fetchpriority="high">
+          </picture></span>
           <span class="piece-photo-count">{{ images|length }} photos <span aria-hidden="true">↗</span></span>
         </a>
       </div>
@@ -37,24 +40,26 @@
       <h1 id="piece-title">{{ name }}</h1>
       <p>{{ product.description }}</p>
       <p class="piece-color"><span class="swatch swatch-{{ product.color|lower }}" aria-hidden="true"></span>{{ product.color }}</p>
-      <p class="stock-note">{{ product.availability }}{% if product.availability=='Sold out' and not catalog_only %} · Ask about a restock{% endif %}</p>
+      <p class="stock-note">{{ 'In stock' if product.availability == 'Available' else product.availability }}</p>
       {% if product.price_cents is not none %}<p class="piece-price">{% if product.sale_cents is not none %}<s>{{ money(product.price_cents,store.currency) }}</s> {{ money(product.sale_cents,store.currency) }}{% else %}{{ money(product.price_cents,store.currency) }}{% endif %}</p>{% endif %}
-      {% if catalog_only %}<p>Online ordering is currently unavailable.</p>
-      {% elif not preview and store.store_open %}
-      <a class="button piece-order-link" href="{{ url_for('order_page', design=code) }}">{{ 'Request a restock' if product.availability == 'Sold out' else 'Request this piece' }} <span aria-hidden="true">↘</span></a>
-      <details class="piece-instagram"><summary>Prefer to enquire on Instagram?</summary>
-      <form method="post" action="{{ url_for('cms.prepare_enquiry',slug=product.slug) }}" class="piece-request">
+      {% if product.availability == 'Made to order' and store.shipping %}<p>{{ store.shipping }}</p>{% endif %}
+      {% set choices = product.variants|selectattr('stock', 'gt', 0)|list if product.availability == 'Available' else product.variants %}
+      {% if not preview and can_enquire and choices %}
+      <form method="{{ 'get' if catalog_only else 'post' }}" action="{{ url_for('cms.prepare_enquiry',slug=product.slug) }}" class="piece-request">
+        {% if not catalog_only %}
         <input type="hidden" name="csrf" value="{{ csrf }}">
         <input type="hidden" name="enquiry_nonce" value="{{ enquiry_nonce }}">
+        {% endif %}
+        {% if product.availability == 'Sold out' %}<p>Ask the studio whether this piece will be restocked.</p>{% endif %}
         <div class="enquiry-options">
-          <label for="piece-variant">Size and colour<select id="piece-variant" name="sku" required><option value="">Choose a variant</option>{% for variant in product.variants %}
-          <option value="{{ variant.sku }}">{{ variant.size }} · {{ variant.color }}{% if variant.stock == 0 %} · Ask about availability{% elif product.availability=='Available' %} · In stock{% endif %}</option>{% endfor %}</select></label>
+          <label for="piece-variant">Size and colour<select id="piece-variant" name="sku" required><option value="">Choose a size and colour</option>{% for variant in choices %}
+          <option value="{{ variant.sku }}" data-max-quantity="{{ [variant.stock, 5]|min if product.availability == 'Available' else 5 }}">{{ variant.size }} · {{ variant.color }}</option>{% endfor %}</select></label>
           <label for="piece-quantity">Qty<select id="piece-quantity" name="quantity">{% for i in range(1,6) %}<option>{{ i }}</option>{% endfor %}</select></label>
         </div>
         <button class="button" type="submit">Enquire on Instagram <span aria-hidden="true">↗</span></button>
       </form>
-      </details>
-      {% elif not preview %}<p>The studio is currently closed to new enquiries.</p>{% endif %}
+      {% if not catalog_only %}<p><a class="text-link" href="{{ url_for('order_page', design=code) }}">{{ 'Request a restock' if product.availability == 'Sold out' else 'Request this piece' }} on AYAVI</a></p>{% endif %}
+      {% elif not preview and product.availability != 'Coming soon' %}<p>Enquiries are currently unavailable for this piece.</p>{% endif %}
       {% if not preview and not catalog_only %}<form method="post" action="{{ url_for('toggle_saved',code=code) }}" class="piece-save">
         <input type="hidden" name="csrf" value="{{ csrf }}">
         <button class="text-button" type="submit" aria-pressed="{{ 'true' if saved else 'false' }}">{{ 'Remove from saved designs' if saved else 'Save this design' }}</button>
@@ -72,7 +77,9 @@
     <div class="piece-gallery">
       {% for image in images[1:] %}
       <a class="piece-gallery-photo portrait-preview" href="/{{ image[0].lstrip('/') }}" data-photo-index="{{ loop.index }}" aria-label="Open {{ name }} photo {{ loop.index + 1 }}">
-        <span class="portrait-frame"><img src="/{{ image[0].lstrip('/') }}" width="{{ image[1] }}" height="{{ image[2] }}" alt="{{ image[3] if image|length > 3 else name ~ ' · photo ' ~ (loop.index + 1) }}" loading="lazy"></span>
+        {% set original = image[0].startswith('/assets/instagram/') and image[0].endswith('.webp') and image[1] > 480 %}
+        {% set thumbnail = '/assets/catalog/thumbnails/' ~ image[0].rsplit('/',1)[-1] if original else image[0] %}
+        <span class="portrait-frame"><img src="{{ thumbnail }}"{% if original %} srcset="{{ thumbnail }} 480w, {{ image[0] }} {{ image[1] }}w" sizes="(max-width:650px) 45vw, 30vw"{% endif %} width="{{ image[1] }}" height="{{ image[2] }}" alt="{{ image[3] if image|length > 3 else name ~ ' · photo ' ~ (loop.index + 1) }}" loading="lazy" decoding="async"></span>
       </a>
       {% endfor %}
     </div>

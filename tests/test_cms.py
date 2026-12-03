@@ -105,6 +105,14 @@ class StudioTests(unittest.TestCase):
         self.assertIn(b'2,100.00', published.data)
         self.assertIn(second.encode(), published.data)
         self.assertIn(b'Atlas set', self.get(self.guest, '/shop?collection=festive&size=M').data)
+        self.assertIn(b'Atlas set', self.get(self.guest, '/shop?availability=Available&max_price=2100').data)
+        self.assertNotIn(b'class="catalog-card"', self.get(self.guest, '/shop?availability=Available&max_price=2099.99').data)
+        nonce = self.token_value(published, 'enquiry_nonce')
+        payload = {'sku': 'ATLAS-M', 'quantity': '4', 'enquiry_nonce': nonce}
+        self.assertEqual(self.post(self.guest, '/enquire/test-atlas', payload, '/pieces/test-atlas').status_code, 400)
+        offer = self.post(self.guest, '/enquire/test-atlas', {**payload, 'quantity': '3'}, '/pieces/test-atlas')
+        self.assertIn(b'Listed price per item: INR 2,100.00', offer.data)
+        self.assertIn(b'Product link: https://ayavi.example/pieces/test-atlas', offer.data)
         self.assertEqual(self.get(self.guest, '/catalog-media/' + first).status_code, 200)
         updated = self.product([first, second], name='Atlas evening', price='3200', variant_stock='17')
         self.assertEqual(self.post(self.admin, editor, updated).status_code, 303)
@@ -187,6 +195,59 @@ class StudioTests(unittest.TestCase):
         deleted = self.post(self.admin, '/admin/media/' + item + '/delete', {'confirm': 'yes'}, '/admin/media')
         self.assertEqual(deleted.status_code, 303)
         self.assertEqual(self.get(self.admin, '/catalog-media/' + item).status_code, 404)
+
+    def token_value(self, response, name):
+        return re.search(rb'name="' + name.encode() + rb'" value="([^\"]+)"', response.data)[1].decode()
+
+    def test_catalogue_enquiry_prepares_message_without_writing(self):
+        with patch.object(server, 'CATALOG_ONLY', True), patch.dict(self.app.extensions, ayavi_catalog_only=True):
+            page = self.get(self.guest, '/pieces/vellai-pura')
+            self.assertIn(b'method="get" action="/enquire/vellai-pura"', page.data)
+            self.assertNotIn(b'name="csrf"', page.data)
+            self.assertEqual(self.get(self.guest, '/profile').status_code, 404)
+            incoming = '/enquire/vellai-pura?sku=VELLAI-PURA-M&quantity=2'
+            prepared = self.get(self.guest, incoming)
+            self.assertEqual(prepared.status_code, 200)
+            self.assertIn(b'This catalogue does not store enquiries', prepared.data)
+            self.assertIn(b'Quantity: 2', prepared.data)
+            self.assertNotIn(b'Website enquiry: IG-', prepared.data)
+            self.assertEqual(self.get(self.guest, incoming.replace('PURA-M', 'PURA-Z')).status_code, 400)
+            self.assertEqual(self.guest.post(incoming, base_url=self.base).status_code, 404)
+        with self.app.app_context():
+            self.assertEqual(server.db().execute('SELECT count(*) FROM cms_enquiries').fetchone()[0], 0)
+
+    def test_enquiry_notes_search_export_and_cache_boundaries(self):
+        page = self.get(self.guest, '/pieces/vellai-pura')
+        response = self.post(self.guest, '/enquire/vellai-pura', {
+            'sku': 'VELLAI-PURA-M', 'quantity': '1', 'enquiry_nonce': self.token_value(page, 'enquiry_nonce'),
+        }, '/pieces/vellai-pura')
+        reference = re.search(rb'IG-[A-F0-9]{16}', response.data)[0].decode()
+        self.assertEqual(self.post(self.admin, '/admin/enquiries', {'reference': reference, 'status': 'Contacted',
+                         'notes': '=1+1 private note'}).status_code, 303)
+        path = '?q=VELLAI-PURA&status=Contacted'
+        listing = self.get(self.admin, '/admin/enquiries' + path)
+        self.assertIn(b'private note', listing.data)
+        self.assertEqual(listing.headers['Cache-Control'], 'no-store')
+        self.assertNotIn(reference.encode(), self.get(self.admin, '/admin/enquiries?status=New').data)
+        export = self.get(self.admin, '/admin/enquiries.csv' + path)
+        self.assertIn(b"'=1+1 private note", export.data)
+        self.assertIn(b'Website to Instagram', export.data)
+        self.assertEqual(self.get(self.guest, '/admin/enquiries.csv').status_code, 404)
+        self.assertNotIn(b'private note', self.get(self.guest, '/pieces/vellai-pura').data)
+        with self.get(self.admin, '/style.css') as stylesheet:
+            self.assertIn('public, max-age=', stylesheet.headers['Cache-Control'])
+            self.assertNotIn('Set-Cookie', stylesheet.headers)
+            self.assertNotIn('Cookie', stylesheet.vary)
+
+    def test_owner_can_close_restock_enquiries(self):
+        guest_page = self.get(self.guest, '/pieces/vellai-pura')
+        enquiry_form = {'sku': 'VELLAI-PURA-M', 'quantity': '1',
+                        'enquiry_nonce': self.token_value(guest_page, 'enquiry_nonce')}
+        changes = {'scope': 'brand', 'brand': 'AYAVI', 'store_open': 'yes', 'restock_policy': '1'}
+        self.assertEqual(self.post(self.admin, '/admin/settings', changes).status_code, 303)
+        self.assertEqual(self.post(self.admin, '/admin/content', {'scope': 'publish'}).status_code, 303)
+        self.assertNotIn(b'Enquire on Instagram', self.get(self.guest, '/pieces/vellai-pura').data)
+        self.assertEqual(self.post(self.guest, '/enquire/vellai-pura', enquiry_form, '/pieces/vellai-pura').status_code, 403)
 
 
 if __name__ == '__main__':

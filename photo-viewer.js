@@ -1,3 +1,15 @@
+const enquiryVariant = document.querySelector('#piece-variant');
+if (enquiryVariant) {
+  const quantity = document.querySelector('#piece-quantity');
+  const updateQuantity = () => {
+    const maximum = Number(enquiryVariant.selectedOptions[0].dataset.maxQuantity || 5);
+    if (Number(quantity.value) > maximum) quantity.value = String(maximum);
+    for (const option of quantity.options) option.disabled = Number(option.value) > maximum;
+  };
+  enquiryVariant.addEventListener('change', updateQuantity);
+  updateQuantity();
+}
+
 (() => {
   const dialog = document.querySelector('.photo-dialog');
   if (!dialog || typeof dialog.showModal !== 'function') return;

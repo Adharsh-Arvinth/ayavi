@@ -68,7 +68,6 @@ if (screenshots) mkdirSync(screenshots, { recursive: true });
     await owner.getByText('Product updated.', { exact: true }).waitFor();
     await visitor.goto(origin + '/pieces/browser-verification');
     assert.ok(await visitor.getByRole('link', { name: 'Request this piece' }).isVisible());
-    await visitor.getByText('Prefer to enquire on Instagram?', { exact: true }).click();
     await visitor.locator('#piece-variant').selectOption('BROWSER-01');
     await visitor.locator('#piece-quantity').selectOption('2');
     await visitor.getByRole('button', { name: 'Enquire on Instagram' }).click();
@@ -81,9 +80,11 @@ if (screenshots) mkdirSync(screenshots, { recursive: true });
     await owner.getByRole('heading', { name: 'Browser verification set' }).waitFor();
     const record = owner.locator('.cms-enquiry').filter({ hasText: 'Browser verification set' });
     await record.locator('select[name=status]').selectOption('Contacted');
-    await record.getByRole('button', { name: 'Save status' }).click();
+    await record.getByLabel('Internal notes').fill('Requested fitting details');
+    await record.getByRole('button', { name: 'Save enquiry' }).click();
     await owner.reload();
     assert.equal(await record.locator('select[name=status]').inputValue(), 'Contacted');
+    assert.equal(await record.getByLabel('Internal notes').inputValue(), 'Requested fitting details');
     for (const route of ['/admin', '/admin/products', '/admin/content', '/admin/navigation', '/admin/collections',
       '/admin/settings', '/admin/payments', '/admin/media', '/admin/inventory', '/admin/enquiries']) {
       assert.equal((await owner.goto(origin + route)).status(), 200, route);
