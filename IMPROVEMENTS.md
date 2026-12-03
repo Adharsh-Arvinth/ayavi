@@ -13,12 +13,12 @@ The starting revision was `9a2055f` on the local commercial-review branch. It al
 | 0 · Audit | Verified | Baseline tests, route captures, network and lab metrics |
 | 1 · Conversion | Verified | Restock consent and deduplication, size/price guidance, request links |
 | 2 · Design system | Implemented | AYAVI tokens and reference principles |
-| 3 · Storefront | Implemented | Gallery, layout, discovery, motion, no-script fallback |
+| 3 · Storefront | Verified with scope deferred | Layout, discovery, motion and native fallback. The separate gallery pass is deferred. |
 | 4 · Studio | Verified | Owner editing and publishing on isolated data |
 | 5 · Performance | Implemented | Validated caching and cache isolation, local metrics |
 | 6 · SEO | Verified locally | Explicit opt-in, accurate structured data and indexable sitemap |
-| 7 · Accessibility | Pending | Representative widths, focus, axe and reduced motion |
-| 8 · Security and QA | Pending | Authorization, CSRF, checkout regression, database compatibility |
+| 7 · Accessibility | Verified in Chromium | Representative widths, focus, axe and reduced motion |
+| 8 · Security and QA | Verified locally | Authorization, CSRF, checkout regression, database compatibility |
 | 9 · Visual and lab review | Pending | Before/after screenshots and measurements |
 | 10 · Packaging | Pending | Owner guide, deployment guide, validated archive and local Git log |
 
@@ -73,3 +73,13 @@ Validated SHA-256 content versions receive immutable cache headers. Unversioned 
 ### Phase 6 · Search visibility
 
 Separated canonical origin from approval to index. The demonstration still uses noindex. A production-equivalent local test verified collection pages, private exclusions, the sitemap, multi-image Product JSON-LD, and offers only for configured prices with a supported availability mapping. The published sitemap uses real collection and policy URLs. Unit tests passed. Live indexing was outside this pass.
+
+### Phase 7 · Responsive and accessibility checks
+
+Chromium checked 11 public views across 320, 360, 390, 430, 768, 1024, 1280, 1440 and 1920 px for horizontal overflow. All 99 checks passed. Axe reported two serious target-size findings in the initial campaign, both on the Studio media disclosure. After increasing the control size, axe reported zero violations across 22 public and 10 Studio views at 390 and 1440 px. Chromium interaction checks covered mobile menu dismissal, size-guide keyboard focus and Escape, reduced motion and native photo links. With JavaScript disabled, search filters, lookbook, photo links, size guidance and Instagram message preparation remained accessible. This evidence does not establish full WCAG conformance.
+
+### Phase 8 · Security and database verification
+
+All 18 Python unit tests passed in 2.086 seconds on Python 3.12. Python compilation, JavaScript syntax and Git whitespace checks passed. Both existing Playwright Chromium suites passed, including customer journeys, role restrictions, draft privacy, product and media publishing, and enquiry updates. The loopback PostgreSQL test upgraded an existing synthetic database, preserved its prior enquiry count, rejected unauthenticated Studio access, and deduplicated product restock interest. The SQLite suites independently exercised CSRF, order states, uploads, session isolation and cache restrictions.
+
+Firefox failed at launch with a browser profile error. WebKit and physical Android and iOS devices were unavailable. The live GET-only checks are evidence of route availability only. No live forms or messages were submitted. Local media persistence does not verify permissions or durability on the intended production storage and database.

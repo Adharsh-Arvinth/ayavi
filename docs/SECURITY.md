@@ -9,6 +9,9 @@
 - Image uploads require studio access and validated JPEG, PNG or WebP. Uploaded bytes are decoded under size and pixel limits, re-encoded to WebP, and exposed through generated image IDs.
 - Security headers restrict scripts and object embedding, block MIME sniffing and cross-origin framing, and prevent client caching of personalized form and account responses. Private preview content is excluded from indexing.
 - Rate limits apply to authentication, signup, checkout, tracking, support and photo uploads. A public deployment must define reliable client IP forwarding or enforce per-client limits at the trusted edge.
+- Product-specific restock interest requires the existing CSRF session, explicit per-piece consent, a valid email, and a published sold-out design accepting enquiries. Email and product form a unique database key. Restock contact data is separate from the marketing list and is visible in the authorized Studio inbox.
+- Public asset responses use a verified content version for immutable caching. Personalized catalogue, account, bag and Studio HTML retain private cache rules. A catalogue-only homepage may be shared for a short period when there is no request cookie or response session change.
+- Publication and migration work was exercised against a loopback PostgreSQL fixture. Production customer data was outside the test scope.
 
 ## Release gaps
 

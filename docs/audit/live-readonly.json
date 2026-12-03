@@ -1,0 +1,142 @@
+[
+  {
+    "path": "/",
+    "final_path": "/",
+    "status": 200,
+    "cache": "no-cache",
+    "robots": null,
+    "canonical": true,
+    "secure_cookie": false,
+    "matches_Kota_search": null
+  },
+  {
+    "path": "/shop",
+    "final_path": "/shop",
+    "status": 200,
+    "cache": "no-store",
+    "robots": null,
+    "canonical": true,
+    "secure_cookie": true,
+    "matches_Kota_search": null
+  },
+  {
+    "path": "/shop?q=Kota",
+    "final_path": "/shop?q=Kota",
+    "status": 200,
+    "cache": "no-store",
+    "robots": null,
+    "canonical": true,
+    "secure_cookie": true,
+    "matches_Kota_search": true
+  },
+  {
+    "path": "/pieces/vellai-pura",
+    "final_path": "/pieces/vellai-pura",
+    "status": 200,
+    "cache": "no-store",
+    "robots": null,
+    "canonical": true,
+    "secure_cookie": true,
+    "matches_Kota_search": null
+  },
+  {
+    "path": "/about",
+    "final_path": "/about",
+    "status": 200,
+    "cache": "no-store",
+    "robots": "noindex, nofollow",
+    "canonical": false,
+    "secure_cookie": true,
+    "matches_Kota_search": null
+  },
+  {
+    "path": "/support",
+    "final_path": "/support",
+    "status": 200,
+    "cache": "no-store",
+    "robots": "noindex, nofollow",
+    "canonical": false,
+    "secure_cookie": true,
+    "matches_Kota_search": null
+  },
+  {
+    "path": "/order.html",
+    "final_path": "/order.html",
+    "status": 200,
+    "cache": "no-store",
+    "robots": "noindex, nofollow",
+    "canonical": false,
+    "secure_cookie": true,
+    "matches_Kota_search": null
+  },
+  {
+    "path": "/saved",
+    "final_path": "/saved",
+    "status": 200,
+    "cache": "no-store",
+    "robots": "noindex, nofollow",
+    "canonical": false,
+    "secure_cookie": true,
+    "matches_Kota_search": null
+  },
+  {
+    "path": "/bag",
+    "final_path": "/bag",
+    "status": 200,
+    "cache": "no-store",
+    "robots": "noindex, nofollow",
+    "canonical": false,
+    "secure_cookie": true,
+    "matches_Kota_search": null
+  },
+  {
+    "path": "/profile",
+    "final_path": "/sign-in",
+    "status": 200,
+    "cache": "no-store",
+    "robots": "noindex, nofollow",
+    "canonical": false,
+    "secure_cookie": true,
+    "matches_Kota_search": null
+  },
+  {
+    "path": "/admin",
+    "final_path": "/studio-admin/sign-in",
+    "status": 200,
+    "cache": "no-store",
+    "robots": "noindex, nofollow",
+    "canonical": false,
+    "secure_cookie": true,
+    "matches_Kota_search": null
+  },
+  {
+    "path": "/style.css",
+    "final_path": "/style.css",
+    "status": 200,
+    "cache": "no-store",
+    "robots": "noindex, nofollow",
+    "canonical": false,
+    "secure_cookie": false,
+    "matches_Kota_search": null
+  },
+  {
+    "path": "/robots.txt",
+    "final_path": "/robots.txt",
+    "status": 200,
+    "cache": "no-store",
+    "robots": null,
+    "canonical": false,
+    "secure_cookie": false,
+    "matches_Kota_search": null
+  },
+  {
+    "path": "/sitemap.xml",
+    "final_path": "/sitemap.xml",
+    "status": 200,
+    "cache": "no-store",
+    "robots": null,
+    "canonical": false,
+    "secure_cookie": false,
+    "matches_Kota_search": null
+  }
+]
