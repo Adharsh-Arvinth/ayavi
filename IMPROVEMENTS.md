@@ -1,0 +1,43 @@
+# AYAVI storefront and commercial release
+
+## Executive summary and baseline
+
+The starting revision was `9a2055f` on the local commercial-review branch. It already contained Flask and Jinja, PostgreSQL with a SQLite fallback, the Studio draft/publish workflow, account and order controls, guest Instagram enquiries, reduced-motion campaign controls, product AVIF covers, and responsive gallery previews. The original three designs remain sold out. Missing prices and marketing content require owner input.
+
+`docs/SECURITY.md` and `docs/DEPLOYMENT.md` describe the security controls and hosting boundary. Development uses fresh local test data or the local synthetic PostgreSQL service. Live AYAVI routes are read-only audit inputs. This branch is local.
+
+## Phase checklist
+
+| Phase | Status | Acceptance checks |
+| --- | --- | --- |
+| 0 · Audit | Verified | Baseline tests, route captures, network and lab metrics |
+| 1 · Conversion | Pending | Restock consent and deduplication, size/price guidance, request links |
+| 2 · Design system | Pending | AYAVI tokens and reference principles |
+| 3 · Storefront | Pending | Gallery, layout, discovery, motion, no-script fallback |
+| 4 · Studio | Pending | Owner editing and publishing on isolated data |
+| 5 · Performance | Pending | Validated caching and cache isolation, local metrics |
+| 6 · SEO | Pending | Explicit opt-in, accurate structured data and indexable sitemap |
+| 7 · Accessibility | Pending | Representative widths, focus, axe and reduced motion |
+| 8 · Security and QA | Pending | Authorization, CSRF, checkout regression, database compatibility |
+| 9 · Visual and lab review | Pending | Before/after screenshots and measurements |
+| 10 · Packaging | Pending | Owner guide, deployment guide, validated archive and local Git log |
+
+## Decisions needed
+
+- Approve production indexing, commercial hosting, domain and ownership arrangements, and any future payment mode.
+- Approve when sold-out designs can accept custom or restock requests. Select any email delivery provider and define data retention and deletion procedures.
+
+## Content needed
+
+- Approved prices and sale prices, availability and stock, dispatch timing, size chart and garment measurements, product descriptions, textile and care details.
+- Approved About, founder and team information, campaign photography, contact email or WhatsApp, shipping and exchange terms, returns, privacy and legal disclosures.
+
+## Operational release gates
+
+Verify commercial hosting eligibility, a backup and restore rehearsal, account recovery, owner MFA, and approved data and privacy policies before a commercial launch. The local demonstration uses synthetic data. Payments remain inactive.
+
+## Phase log
+
+### Phase 0 · Baseline
+
+Python 3.12 ran all 16 unittest cases in 1.660 seconds with no failures or skips. Python compilation and JavaScript syntax checks passed. Chromium ran the two existing browser suites on isolated SQLite stores. The audit captured 24 public routes or redirects and 10 authenticated Studio views at 390 and 1440 px. `docs/audit/before-metrics.json` contains response, resource and rendering measurements. Guest `/profile` shows the sign-in destination. The baseline archive used commit `9a2055f`; application changes were not included in these captures.
