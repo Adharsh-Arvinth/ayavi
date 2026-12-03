@@ -25,9 +25,8 @@ const routes = ['/', '/shop', '/pieces/vellai-pura', '/order.html', '/about', '/
       }
       if (width === 390) {
         await page.goto(origin + '/');
-        const next = page.getByRole('button', { name: 'Next campaign photograph' });
-        await next.click();
-        await page.waitForFunction(() => document.querySelector('.campaign-position').textContent === '2 / 3');
+        assert.equal(await page.locator('.campaign-frame:visible').count(), 1);
+        assert.equal(await page.getByRole('button', { name: 'Pause campaign photographs' }).count(), 0);
         await page.getByRole('link', { name: 'Chanderi', exact: true }).click();
         await page.waitForURL('**/#fabric-chanderi');
         await page.getByRole('link', { name: 'Explore Chanderi', exact: true }).click();

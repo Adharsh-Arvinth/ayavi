@@ -465,7 +465,7 @@ body:has(.piece-page) #viewer-photo{height:min(72dvh,760px)}
 .site-footer nav{display:flex;order:initial;gap:0 24px}
 .site-footer a{min-height:44px;display:inline-flex;align-items:center}
 .site-footer nav a,.footer-instagram{font-size:14px}
-.site-footer a:focus-visible,.campaign-home :is(.campaign-hero,.fabric-editorial,.campaign-enquiry) a:focus-visible,.campaign-controls button:focus-visible{outline-color:var(--gold)}
+.site-footer a:focus-visible,.campaign-home :is(.campaign-hero,.fabric-editorial,.campaign-enquiry) a:focus-visible,.campaign-toggle:focus-visible{outline-color:var(--gold)}
 .footer-note{grid-column:1/-1;color:inherit}
 @media(max-width:900px){.footer-inner{width:calc(100% - 56px)}}
 @media(max-width:800px){
@@ -489,17 +489,27 @@ body:has(.piece-page) #viewer-photo{height:min(72dvh,760px)}
 .campaign-intro p,.campaign-story p,.campaign-enquiry p{font-size:clamp(16px,1.5vw,19px);line-height:1.58;max-width:40ch}
 .campaign-cta{background:var(--accent);color:var(--ink);margin-top:25px}
 .campaign-cta:is(:hover,:active){background:#e2b368}
-.campaign-media{position:relative;min-width:0;overflow:hidden;min-height:clamp(460px,69vw,770px);background:var(--paper);border-inline-start:1px solid #a6864c}
-.campaign-frame{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr)}
-.campaign-media-captioned .campaign-frame{grid-template-rows:minmax(0,1fr) 55px}
+.campaign-media{position:relative;min-width:0;min-height:clamp(460px,69vw,770px);overflow:hidden;background:var(--campaign)}
+.campaign-frame{position:absolute;inset:0;margin:0}
+.campaign-frame.campaign-entering{z-index:1}
 .campaign-frame picture,.campaign-frame img{display:block;width:100%;height:100%}
-.campaign-frame img{object-fit:cover;object-position:center 31%}
-.campaign-frame figcaption{display:flex;align-items:center;border-top:1px solid #b59a68;padding:0 0 0 clamp(16px,2.5vw,34px);margin:0;color:var(--ink);font:400 23px/1 var(--serif)}
-.campaign-controls{position:absolute;right:clamp(8px,2vw,24px);bottom:5px;display:flex;align-items:center;gap:2px;background:var(--paper);color:var(--ink)}
-.campaign-controls[hidden],.campaign-frame[hidden]{display:none}
-.campaign-controls button{border:1px solid transparent;background:none;color:inherit;min-width:44px;min-height:44px}
-.campaign-controls button:hover{background:#e8dfc4;border-color:#c5ac7a}
-.campaign-position{font-size:14px;white-space:nowrap;padding-inline:4px;font-variant-numeric:tabular-nums}
+.campaign-frame img{object-fit:cover;object-position:var(--focal,center 34%)}
+@media(min-width:651px){
+ .campaign-frame[data-desktop-focal=top]{--focal:center top}
+ .campaign-frame[data-desktop-focal=upper]{--focal:center 24%}
+ .campaign-frame[data-desktop-focal=center]{--focal:center}
+ .campaign-frame[data-desktop-focal=lower]{--focal:center 73%}
+ .campaign-frame[data-desktop-focal=left]{--focal:left center}
+ .campaign-frame[data-desktop-focal=right]{--focal:right center}
+}
+.campaign-caption{position:absolute;inset:auto 0 0 auto;isolation:isolate;width:min(100%,360px);margin:0;padding:32px 74px 20px 28px;color:#fff7e7;text-align:right;font:clamp(23px,2.2vw,32px)/1.1 'Instrument Serif',Georgia,serif;pointer-events:none;overflow-wrap:anywhere}
+.campaign-caption::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 73% 105%,rgba(20,24,17,.94),rgba(20,24,17,.72) 51%,transparent 85%)}
+.campaign-editor-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:12px}
+.campaign-toggle{position:absolute;right:18px;bottom:18px;z-index:2;display:grid;place-items:center;width:44px;height:44px;padding:0;color:var(--ink);background:var(--paper);border:1px solid var(--line);font-size:17px;line-height:1;transition:background-color var(--motion-control) var(--ease-settle)}
+.campaign-toggle:is(:hover,:focus-visible){background:var(--paper-touch)}
+.campaign-toggle-icon{width:11px;height:13px;border-inline:3px solid currentColor}
+.campaign-toggle[data-paused] .campaign-toggle-icon{width:0;height:0;border:0;border-block:7px solid transparent;border-inline-start:10px solid currentColor}
+.campaign-toggle[hidden],.campaign-frame[hidden]{display:none}
 .campaign-text-only{display:block}
 .campaign-text-only .campaign-intro h1{max-width:14ch}
 .campaign-section{width:min(calc(100% - clamp(36px,9vw,150px)),var(--page-width));margin-inline:auto;padding-block:clamp(42px,7vw,102px)}
@@ -558,7 +568,13 @@ body:has(.piece-page) #viewer-photo{height:min(72dvh,760px)}
 @media(max-width:650px){
   .campaign-hero{display:flex;flex-direction:column}
   .campaign-media{order:-1;min-height:0;aspect-ratio:.84}
-  .campaign-frame img{object-position:center 29%}
+  .campaign-frame{--focal:center 29%}
+  .campaign-frame[data-mobile-focal=top]{--focal:center top}
+  .campaign-frame[data-mobile-focal=upper]{--focal:center 22%}
+  .campaign-frame[data-mobile-focal=center]{--focal:center}
+  .campaign-frame[data-mobile-focal=lower]{--focal:center 73%}
+  .campaign-frame[data-mobile-focal=left]{--focal:left center}
+  .campaign-frame[data-mobile-focal=right]{--focal:right center}
   .campaign-intro{padding:30px 18px 38px;align-self:start}
   .campaign-intro h1{max-width:none;font-size:clamp(62px,14vw,91px);margin-bottom:13px}
   .campaign-intro .button{margin-top:18px}
@@ -631,7 +647,7 @@ body:has(.piece-page) #viewer-photo{height:min(72dvh,760px)}
 
 /* Textile-edged interaction cues */
 :root{--edge-marigold:#987537;--paper-touch:#eae0c5}
-.campaign-controls button:focus-visible{outline-color:var(--focus-ring)}
+.campaign-toggle:focus-visible{outline-color:var(--focus-ring)}
 .campaign-intro h1::after{content:"";display:block;width:clamp(38px,7vw,88px);height:4px;margin-top:clamp(15px,2.2vw,32px);border-block:1px solid var(--gold)}
 .order-pieces li>a:first-child:is(:hover,:focus-visible){border-color:var(--edge-marigold);background:var(--paper-touch)}
 .save-button:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
@@ -639,7 +655,7 @@ body:has(.piece-page) #viewer-photo{height:min(72dvh,760px)}
 .catalog-card:focus-within .catalog-caption :is(h2,h3) a,.catalog-caption :is(h2,h3) a:hover{text-decoration-color:var(--edge-marigold)}
 .catalog-views,.piece-slide{position:relative}
 @media(prefers-reduced-motion:no-preference){
- .button,.save-button,.catalog-view-toggle,.shop-chips a,.order-pieces li>a:first-child,.piece-gallery-tools button,.piece-thumbnails button,.campaign-controls button,.cms-secondary,.cms-icon{transition:background-color var(--motion-control) var(--ease-settle),border-color var(--motion-control) var(--ease-settle),color var(--motion-control) var(--ease-settle)}
+ .button,.save-button,.catalog-view-toggle,.shop-chips a,.order-pieces li>a:first-child,.piece-gallery-tools button,.piece-thumbnails button,.campaign-toggle,.cms-secondary,.cms-icon{transition:background-color var(--motion-control) var(--ease-settle),border-color var(--motion-control) var(--ease-settle),color var(--motion-control) var(--ease-settle)}
  :is(.masthead-shell a,.site-footer a,.text-link,.catalog-caption h2 a,.catalog-caption h3 a){transition:color var(--motion-control) var(--ease-settle),text-decoration-color var(--motion-control) var(--ease-settle)}
 }
 @media(max-width:650px){.campaign-media{border-inline-start:0}}

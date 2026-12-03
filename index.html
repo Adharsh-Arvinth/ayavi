@@ -2,7 +2,7 @@
 {% from 'seo.html' import social %}
 {% from 'responsive-photo.html' import photograph, candidates with context %}
 {% set hero = store.sections|selectattr('key','equalto','hero')|first %}
-{% set hero_photo = hero.image or (campaign[0][1] if campaign else none) %}
+{% set hero_photo = campaign[0].image if campaign else none %}
 {% set hero_asset = gallery_variants.get(hero_photo[0]) if hero_photo else none %}
 {% set hero_sizes = '(max-width:650px) 100vw, (max-width:1300px) 56vw, 760px' %}
 <html lang="en">
@@ -32,22 +32,19 @@
       {% if section.subtitle %}<p>{{ section.subtitle }}</p>{% endif %}
       {% if section.cta %}<a class="button campaign-cta" href="{{ section.url }}">{{ section.cta }} <span aria-hidden="true">↗</span></a>{% endif %}
     </div>
-    {% if hero_photo %}<div class="campaign-media{% if not section.image %} campaign-media-captioned{% endif %}" data-campaign>
-      {% if section.image %}
-      <figure class="campaign-frame">{{ photograph(hero_photo, hero_asset, hero_sizes, true) }}</figure>
-      {% else %}
-      {% for product,photo in campaign %}
-      <figure class="campaign-frame"{% if not loop.first %} hidden{% endif %} data-campaign-frame>
+    {% if hero_photo %}<div class="campaign-media" data-campaign>
+      {% for frame in campaign %}
+      {% set photo = frame.image %}
+      <figure class="campaign-frame" data-campaign-frame data-desktop-focal="{{ frame.desktop }}" data-mobile-focal="{{ frame.mobile }}"{% if not loop.first %} hidden aria-hidden="true"{% endif %}>
         {% if loop.first %}{{ photograph(photo, gallery_variants.get(photo[0]), hero_sizes, true) }}
         {% else %}<template>{{ photograph(photo, gallery_variants.get(photo[0]), hero_sizes) }}</template>{% endif %}
-        <figcaption>{{ product.name }}</figcaption>
+        {% if frame.caption %}<figcaption class="campaign-caption">{{ frame.caption }}</figcaption>{% endif %}
       </figure>
       {% endfor %}
-      {% if campaign|length > 1 %}<div class="campaign-controls" hidden>
-        <button type="button" data-campaign-step="-1" aria-label="Previous campaign photograph">←</button>
-        <span role="status" class="campaign-position">1 / {{ campaign|length }}</span>
-        <button type="button" data-campaign-step="1" aria-label="Next campaign photograph">→</button>
-      </div>{% endif %}
+      {% if campaign|length > 1 %}
+      <button class="campaign-toggle" type="button" aria-label="Pause campaign photographs" hidden>
+        <span class="campaign-toggle-icon" aria-hidden="true"></span>
+      </button>
       {% endif %}
     </div>{% endif %}
   </section>
