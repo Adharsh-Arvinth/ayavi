@@ -68,16 +68,15 @@
 
     function goTo(index, { instant = false, decorate = false, focus = false } = {}) {
       const target = Math.max(0, Math.min(index, end));
-      const direction = Math.sign(target - selected);
+      const changed = target !== selected;
       loadPhoto(slides[target]);
       sync(target);
       track.scrollTo({ left: slides[target].parentElement.offsetLeft, behavior: instant || reducedMotion.matches ? 'instant' : 'smooth' });
-      if (decorate && direction && !reducedMotion.matches) {
+      if (decorate && changed && !reducedMotion.matches) {
         const picture = slides[target].querySelector('picture');
         picture.animate([
-          { opacity: .8, translate: `${direction * 9}px 0`, filter: 'blur(1px)' },
-          { opacity: 1, translate: '0 0', filter: 'blur(0)' },
-        ], { duration: 360, easing: photoEase });
+          { opacity: .86 }, { opacity: 1 },
+        ], { duration: 240, easing: photoEase });
       }
       if (focus) slides[target].focus({ preventScroll: true });
     }
@@ -195,23 +194,6 @@
     window.addEventListener('scroll', scheduleProgress, { passive: true });
     window.addEventListener('resize', scheduleProgress);
     updateProgress();
-
-    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    for (const mount of page.querySelectorAll('[data-piece-tilt]')) {
-      mount.addEventListener('pointermove', event => {
-        if (reducedMotion.matches || event.buttons) return;
-        const rect = mount.parentElement.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / rect.width - .5;
-        const y = (event.clientY - rect.top) / rect.height - .5;
-        mount.style.setProperty('--piece-rx', `${-y * 4}deg`);
-        mount.style.setProperty('--piece-ry', `${x * 4}deg`);
-        mount.style.setProperty('--piece-photo-x', `${x * 6}px`);
-        mount.style.setProperty('--piece-photo-y', `${y * 6}px`);
-      });
-      mount.addEventListener('pointerleave', () => {
-        for (const property of ['--piece-rx', '--piece-ry', '--piece-photo-x', '--piece-photo-y']) mount.style.removeProperty(property);
-      });
-    }
   }
   const productPage = document.querySelector('.piece-page');
   if (productPage) enhanceEditorial(productPage);

@@ -14,7 +14,7 @@
       {% set sizes = '(max-width:620px) 100vw, (max-width:800px) 75vw, (max-width:1100px) 50vw, 600px' %}
       <div class="piece-slide-cell" role="group" aria-roledescription="slide" aria-label="{{ loop.index }} of {{ images|length }}">
         <a class="piece-slide" href="{{ image[0] }}" data-photo-index="{{ loop.index0 }}" aria-label="Open {{ name }} {% if loop.first %}photos{% else %}photo {{ loop.index }}{% endif %}">
-          <div class="piece-slide-mount" data-piece-tilt>
+          <div class="piece-slide-mount">
             {% if loop.first %}{{ gallery_picture(image, variant, alt, sizes, true) }}
             {% else %}
             <template>{{ gallery_picture(image, variant, alt, sizes, false) }}</template>

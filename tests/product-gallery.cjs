@@ -129,7 +129,8 @@ async function gesture(cdp, start, end) {
     await motion.goto(origin + '/pieces/manjal-veyil');
     const mount = motion.locator('.piece-slide-mount').first();
     await mount.hover({ position: { x: 200, y: 220 } });
-    assert.notEqual(await mount.evaluate(el => el.style.getPropertyValue('--piece-ry')), '');
+    assert.equal(await mount.evaluate(el => getComputedStyle(el).transform), 'none');
+    assert.equal(await mount.evaluate(el => getComputedStyle(el).borderTopLeftRadius), '0px');
     const detail = motion.locator('.piece-detail-card').first();
     await detail.scrollIntoViewIfNeeded();
     assert.ok(await detail.evaluate(el => el.getAnimations().length || el.classList.contains('piece-reveal-entered')));

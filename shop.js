@@ -13,8 +13,28 @@
       const activate = () => {
         if (alternate.isConnected) alternate.replaceWith(alternate.content);
       };
-      track.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') activate(); });
       track.addEventListener('scroll', activate, { once: true, passive: true });
+      const media = track.closest('.catalog-media');
+      const toggle = media.querySelector('.catalog-view-toggle');
+      if (!toggle) continue;
+      toggle.hidden = false;
+      toggle.addEventListener('click', async () => {
+        const show = toggle.getAttribute('aria-pressed') !== 'true';
+        toggle.setAttribute('aria-pressed', String(show));
+        if (!show) {
+          media.removeAttribute('data-second-view');
+          return;
+        }
+        activate();
+        const image = track.querySelector('.catalog-secondary img');
+        image.loading = 'eager';
+        try {
+          await image.decode();
+          if (toggle.getAttribute('aria-pressed') === 'true') media.setAttribute('data-second-view', '');
+        } catch {
+          toggle.setAttribute('aria-pressed', 'false');
+        }
+      });
     }
   }
 

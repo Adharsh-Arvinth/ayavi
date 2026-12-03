@@ -81,7 +81,7 @@
       <h2 id="piece-editorial-title">In detail</h2>
       {% for crop in detail_crops %}
       <figure class="piece-detail-card" data-piece-reveal>
-        <div class="piece-detail-mount" data-piece-tilt>
+        <div class="piece-detail-mount">
           <picture>
             <source type="image/avif" srcset="{{ candidates(crop.avif) }}" sizes="(max-width:620px) calc(100vw - 36px), (max-width:800px) 55vw, 420px">
             <img class="piece-detail-image" src="{{ fingerprinted(crop.webp[0][0]) }}" srcset="{{ candidates(crop.webp) }}" sizes="(max-width:620px) calc(100vw - 36px), (max-width:800px) 55vw, 420px" width="{{ crop.width }}" height="{{ crop.height }}" alt="{{ crop.caption }}" loading="lazy" decoding="async">

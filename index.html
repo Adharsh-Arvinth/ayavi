@@ -32,7 +32,7 @@
       {% if section.subtitle %}<p>{{ section.subtitle }}</p>{% endif %}
       {% if section.cta %}<a class="button campaign-cta" href="{{ section.url }}">{{ section.cta }} <span aria-hidden="true">↗</span></a>{% endif %}
     </div>
-    {% if hero_photo %}<div class="campaign-media" data-campaign>
+    {% if hero_photo %}<div class="campaign-media{% if not section.image %} campaign-media-captioned{% endif %}" data-campaign>
       {% if section.image %}
       <figure class="campaign-frame">{{ photograph(hero_photo, hero_asset, hero_sizes, true) }}</figure>
       {% else %}
@@ -87,7 +87,7 @@
     </div>
   </section>
   {% elif section.key == 'story' %}
-  {% set story_photo = section.image or (fabrics[0][1].images[2] if fabrics and fabrics[0][1].images|length > 2 else none) %}
+  {% set story_photo = section.image or story_photo %}
   <section id="studio" class="campaign-section campaign-story" aria-labelledby="studio-title">
     {% if story_photo %}{{ photograph(story_photo,gallery_variants.get(story_photo[0]),'(max-width:650px) 90vw, 44vw',class_name='campaign-story-photo') }}{% endif %}
     <div><h2 id="studio-title">{{ section.heading }}</h2>{% if section.subtitle %}<p>{{ section.subtitle }}</p>{% endif %}

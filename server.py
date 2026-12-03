@@ -346,7 +346,14 @@ def render_home(stage='live'):
                     if any(row['slug'] == site['featured_collection'] for row in item['collections'])]
     if not featured:
         featured = [item for item in catalog.values() if item['featured']] or list(catalog.values())
-    campaign = [(item, item['images'][1 if len(item['images']) > 1 else 0]) for item in featured if item['images']][:3]
+    campaign = []
+    sandstone_sequence = [f'/assets/instagram/DgUCJYjkyoT-{index:02}.webp' for index in (1, 2, 3)]
+    for item in (item for item in featured if item['images']):
+        images = item['images']
+        opening = 2 if [image[0] for image in images[:3]] == sandstone_sequence else min(1, len(images) - 1)
+        campaign.append((item, images[opening]))
+        if len(campaign) == 3:
+            break
     fabrics = []
     for name in ('Kota', 'Tussar', 'Chanderi'):
         item = next((item for item in catalog.values() if name.lower() in item['fabric'].lower().split() and item['images']), None)
@@ -357,11 +364,16 @@ def render_home(stage='live'):
         styling = item['images'][min(4, len(item['images']) - 1)]
         fabrics.append((name, item, styling, crop))
     photos = [section['image'] for section in site['sections'] if section['image']] + card_photos(featured[:6])
+    photos.extend(photo for _, photo in campaign)
     photos.extend(styling for _, _, styling, _ in fabrics)
+    story_photo = None
     if fabrics:
-        photos.extend(fabrics[0][1]['images'][2:3])
+        story_images = fabrics[0][1]['images']
+        story_photo = story_images[5] if len(story_images) > 5 else story_images[2] if len(story_images) > 2 else None
+        if story_photo:
+            photos.append(story_photo)
     return render_template('index.html', store=site, featured=featured[:6], campaign=campaign, fabrics=fabrics,
-                           gallery_variants=gallery_variants(photos), preview=stage == 'draft')
+                           story_photo=story_photo, gallery_variants=gallery_variants(photos), preview=stage == 'draft')
 
 
 @app.get('/')

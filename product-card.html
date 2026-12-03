@@ -5,7 +5,7 @@
 {% set alternate = product.images[1] if product.images|length > 1 and not editorial_card else none %}
 <article class="catalog-card">
   {% if product.images %}
-  <div class="catalog-media{% if alternate %} has-second-view{% endif %}">
+  <div class="catalog-media">
     <div class="catalog-views">
       <a class="catalog-image" href="{{ target }}" aria-label="View {{ product.name }}">
         {{ photograph(product.images[0], gallery_variants.get(product.images[0][0]), sizes, eager=priority_card, class_name='catalog-primary') }}
@@ -15,6 +15,7 @@
         {% if shop_path %}<template>{{ option }}</template><noscript>{{ option }}</noscript>{% else %}{{ option }}{% endif %}
       </a>{% endif %}
     </div>
+    {% if alternate and shop_path %}<button class="catalog-view-toggle" type="button" aria-pressed="false" aria-label="Alternate photograph for {{ product.name }}" hidden>Alternate view</button>{% endif %}
     {% if not catalog_only and not compact_card %}<form class="catalog-save" method="post" action="{{ url_for('toggle_saved',code=product.code) }}">
       <input type="hidden" name="csrf" value="{{ csrf }}">
       <input type="hidden" name="origin" value="{{ 'saved' if wishlist_page else 'shop' }}">

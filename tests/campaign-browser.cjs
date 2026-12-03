@@ -59,6 +59,19 @@ const routes = ['/', '/shop', '/pieces/vellai-pura', '/order.html', '/about', '/
         await page.waitForFunction(() => document.querySelector('.catalog-views').scrollLeft > 100);
         assert.equal(new URL(page.url()).pathname, '/shop');
       }
+      if (width === 1440) {
+        await page.goto(origin + '/shop');
+        const card = page.locator('.catalog-card').first();
+        await card.locator('.catalog-primary').hover();
+        assert.equal(await card.locator('.catalog-secondary img').count(), 0);
+        const alternate = card.getByRole('button', { name: /Alternate photograph/ });
+        await alternate.focus();
+        await page.keyboard.press('Enter');
+        await card.locator('.catalog-media[data-second-view]').waitFor();
+        assert.equal(await alternate.getAttribute('aria-pressed'), 'true');
+        await alternate.click();
+        assert.equal(await alternate.getAttribute('aria-pressed'), 'false');
+      }
       assert.deepEqual(errors, []);
       await context.close();
       console.log(width, 'passed');

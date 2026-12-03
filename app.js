@@ -25,7 +25,7 @@
     frame.hidden = false;
     current = next;
     status.textContent = `${current + 1} / ${frames.length}`;
-    if (motion.matches) frame.animate([{ opacity: .35, transform: 'scale(1.012)' }, { opacity: 1, transform: 'scale(1)' }],
-      { duration: 430, easing: 'cubic-bezier(.23,1,.32,1)' });
+    if (motion.matches) frame.querySelector('picture').animate([{ opacity: .55 }, { opacity: 1 }],
+      { duration: 280, easing: 'ease-out' });
   });
 })();
