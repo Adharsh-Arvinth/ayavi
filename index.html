@@ -1,105 +1,114 @@
 <!doctype html>
 {% from 'seo.html' import social %}
+{% from 'responsive-photo.html' import photograph, candidates with context %}
+{% set hero = store.sections|selectattr('key','equalto','hero')|first %}
+{% set hero_photo = hero.image or (campaign[0][1] if campaign else none) %}
+{% set hero_asset = gallery_variants.get(hero_photo[0]) if hero_photo else none %}
+{% set hero_sizes = '(max-width:650px) 100vw, (max-width:1300px) 56vw, 760px' %}
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="{{ store.seo_description }}">
 <title>{{ store.seo_title or store.brand }}</title>
 <link rel="icon" href="{{ store.favicon_url }}">
+{% if hero.visible and hero_asset %}<link rel="preload" as="image" type="image/avif" imagesrcset="{{ candidates(hero_asset.avif) }}" imagesizes="{{ hero_sizes }}" fetchpriority="high">{% endif %}
 <link rel="stylesheet" href="{{ asset_url('style.css') }}">
-<script src="{{ asset_url('photo-viewer.js') }}" defer></script><script src="{{ asset_url('app.js') }}" defer></script>
+<script src="{{ asset_url('app.js') }}" defer></script>
 {% if public_url and not preview %}
-{{ social(store.seo_title or store.brand, store.seo_description, public_url ~ '/', public_url ~ (featured[0].image if featured and featured[0].image else store.logo_url)) }}
+{{ social(store.seo_title or store.brand, store.seo_description, public_url ~ '/', public_url ~ (hero_photo[0] if hero_photo else store.logo_url)) }}
 <script type="application/ld+json">{{ {'@context':'https://schema.org','@type':'Organization','name':store.brand,'url':public_url,'logo':public_url ~ store.logo_url,'sameAs':[store.instagram_profile]}|tojson }}</script>
 {% endif %}
 </head>
 <body>
 {% if preview %}<p class="preview-bar">Draft storefront preview <a href="/admin/content">Back to the editor</a></p>{% endif %}
 {% include 'site-header.html' %}
-<main id="main-content">
+<main id="main-content" class="campaign-home">
+{% if not hero.visible %}<h1 class="sr-only">{{ store.brand }}</h1>{% endif %}
 {% for section in store.sections if section.visible %}
-  {% if section.key=='hero' %}
-  <section class="hero campaign" aria-labelledby="hero-title">
-    <div class="intro">
-      <p class="label"><span></span> The {{ store.brand }} collection</p>
-      <h1 id="hero-title">{% if section.heading=='Soft by nature.' %}Soft by<br><i>nature.</i>{% else %}{{ section.heading }}{% endif %}</h1>
-      {% if section.subtitle %}<p class="lede">{{ section.subtitle }}</p>{% endif %}
-      {% if section.cta %}<a class="button" href="{{ section.url }}">{{ section.cta }} <span aria-hidden="true">↘</span></a>{% endif %}
+  {% if section.key == 'hero' %}
+  <section class="campaign-hero{% if not hero_photo %} campaign-text-only{% endif %}" aria-labelledby="hero-title">
+    <div class="campaign-intro">
+      <h1 id="hero-title">{{ section.heading }}</h1>
+      {% if section.subtitle %}<p>{{ section.subtitle }}</p>{% endif %}
+      {% if section.cta %}<a class="button campaign-cta" href="{{ section.url }}">{{ section.cta }} <span aria-hidden="true">↗</span></a>{% endif %}
     </div>
-    {% if section.image or featured %}
-    <section class="art hero-showcase" aria-label="Featured designs"><div class="perspective"><div class="stack">
-      <div class="back" aria-hidden="true"></div><div class="showcase-slides">
+    {% if hero_photo %}<div class="campaign-media" data-campaign>
       {% if section.image %}
-      <a class="showcase-slide portrait-preview is-current" href="{{ section.url or '/shop' }}">
-        <span class="photograph portrait-frame"><img src="{{ section.image[0] }}" alt="{{ section.image[3] }}" fetchpriority="high"></span>
-      </a>
-      {% else %}{% for product in featured if product.image %}
-      {% set frame = '02' if product.code == 'Dfv5y0ak-ak' and product.images|length > 1 and product.images[1][0] == '/assets/instagram/Dfv5y0ak-ak-02.webp' else '01' %}
-      <a class="showcase-slide portrait-preview{% if loop.first %} is-current{% endif %}" href="{{ url_for('cms.preview_product',code=product.code) if preview else url_for('piece_page',slug=product.slug) }}"{% if not loop.first %} inert{% endif %}>
-        <span class="photograph portrait-frame"><picture>
-          {% if loop.first and product.code=='DgUCJYjkyoT' and product.original_primary %}<source type="image/avif" srcset="/assets/catalog/{{ product.code }}-01-480.avif 480w, /assets/catalog/{{ product.code }}-01-640.avif 640w, /assets/catalog/{{ product.code }}-01-800.avif 800w" sizes="(max-width:650px) 78vw, (max-width:900px) 44vw, 440px">{% endif %}
-          <img src="{{ '/assets/catalog/' ~ product.code ~ '-' ~ frame ~ '-800.webp' if product.original_primary else product.image }}" {% if product.original_primary %}srcset="/assets/catalog/{{ product.code }}-{{ frame }}-480.webp 480w, /assets/catalog/{{ product.code }}-{{ frame }}-800.webp 800w" sizes="(max-width:650px) 78vw, (max-width:900px) 44vw, 440px"{% endif %} alt="" fetchpriority="{{ 'high' if loop.first else 'low' }}">
-        </picture></span><span class="photo-tag">{{ product.name }}</span><span class="sr-only"> · View {{ product.fabric or 'design' }}</span>
-      </a>
-      {% endfor %}{% endif %}
-      </div></div></div>
-      {% if not section.image and featured|selectattr('image')|list|length > 1 %}<div class="showcase-controls" hidden>
-        <button type="button" data-showcase-step="-1" aria-label="Previous featured design">←</button>
-        <span class="showcase-position" aria-live="off"></span>
-        <button type="button" data-showcase-step="1" aria-label="Next featured design">→</button>
-        <button type="button" class="showcase-play">Pause</button>
+      <figure class="campaign-frame">{{ photograph(hero_photo, hero_asset, hero_sizes, true) }}</figure>
+      {% else %}
+      {% for product,photo in campaign %}
+      <figure class="campaign-frame"{% if not loop.first %} hidden{% endif %} data-campaign-frame>
+        {% if loop.first %}{{ photograph(photo, gallery_variants.get(photo[0]), hero_sizes, true) }}
+        {% else %}<template>{{ photograph(photo, gallery_variants.get(photo[0]), hero_sizes) }}</template>{% endif %}
+        <figcaption>{{ product.name }}</figcaption>
+      </figure>
+      {% endfor %}
+      {% if campaign|length > 1 %}<div class="campaign-controls" hidden>
+        <button type="button" data-campaign-step="-1" aria-label="Previous campaign photograph">←</button>
+        <span role="status" class="campaign-position">1 / {{ campaign|length }}</span>
+        <button type="button" data-campaign-step="1" aria-label="Next campaign photograph">→</button>
       </div>{% endif %}
-    </section>
-    {% endif %}
+      {% endif %}
+    </div>{% endif %}
   </section>
-  {% elif section.key=='lookbook' %}
-  <section class="lookbook" id="lookbook" aria-labelledby="lookbook-title">
-    <div class="section-head social-head"><h2 id="lookbook-title">{{ section.heading }}</h2>{% if section.cta %}<a class="text-link" href="{{ section.url }}">{{ section.cta }} ↗</a>{% endif %}</div>
-    {% if section.subtitle %}<p class="section-description">{{ section.subtitle }}</p>{% endif %}
-    {% if section.image %}<img class="cms-banner-image" src="{{ section.image[0] }}" alt="{{ section.image[3] }}" width="{{ section.image[1] }}" height="{{ section.image[2] }}" loading="lazy">{% endif %}
-    <ul id="gallery" class="gallery">
-      {% for product in products if product.images %}
-      {% set target = url_for('cms.preview_product',code=product.code) if preview else url_for('piece_page',slug=product.slug) %}
-      {% set editorial_index = 1 if product.images|length > 1 else 0 %}
-      {% set cover = product.images[editorial_index] %}
-      {% set editorial_preview = '/assets/catalog/thumbnails/' ~ cover[0].rsplit('/',1)[-1] if cover[0].startswith('/assets/instagram/') and cover[1] > 480 else cover[0] %}
-      <li data-photo-group="{{ {'title': product.name, 'images': product.images, 'source': product.source}|tojson|forceescape }}">
-        <a class="gallery-photo portrait-preview" data-photo-index="{{ editorial_index }}" href="{{ target }}" aria-label="View {{ product.name }} photos">
-          <span class="portrait-frame"><img src="{{ editorial_preview }}" {% if editorial_preview != cover[0] %}srcset="{{ editorial_preview }} 480w, {{ cover[0] }} {{ cover[1] }}w" sizes="(max-width:650px) 48vw, (max-width:900px) 45vw, 31vw"{% endif %}
-            width="{{ cover[1] }}" height="{{ cover[2] }}" alt="{{ cover[3] or product.name }}" loading="lazy"></span>
-          <span class="gallery-photo-count">{{ product.images|length }} photos</span>
-        </a>
-        <div class="gallery-details"><h3>{{ product.name }}</h3>{% if product.fabric %}<p>{{ product.fabric }}</p>{% endif %}
-          <a href="{{ target }}">View this piece ↗</a></div>
-      </li>
+  {% elif section.key == 'lookbook' %}
+  <section class="campaign-section" id="lookbook" aria-labelledby="lookbook-title">
+    <header class="campaign-section-head"><div><h2 id="lookbook-title">{{ 'The collection' if section.heading == 'The lookbook' else section.heading }}</h2>{% if section.subtitle %}<p>{{ section.subtitle }}</p>{% endif %}</div>
+    {% if section.cta %}<a class="text-link" href="{{ section.url }}">{{ section.cta }}</a>{% endif %}</header>
+    {% if section.image %}{{ photograph(section.image, gallery_variants.get(section.image[0]), '90vw', class_name='campaign-section-image') }}{% endif %}
+    <ul id="gallery" class="campaign-collection">
+      {% for product in featured if product.images %}
+      <li>{% with compact_card=true, editorial_card=true %}{% include 'product-card.html' %}{% endwith %}</li>
       {% endfor %}
     </ul>
   </section>
-  {% elif section.key=='story' %}
-  {% set story_photo = section.image or ['/assets/catalog/Dfv5y0ak-ak-02-800.webp', 800, 1067, 'Manjal Veyil Chanderi set in soft yellow'] %}
-  <section id="studio" class="studio-editorial" aria-labelledby="studio-title">
-    <div class="studio-copy"><h2 id="studio-title">{{ section.heading }}</h2><p>{{ section.subtitle }}</p>
-    <div class="highlights">
-      {% if section.cta and not catalog_only %}<a href="{{ section.url }}"><span>{{ section.cta }}</span><span aria-hidden="true">↗</span></a>{% endif %}
-      <a href="/about"><span>About {{ store.brand }}</span><span aria-hidden="true">↗</span></a>
-      <a href="/support"><span>Fit, delivery and client services</span><span aria-hidden="true">↗</span></a>
-    </div></div>
-    <div class="studio-portrait" data-photo-group="{{ {'title':story_photo[3] or store.brand,'images':[story_photo]}|tojson|forceescape }}">
-      <a class="portrait-preview" data-photo-index="0" href="{{ story_photo[0] }}" aria-label="View the full studio portrait">
-        <span class="portrait-frame"><img src="{{ story_photo[0] }}" alt="{{ story_photo[3] }}" width="{{ story_photo[1] }}" height="{{ story_photo[2] }}" loading="lazy"></span>
-      </a>
+  {% elif section.key == 'fabrics' and (fabrics or section.image or section.subtitle) %}
+  <section class="fabric-editorial" id="fabrics" aria-labelledby="fabric-title">
+    <div class="campaign-section fabric-layout">
+      <header class="fabric-intro">
+        <h2 id="fabric-title">{{ section.heading }}</h2>
+        {% if section.subtitle %}<p>{{ section.subtitle }}</p>{% endif %}
+        {% if store.textile_notes %}<p>{{ store.textile_notes }}</p>{% endif %}
+        <nav aria-label="Discover the fabrics">{% for name,item,styling,crop in fabrics %}<a href="#fabric-{{ name|lower }}">{{ name }}</a>{% endfor %}</nav>
+        {% if section.cta %}<a class="text-link" href="{{ section.url }}">{{ section.cta }}</a>{% endif %}
+      </header>
+      <div class="fabric-chapters">
+      {% if section.image %}{{ photograph(section.image, gallery_variants.get(section.image[0]), '90vw', class_name='campaign-section-image') }}{% endif %}
+      {% for name,item,styling,crop in fabrics %}
+      <article class="fabric-chapter" id="fabric-{{ name|lower }}">
+        <div class="fabric-plates">
+          {{ photograph(styling, gallery_variants.get(styling[0]), '(max-width:650px) 61vw, 390px', class_name='fabric-styling') }}
+          {% if crop %}{{ photograph([crop.webp[0][0],crop.width,crop.height,crop.caption],crop,'(max-width:650px) 31vw, 260px',class_name='fabric-crop') }}{% endif %}
+        </div>
+        <div class="fabric-caption"><div><h3>{{ name }}</h3><p>{{ item.description }}</p></div><a class="text-link" href="{{ url_for('shop',q=name) }}">Explore {{ name }}</a></div>
+      </article>
+      {% endfor %}
+      </div>
     </div>
   </section>
-  {% elif section.key=='banner' %}
-  <section class="cms-public-banner">
-    {% if section.image %}<img class="cms-banner-image" src="{{ section.image[0] }}" width="{{ section.image[1] }}" height="{{ section.image[2] }}" alt="{{ section.image[3] }}" loading="lazy">{% endif %}
+  {% elif section.key == 'story' %}
+  {% set story_photo = section.image or (fabrics[0][1].images[2] if fabrics and fabrics[0][1].images|length > 2 else none) %}
+  <section id="studio" class="campaign-section campaign-story" aria-labelledby="studio-title">
+    {% if story_photo %}{{ photograph(story_photo,gallery_variants.get(story_photo[0]),'(max-width:650px) 90vw, 44vw',class_name='campaign-story-photo') }}{% endif %}
+    <div><h2 id="studio-title">{{ section.heading }}</h2>{% if section.subtitle %}<p>{{ section.subtitle }}</p>{% endif %}
+    <a class="text-link" href="/about">About {{ store.brand }}</a>
+    {% if section.cta and store.store_open %}<a class="text-link" href="{{ section.url }}">{{ section.cta }}</a>{% endif %}</div>
+  </section>
+  {% elif section.key == 'enquiry' and store.store_open %}
+  <section class="campaign-enquiry" aria-labelledby="enquiry-title"><div class="campaign-section campaign-enquiry-inner">
+    <div><h2 id="enquiry-title">{{ section.heading }}</h2>{% if section.subtitle %}<p>{{ section.subtitle }}</p>{% endif %}</div>
+    <div>{% if section.cta %}<a class="button campaign-cta" href="{{ section.url }}">{{ section.cta }}</a>{% endif %}<a class="text-link" href="/support">Client services</a></div>
+    {% if section.image %}{{ photograph(section.image,gallery_variants.get(section.image[0]),'80vw',class_name='campaign-section-image') }}{% endif %}
+  </div></section>
+  {% elif section.key == 'banner' %}
+  <section class="campaign-section cms-public-banner">
+    {% if section.image %}{{ photograph(section.image,gallery_variants.get(section.image[0]),'90vw',class_name='campaign-section-image') }}{% endif %}
     <h2>{{ section.heading }}</h2>{% if section.subtitle %}<p>{{ section.subtitle }}</p>{% endif %}
     {% if section.cta %}<a class="button" href="{{ section.url }}">{{ section.cta }}</a>{% endif %}
   </section>
   {% endif %}
 {% endfor %}
 </main>
-{% include 'photo-dialog.html' %}
 {% include 'site-footer.html' %}
 </body>
 </html>

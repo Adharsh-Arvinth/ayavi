@@ -100,7 +100,7 @@ def close_db(error):
         g.database.close()
 
 def initialize_database():
-    if DATABASE_URL and db().execute("SELECT to_regclass('cms_restock_interest')").fetchone()[0] and db().execute(
+    if DATABASE_URL and db().execute("SELECT to_regclass('cms_media_variants') IS NOT NULL AND to_regclass('cms_restock_interest') IS NOT NULL").fetchone()[0] and db().execute(
             "SELECT 1 FROM cms_settings WHERE stage='live'").fetchone():
         return
     db().executescript("""
@@ -210,11 +210,13 @@ def protect(response):
         response.headers['X-Robots-Tag'] = 'noindex, nofollow'
     if request.path.startswith('/admin'):
         response.headers['Content-Security-Policy'] = response.headers['Content-Security-Policy'].replace("img-src 'self' data:", "img-src 'self' data: blob:")
-    if request.endpoint == 'public_file':
-        name = request.view_args['name']
-        if response.status_code in (200, 304) and request.args.get('v') == asset_revision(name):
+    if request.endpoint in ('public_file', 'assets'):
+        static_asset = request.endpoint == 'assets'
+        name = ('assets/' if static_asset else '') + request.view_args['name']
+        revision = request.args.get('v', '')
+        if response.status_code in (200, 304) and re.fullmatch(r'[0-9a-f]{12}', revision) and revision == asset_revision(name):
             response.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
-        else:
+        elif not static_asset:
             response.headers['Cache-Control'] = 'public, max-age=3600, must-revalidate'
     elif CATALOG_ONLY and request.endpoint == 'home' and not request.cookies and not session.modified:
         response.headers['Cache-Control'] = 'public, max-age=0, s-maxage=60, stale-while-revalidate=120'
@@ -237,7 +239,7 @@ def template_values():
             'decode_items': json.loads, 'bag_count': sum(row['quantity'] for row in session.get('bag', []))}
 
 
-@lru_cache(maxsize=12)
+@lru_cache(maxsize=512)
 def asset_revision(name):
     return hashlib.sha256((ROOT / name).read_bytes()).hexdigest()[:12]
 
@@ -327,6 +329,14 @@ def display_titles():
     return {**DESIGNS, **{row['code']: row['name'] for row in rows}}
 
 
+def gallery_variants(photos):
+    return {**PRODUCT_GALLERY['photos'], **cms.responsive_media(photo[0] for photo in photos)}
+
+
+def card_photos(products):
+    return [photo for product in products for photo in product['images'][:2]]
+
+
 def render_home(stage='live'):
     site = cms.site_content(stage)
     catalog = cms.products(stage)
@@ -336,8 +346,22 @@ def render_home(stage='live'):
                     if any(row['slug'] == site['featured_collection'] for row in item['collections'])]
     if not featured:
         featured = [item for item in catalog.values() if item['featured']] or list(catalog.values())
-    return render_template('index.html', store=site, products=catalog.values(), featured=featured[:6],
-                           preview=stage == 'draft')
+    campaign = [(item, item['images'][1 if len(item['images']) > 1 else 0]) for item in featured if item['images']][:3]
+    fabrics = []
+    for name in ('Kota', 'Tussar', 'Chanderi'):
+        item = next((item for item in catalog.values() if name.lower() in item['fabric'].lower().split() and item['images']), None)
+        if not item:
+            continue
+        known = {image[0]: image for image in item['images']}
+        crop = next((crop for crop in PRODUCT_GALLERY['details'].get(item['code'], []) if crop['source'] in known), None)
+        styling = item['images'][min(4, len(item['images']) - 1)]
+        fabrics.append((name, item, styling, crop))
+    photos = [section['image'] for section in site['sections'] if section['image']] + card_photos(featured[:6])
+    photos.extend(styling for _, _, styling, _ in fabrics)
+    if fabrics:
+        photos.extend(fabrics[0][1]['images'][2:3])
+    return render_template('index.html', store=site, featured=featured[:6], campaign=campaign, fabrics=fabrics,
+                           gallery_variants=gallery_variants(photos), preview=stage == 'draft')
 
 
 @app.get('/')
@@ -481,8 +505,9 @@ def render_product(product, preview=False):
     images = list({image[0]: image for image in product['images']}.values())
     originals = {image[0] for image in images}
     detail_crops = [crop for crop in PRODUCT_GALLERY['details'].get(product['code'], []) if crop['source'] in originals]
+    related = [item for item in cms.products().values() if item['code'] != product['code']][:3]
     return render_template('piece.html', code=product['code'], name=product['name'], fabric=product['fabric'],
-                           images=images, gallery_variants=PRODUCT_GALLERY['photos'], detail_crops=detail_crops,
+                           images=images, gallery_variants=gallery_variants(images + card_photos(related)), detail_crops=detail_crops,
                            product=product, preview=preview,
                            enquiry_nonce=secrets.token_urlsafe(24),
                            store=store, can_enquire=cms.enquiry_is_open(product, store),
@@ -490,7 +515,7 @@ def render_product(product, preview=False):
                            breadcrumb_data=breadcrumbs(('Home', '/'), ('Collection', '/shop'),
                                                        (product['name'], url_for('piece_page', slug=product['slug']))),
                            saved=product['code'] in saved_codes(),
-                           related=[item for item in cms.products().values() if item['code'] != product['code']][:3])
+                           related=related)
 
 
 @app.get('/pieces/<slug>')
@@ -665,8 +690,8 @@ def shop(collection_page=None):
     minimum, maximum = bounds
     catalog = cms.products()
     selected_collection = collection_page['slug'] if collection_page else request.args.get('collection', '')
-    advanced_active = bool(category or fabric or selected_collection or availability or minimum is not None or maximum is not None)
-    filters_active = bool(query or color or size or sort == 'name' or advanced_active)
+    advanced_active = bool(category or request.args.get('collection') or availability or minimum is not None or maximum is not None)
+    filters_active = bool(query or fabric or color or size or sort == 'name' or advanced_active)
     colors = sorted({item['color'] for item in catalog.values() if item['color']})
     categories = sorted({item['category'] for item in catalog.values() if item['category']})
     def price_matches(item):
@@ -694,12 +719,20 @@ def shop(collection_page=None):
     trail = [('Home', '/'), ('Collection', '/shop')]
     if collection_page:
         trail.append((collection_page['name'], shop_path))
+    fabrics = sorted({item['fabric'] for item in catalog.values() if item['fabric']})
+    chip_args = {key: request.args[key] for key in SHOP_FILTERS if key != 'fabric' and request.args.get(key)}
+    shop_endpoint = 'cms.public_collection' if collection_page else 'shop'
+    if collection_page:
+        chip_args['slug'] = selected_collection
+    fabric_links = [(name, url_for(shop_endpoint, **chip_args, **({'fabric': name} if name else {})))
+                    for name in ['', *fabrics]]
     return render_template('shop.html', products=results, all_products=catalog.values(), colors=colors,
                            collection_page=collection_page, shop_path=shop_path, breadcrumb_data=breadcrumbs(*trail),
                            availability_states=[state for state in cms.PRODUCT_STATES if any(item['availability'] == state for item in catalog.values())],
                            filter_keys=SHOP_FILTERS, filters_active=filters_active, advanced_active=advanced_active,
-                           show_advanced=advanced_active or len(catalog) >= 6 or any(item['price_cents'] is not None for item in catalog.values()),
-                           fabrics=sorted({item['fabric'] for item in catalog.values() if item['fabric']}),
+                           show_advanced=advanced_active or len(catalog) >= 6,
+                           gallery_variants=gallery_variants(card_photos(results)),
+                           fabrics=fabrics, fabric_links=fabric_links,
                            has_prices=any(item['price_cents'] is not None for item in catalog.values()),
                            categories=categories, product_sizes=sorted({variant['size'] for item in catalog.values() for variant in item['variants']}), saved=saved_codes(),
                            collections=db().execute('SELECT name,slug FROM cms_collections WHERE visible=1 ORDER BY name').fetchall())
@@ -708,8 +741,9 @@ def shop(collection_page=None):
 @app.get('/saved')
 def saved():
     codes = saved_codes()
-    return render_template('shop.html', products=[item for code, item in cms.products().items() if code in codes],
-                           saved=codes, wishlist_page=True)
+    items = [item for code, item in cms.products().items() if code in codes]
+    return render_template('shop.html', products=items, saved=codes, wishlist_page=True,
+                           gallery_variants=gallery_variants(card_photos(items)))
 
 
 @app.post('/saved/<code>')

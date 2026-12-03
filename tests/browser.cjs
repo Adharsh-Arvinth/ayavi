@@ -42,8 +42,9 @@ if (screenshotDir) mkdirSync(screenshotDir, { recursive: true });
       }
       await page.getByText('Search and filter', { exact: true }).click();
       await page.getByLabel('Search', { exact: true }).fill('yellow');
-      await page.getByLabel('Color', { exact: true }).selectOption('Yellow');
       await page.getByRole('button', { name: 'Apply' }).click();
+      assert.equal(await page.locator('.catalog-card').count(), 1);
+      await page.goto(origin + '/shop?color=Yellow');
       assert.equal(await page.locator('.catalog-card').count(), 1);
       await page.getByRole('button', { name: 'Save Manjal Veyil' }).click();
       await page.goto(origin + '/saved');

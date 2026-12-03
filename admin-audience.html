@@ -1,0 +1,20 @@
+<form method="get" class="cms-field-grid cms-panel" aria-label="Search subscriptions">
+  <label>Email or design<input name="q" type="search" maxlength="254" value="{{ audience_query }}"></label>
+  <button class="button">Search</button>{% if audience_query %}<a class="cms-secondary" href="{{ url_for('cms.audience') }}">Clear search</a>{% endif %}
+</form>
+{% for label,kind,entries in [('Newsletter','newsletter',newsletter),('Restock interest','restock',restocks)] %}
+<section class="cms-panel">
+  <h2>{{ label }}</h2>
+  {% for entry in entries %}
+  <details class="audience-entry"><summary>{{ entry.email }}{% if entry.name %} · {{ entry.name }}{% endif %}</summary>
+    <p>Recorded {{ entry.created[:10] }}</p>
+    <form method="post" action="{{ url_for('cms.audience') }}">{{ csrf_input() }}
+      <input type="hidden" name="membership" value="{{ kind }}"><input type="hidden" name="email" value="{{ entry.email }}">
+      {% if kind == 'restock' %}<input type="hidden" name="code" value="{{ entry.code }}">{% endif %}
+      <label class="cms-check"><input type="checkbox" name="confirm" value="yes" required> Confirm removal</label>
+      <button class="cms-secondary" type="submit">Remove subscription</button>
+    </form>
+  </details>
+  {% else %}<p>No matching subscriptions.</p>{% endfor %}
+</section>
+{% endfor %}

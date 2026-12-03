@@ -8,7 +8,7 @@
   {% set key=section.key %}
   <section class="cms-panel"><h2>{{ labels[key] }}</h2><div class="cms-fields">
   <label class="cms-check"><input type="checkbox" name="visible_{{ key }}"{% if section.visible %} checked{% endif %}> Show this section</label>
-  {{ input('Position (1–4)','position_'~key,loop.index,'number',true) }}
+  {{ input('Position (1–' ~ draft.sections|length ~ ')','position_'~key,loop.index,'number',true) }}
   {{ input('Heading','heading_'~key,section.heading) }}{{ textarea('Text','subtitle_'~key,section.subtitle) }}
   {{ input('Button text','cta_'~key,section.cta) }}{{ input('Button destination','url_'~key,section.url) }}
   {{ image_picker('Section image','media_'~key,section.media) }}</div></section>

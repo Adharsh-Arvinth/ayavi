@@ -1,7 +1,8 @@
+{% from 'responsive-photo.html' import candidates, fingerprinted with context %}
 {% macro gallery_picture(image, variant, alt, sizes, first) %}
 <picture>
-  {% if variant %}<source type="image/avif" srcset="{{ variant.avif|map('join',' ')|join('w, ') }}w" sizes="{{ sizes }}">{% endif %}
-  <img src="{{ variant.webp[0][0] if variant else image[0] }}"{% if variant %} srcset="{{ variant.webp|map('join',' ')|join('w, ') }}w" sizes="{{ sizes }}"{% endif %} width="{{ image[1] }}" height="{{ image[2] }}" alt="{{ alt }}" draggable="false"{% if first %} fetchpriority="high"{% else %} loading="lazy" decoding="async"{% endif %}>
+  {% if variant %}<source type="image/avif" srcset="{{ candidates(variant.avif) }}" sizes="{{ sizes }}">{% endif %}
+  <img src="{{ fingerprinted(variant.webp[0][0]) if variant else image[0] }}"{% if variant %} srcset="{{ candidates(variant.webp) }}" sizes="{{ sizes }}"{% endif %} width="{{ image[1] }}" height="{{ image[2] }}" alt="{{ alt }}" draggable="false"{% if first %} fetchpriority="high"{% else %} loading="lazy" decoding="async"{% endif %}>
 </picture>
 {% endmacro %}
 <div class="piece-stage" data-photo-group="{{ {'title': name, 'images': images, 'source': product.source}|tojson|forceescape }}">
@@ -36,7 +37,7 @@
     <div class="piece-thumbnails" aria-label="Jump to a photograph" role="group" hidden>
       {% for image in images %}
       {% set variant = gallery_variants.get(image[0]) %}
-      <button type="button" data-piece-jump="{{ loop.index0 }}" aria-label="Show photo {{ loop.index }} of {{ images|length }}"{% if loop.first %} aria-current="true"{% endif %}>{% if variant %}<img src="{{ variant.thumb }}" width="48" height="48" loading="lazy" alt="">{% else %}{{ loop.index }}{% endif %}</button>
+      <button type="button" data-piece-jump="{{ loop.index0 }}" aria-label="Show photo {{ loop.index }} of {{ images|length }}"{% if loop.first %} aria-current="true"{% endif %}>{% if variant and variant.thumb %}<img src="{{ fingerprinted(variant.thumb) }}" width="48" height="48" loading="lazy" alt="">{% else %}{{ loop.index }}{% endif %}</button>
       {% endfor %}
     </div>
     {% endif %}

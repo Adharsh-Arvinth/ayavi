@@ -28,7 +28,8 @@ from werkzeug.datastructures import FileStorage
 
 studio = Blueprint('cms', __name__)
 SECTION_LABELS = {
-    'hero': 'Campaign', 'lookbook': 'Lookbook', 'story': 'Brand story', 'banner': 'Banner',
+    'hero': 'Campaign', 'lookbook': 'Featured designs', 'fabrics': 'Fabric discovery',
+    'story': 'Brand story', 'enquiry': 'Made-to-order enquiries', 'banner': 'Banner',
 }
 ENQUIRY_STATES = ('New', 'Contacted', 'Converted', 'Closed')
 PAYMENT_MODES = ('Instagram', 'Online', 'Hybrid')
@@ -66,6 +67,11 @@ CREATE TABLE IF NOT EXISTS cms_gallery (
  revision_id INTEGER NOT NULL REFERENCES cms_product_revisions(id) ON DELETE CASCADE,
  media_id TEXT NOT NULL REFERENCES cms_library(id), position INTEGER NOT NULL,
  PRIMARY KEY(revision_id,media_id), UNIQUE(revision_id,position)
+);
+CREATE TABLE IF NOT EXISTS cms_media_variants (
+ media_id TEXT NOT NULL REFERENCES cms_library(id) ON DELETE CASCADE,
+ width INTEGER NOT NULL, format TEXT NOT NULL CHECK(format IN ('avif','webp')),
+ content BLOB NOT NULL, PRIMARY KEY(media_id,width,format)
 );
 CREATE TABLE IF NOT EXISTS cms_collections (
  id INTEGER PRIMARY KEY, slug TEXT NOT NULL UNIQUE, name TEXT NOT NULL,
@@ -140,9 +146,12 @@ DEFAULTS = {
 SECTIONS = {
     'hero': {'heading': 'Soft by nature.', 'subtitle': 'Kota, Tussar and Chanderi sets for the days you want to dress up a little.',
              'cta': 'Explore the collection', 'url': '/shop', 'media': ''},
-    'lookbook': {'heading': 'The lookbook', 'subtitle': '', 'cta': 'Browse the collection', 'url': '/shop', 'media': ''},
+    'lookbook': {'heading': 'The collection', 'subtitle': '', 'cta': 'Browse the collection', 'url': '/shop', 'media': ''},
+    'fabrics': {'heading': 'From fabric to form', 'subtitle': '', 'cta': '', 'url': '', 'media': ''},
     'story': {'heading': 'Made for you.', 'subtitle': 'AYAVI began with three years of planning and a simple aim: clothing that feels good on an ordinary day and special enough to dress up in.',
               'cta': 'Ask about a custom piece', 'url': '/support', 'media': ''},
+    'enquiry': {'heading': 'Ask the studio', 'subtitle': 'Choose a design and tell us what you’re looking for. The studio can confirm availability and ordering details.',
+                'cta': 'Find a piece', 'url': '/shop', 'media': ''},
     'banner': {'heading': 'From the studio', 'subtitle': '', 'cta': '', 'url': '', 'media': ''},
 }
 NAVIGATION = (('Collection', '/shop'), ('Lookbook', '/#lookbook'), ('The studio', '/#studio'))
@@ -172,6 +181,20 @@ def field(name, size, required=False):
 def upload_reference(row):
     path = row['original'] or url_for('cms.media_file', media_id=row['id'])
     return [path, row['width'], row['height'], row['alt']]
+
+
+def responsive_media(sources):
+    prefix = request.script_root + '/catalog-media/'
+    identifiers = sorted({path[len(prefix):] for path in sources if path.startswith(prefix)})
+    output = {}
+    for offset in range(0, len(identifiers), 250):
+        batch = identifiers[offset:offset + 250]
+        placeholders = ','.join('?' for _ in batch)
+        for row in connection().execute(f'SELECT media_id,width,format FROM cms_media_variants WHERE media_id IN ({placeholders}) ORDER BY width', batch):
+            source = url_for('cms.media_file', media_id=row['media_id'])
+            variant = url_for('cms.media_file', media_id=row['media_id'], view=f"{row['width']}.{row['format']}")
+            output.setdefault(source, {'avif': [], 'webp': []})[row['format']].append((variant, row['width']))
+    return output
 
 
 def copy_revision(db, source, stage):
@@ -317,6 +340,11 @@ def site_content(stage='live'):
         media = db.execute('SELECT id, original, width, height, alt FROM cms_library WHERE id=?', (content.get('media', ''),)).fetchone()
         content['image'] = upload_reference(media) if media else None
         values['sections'].append(content)
+    # Older databases acquire the new sections without overwriting owner-authored rows.
+    for key, before in (('fabrics', 'story'), ('enquiry', 'banner')):
+        if all(section['key'] != key for section in values['sections']):
+            index = next((i for i, section in enumerate(values['sections']) if section['key'] == before), len(values['sections']))
+            values['sections'].insert(index, {**SECTIONS[key], 'key': key, 'visible': True, 'image': None})
     values['navigation'] = db.execute('SELECT label,destination FROM cms_navigation WHERE stage=? ORDER BY position',
                                       (stage,)).fetchall()
     cache[stage] = values
@@ -669,6 +697,20 @@ def media_referenced(db, media_id):
     return False
 
 
+def image_variants(data, mime):
+    if mime != 'image/webp':
+        return []
+    variants = []
+    with Image.open(io.BytesIO(data), formats=('WEBP',)) as image:
+        for width in sorted({min(width, image.width) for width in (480, 640, 800, 1200)}):
+            scaled = image.resize((width, max(1, round(image.height * width / image.width))), Image.Resampling.LANCZOS)
+            for kind, quality in (('avif', 50), ('webp', 76)):
+                buffer = io.BytesIO()
+                scaled.save(buffer, kind.upper(), quality=quality)
+                variants.append((width, kind, buffer.getvalue()))
+    return variants
+
+
 @studio.route('/admin/media', methods=['GET', 'POST'])
 def media_library():
     studio_only()
@@ -681,24 +723,30 @@ def media_library():
             new = [file for file in request.files.getlist('files') if file.filename]
             if not 1 <= len(new) <= 10 or (replace_id and len(new) != 1):
                 raise ValueError('Choose 1–10 files, or one file for replacement.')
-            files = [(upload.filename or 'Upload', *decode_upload(upload)) for upload in new]
+            files = []
+            for upload in new:
+                data, mime, width, height = decode_upload(upload)
+                files.append((upload.filename or 'Upload', data, mime, width, height, image_variants(data, mime)))
             with db:
                 if replace_id:
                     existing = db.execute('SELECT mime FROM cms_library WHERE id=?', (replace_id,)).fetchone()
                     if not existing:
                         abort(404)
-                    title, data, mime, width, height = files[0]
+                    title, data, mime, width, height, variants = files[0]
                     if mime.split('/')[0] != existing['mime'].split('/')[0]:
                         raise ValueError('Replace an image with an image or a video with a video.')
                     db.execute("""UPDATE cms_library SET title=?,alt=?,folder=?,original=NULL,content=?,
                                   mime=?,width=?,height=? WHERE id=?""",
                                (title[:100], alt or title[:100], folder, data, mime, width, height, replace_id))
+                    db.execute('DELETE FROM cms_media_variants WHERE media_id=?', (replace_id,))
+                    db.executemany('INSERT INTO cms_media_variants VALUES (?,?,?,?)', [(replace_id, *variant) for variant in variants])
                     audit('Replaced media', replace_id)
                 else:
-                    for title, data, mime, width, height in files:
+                    for title, data, mime, width, height, variants in files:
                         media_id = secrets.token_hex(16)
                         db.execute('INSERT INTO cms_library VALUES (?,?,?,?,NULL,?,?,?,?)',
                                    (media_id, title[:100], alt or title[:100], folder, data, mime, width, height))
+                        db.executemany('INSERT INTO cms_media_variants VALUES (?,?,?,?)', [(media_id, *variant) for variant in variants])
                         audit('Uploaded media', media_id)
         except ValueError as error:
             flash(str(error), 'error')
@@ -767,6 +815,20 @@ def media_file(media_id):
                                if key in ('logo', 'favicon', 'media')] for item in metadata)
     if not live and (not g.user or g.user['role'] != 'admin'):
         abort(404)
+    rendition = request.args.get('view', '')
+    if rendition:
+        selection = re.fullmatch(r'([0-9]{1,4})\.(avif|webp)', rendition)
+        if not selection:
+            abort(404)
+        width, kind = selection.groups()
+        variant = db.execute('SELECT content FROM cms_media_variants WHERE media_id=? AND width=? AND format=?',
+                             (media_id, int(width), kind)).fetchone()
+        if not variant:
+            abort(404)
+        response = current_app.response_class(variant['content'], mimetype='image/' + kind)
+        response.set_etag(hashlib.sha256(variant['content']).hexdigest())
+        response.headers['Cache-Control'] = 'public, max-age=0, must-revalidate' if live else 'no-store'
+        return response.make_conditional(request)
     if row['original']:
         return redirect(row['original'])
     response = current_app.response_class(row['content'], mimetype=row['mime'])
@@ -850,7 +912,7 @@ def read_sections():
     for key in SECTIONS:
         raw = field('position_' + key, 2, True)
         if not raw.isascii() or not raw.isdecimal() or not 1 <= int(raw) <= len(SECTIONS):
-            raise ValueError('Give the sections distinct positions from 1 to 4.')
+            raise ValueError(f'Give the sections distinct positions from 1 to {len(SECTIONS)}.')
         positions[key] = int(raw)
         content = {
             'heading': field('heading_' + key, 90, 'visible_' + key in request.form),
@@ -1090,3 +1152,41 @@ def export_enquiries():
         writer.writerow(map(csv_cell, [*values, 'Website to Instagram', record['status'], record['notes']]))
     return current_app.response_class(output.getvalue(), mimetype='text/csv',
                                       headers={'Content-Disposition': 'attachment; filename=ayavi-enquiries.csv'})
+
+
+@studio.route('/admin/audience', methods=['GET', 'POST'])
+def audience():
+    studio_only()
+    db = connection()
+    if request.method == 'POST':
+        current_app.extensions['ayavi_limit']('cms-audience', g.user['id'], 60)
+        if request.form.get('confirm') != 'yes':
+            abort(400, 'Confirm the removal first.')
+        try:
+            membership = field('membership', 20)
+            email = field('email', 254, True)
+            code = field('code', 80, True) if membership == 'restock' else ''
+        except ValueError as error:
+            abort(400, str(error))
+        with db:
+            if membership == 'newsletter':
+                removed = db.execute('DELETE FROM subscribers WHERE email=?', (email,)).rowcount
+            elif membership == 'restock':
+                removed = db.execute('DELETE FROM cms_restock_interest WHERE code=? AND email=?', (code, email)).rowcount
+            else:
+                abort(400)
+            if removed:
+                audit('Removed subscription', membership)
+        flash('Subscription removed.' if removed else 'This subscription is already absent.')
+        return redirect(url_for('cms.audience'), code=303)
+
+    query = request.args.get('q', '').strip()[:254]
+    pattern = '%' + query.lower() + '%'
+    newsletter = db.execute('SELECT email,created FROM subscribers WHERE lower(email) LIKE ? ORDER BY created DESC LIMIT 200',
+                            (pattern,)).fetchall()
+    restocks = db.execute("""
+        SELECT i.email,i.code,i.created,r.name FROM cms_restock_interest i
+        LEFT JOIN cms_product_revisions r ON r.code=i.code AND r.stage='draft'
+        WHERE lower(i.email) LIKE ? OR lower(r.name) LIKE ? ORDER BY i.created DESC LIMIT 200
+    """, (pattern, pattern)).fetchall()
+    return cms_page('Subscriptions', 'audience', newsletter=newsletter, restocks=restocks, audience_query=query)

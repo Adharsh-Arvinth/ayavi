@@ -90,6 +90,9 @@ class StudioTests(unittest.TestCase):
         second = self.upload('blue', 'second.png')
         self.assertNotEqual(first, second)
         self.assertEqual(self.get(self.guest, '/catalog-media/' + first).status_code, 404)
+        variant_path = '/catalog-media/' + first + '?view=70.avif'
+        self.assertEqual(self.get(self.guest, variant_path).status_code, 404)
+        self.assertEqual(self.get(self.admin, variant_path).headers['Cache-Control'], 'no-store')
         result = self.post(self.admin, '/admin/collections',
                            {'slug': 'festive', 'name': 'Festive', 'description': 'Test range', 'visible': 'yes'})
         self.assertEqual(result.status_code, 303)
@@ -117,6 +120,10 @@ class StudioTests(unittest.TestCase):
         self.assertIn(b'Listed price per item: INR 2,100.00', offer.data)
         self.assertIn(b'Product link: https://ayavi.example/pieces/test-atlas', offer.data)
         self.assertEqual(self.get(self.guest, '/catalog-media/' + first).status_code, 200)
+        derivative = self.get(self.guest, variant_path)
+        self.assertEqual(derivative.content_type, 'image/avif')
+        self.assertIn('must-revalidate', derivative.headers['Cache-Control'])
+        self.assertIn(b'?view=70.avif', published.data)
         updated = self.product([first], name='Atlas evening', price='3200', variant_stock='17')
         self.assertEqual(self.post(self.admin, editor, updated).status_code, 303)
         self.assertNotIn(b'Atlas evening', self.get(self.guest, '/pieces/test-atlas').data)
@@ -286,6 +293,25 @@ class StudioTests(unittest.TestCase):
             rows = server.db().execute('SELECT code,email FROM cms_restock_interest').fetchall()
             self.assertEqual([(row['code'], row['email']) for row in rows], [('DgUCJYjkyoT', 'restock@example.test')])
             self.assertEqual(server.db().execute('SELECT count(*) FROM subscribers').fetchone()[0], 0)
+
+    def test_subscription_management_separates_consent_and_requires_owner(self):
+        email = 'membership@example.test'
+        page = '/admin/audience'
+        self.assertEqual(self.post(self.guest, '/support', {'action': 'subscribe', 'email': email, 'consent': 'yes'}).status_code, 303)
+        self.assertEqual(self.post(self.guest, '/pieces/vellai-pura/restock', {'email': email, 'consent': 'yes'}, '/pieces/vellai-pura').status_code, 303)
+        self.assertEqual(self.get(self.guest, page).status_code, 404)
+        self.assertIn('no-store', self.get(self.admin, page).headers['Cache-Control'])
+        self.assertIn(email.encode(), self.get(self.admin, page + '?q=membership').data)
+        fields = {'membership': 'restock', 'code': 'DgUCJYjkyoT', 'email': email}
+        self.assertEqual(self.post(self.admin, page, fields).status_code, 400)
+        self.assertEqual(self.post(self.admin, page, {**fields, 'confirm': 'yes', 'code': ''}).status_code, 400)
+        self.assertEqual(self.admin.post(page, base_url=self.base, data={**fields, 'confirm': 'yes'}).status_code, 400)
+        self.assertEqual(self.post(self.admin, page, {**fields, 'confirm': 'yes'}).status_code, 303)
+        with self.app.app_context():
+            self.assertEqual(server.db().execute('SELECT count(*) FROM cms_restock_interest').fetchone()[0], 0)
+            self.assertEqual(server.db().execute('SELECT count(*) FROM subscribers').fetchone()[0], 1)
+        self.assertEqual(self.post(self.admin, page, {'membership': 'newsletter', 'email': email, 'confirm': 'yes'}).status_code, 303)
+        self.assertNotIn(email.encode(), self.get(self.admin, page).data)
 
     def test_optional_stock_dispatch_measurements_and_zero_price(self):
         photo = self.upload()

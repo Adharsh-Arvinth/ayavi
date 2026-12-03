@@ -1,5 +1,6 @@
 <!doctype html>
 {% from 'seo.html' import social %}
+{% from 'responsive-photo.html' import candidates with context %}
 {% set page_title = 'Saved designs' if wishlist_page else collection_page.name if collection_page else 'The collection' %}
 {% set description = collection_page.description if collection_page and collection_page.description else store.seo_description %}
 <html lang="en">
@@ -8,25 +9,33 @@
 <title>{{ page_title }} | {{ store.brand }}</title>
 <meta name="description" content="{{ description }}">
 {% if public_url and not wishlist_page %}{{ social(page_title ~ ' | ' ~ store.brand, description, public_url ~ shop_path, public_url ~ store.logo_url) }}<script type="application/ld+json">{{ breadcrumb_data|tojson }}</script>{% endif %}
+{% set lead = gallery_variants.get(products[0].images[0][0]) if products and products[0].images else none %}
+{% if lead %}<link rel="preload" as="image" type="image/avif" imagesrcset="{{ candidates(lead.avif) }}" imagesizes="(max-width:650px) 90vw, (max-width:800px) 45vw, 32vw" fetchpriority="high">{% endif %}
 <link rel="stylesheet" href="{{ asset_url('style.css') }}">
 <script src="{{ asset_url('shop.js') }}" defer></script>
 <link rel="icon" type="image/webp" href="{{ store.favicon_url }}">
 </head>
 <body>
 {% include 'site-header.html' %}
-<main class="editorial-page" id="main-content">
+<main class="editorial-page shop-page" id="main-content">
   <header class="editorial-heading">
     <h1>{{ page_title }}</h1>
-    <p>{{ 'Keep the pieces you’d like to come back to.' if wishlist_page else collection_page.description if collection_page and collection_page.description else 'Browse designs from the studio.' }}</p>
+    <p>{{ 'Keep the pieces you’d like to come back to.' if wishlist_page else collection_page.description if collection_page and collection_page.description else 'Kota, Tussar and Chanderi from the AYAVI studio.' }}</p>
   </header>
+  <p id="shop-update" class="sr-only" role="status"></p>
+  <div id="shop-results" class="shop-results">
   {% if not wishlist_page %}
-  <details class="filter-panel"{% if filters_active or 'q' in request.args %} open{% endif %}><summary>Search and filter</summary>
+  <nav aria-label="Filter by fabric" class="shop-chips">
+    {% for name,href in fabric_links %}<a href="{{ href }}" data-shop-filter{% if request.args.get('fabric','') == name %} aria-current="true"{% endif %}>{{ name or 'All fabrics' }}</a>{% endfor %}
+  </nav>
+  <details class="filter-panel"{% if request.args.get('q') or 'q' in request.args or request.args.get('sort') == 'name' or request.args.get('size') or request.args.get('color') or request.args.get('category') or request.args.get('availability') or request.args.get('min_price') or request.args.get('max_price') %} open{% endif %}><summary>Search and filter</summary>
   <form class="catalog-filters" method="get" action="{{ shop_path }}" aria-label="Browse collection">
     <div><label for="q">Search</label><input id="q" name="q" type="search" list="design-suggestions" value="{{ request.args.get('q','') }}" maxlength="100" placeholder="Name, fabric or color"></div>
     <datalist id="design-suggestions">{% for item in all_products %}<option value="{{ item.name }}">{% endfor %}</datalist>
-    {% for label, field, options in [('Color','color',colors),('Listed size','size',product_sizes)] %}
+    {% if not show_advanced and request.args.get('fabric') %}<input type="hidden" name="fabric" value="{{ request.args.get('fabric') }}">{% endif %}
+    {% if show_advanced %}{% for label, field, options in [('Colour','color',colors),('Listed size','size',product_sizes)] %}
     <div><label for="{{ field }}">{{ label }}</label><select id="{{ field }}" name="{{ field }}"><option value="">All</option>{% for option in options %}<option{% if request.args.get(field) == option %} selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>
-    {% endfor %}
+    {% endfor %}{% else %}{% for key in ('color','size') if request.args.get(key) %}<input type="hidden" name="{{ key }}" value="{{ request.args.get(key) }}">{% endfor %}{% endif %}
     {% if not show_advanced %}<div><label for="sort">Sort</label><select id="sort" name="sort"><option value="newest">Newest first</option><option value="name"{% if request.args.get('sort') == 'name' %} selected{% endif %}>Name A–Z</option></select></div>{% endif %}
     <button class="button" type="submit">Apply</button>
     {% if show_advanced %}<details class="catalog-advanced"{% if advanced_active or request.args.get('sort') == 'name' %} open{% endif %}>
@@ -41,11 +50,17 @@
     </details>{% endif %}
   </form></details>
   {% endif %}
-  <p class="catalog-count">{{ products|length }} {{ 'design' if products|length == 1 else 'designs' }}{% if filters_active %} · <a class="text-link" href="/shop">Clear filters</a>{% endif %}</p>
-  <div class="catalog-grid">{% for product in products %}{% include 'product-card.html' %}{% endfor %}</div>
+  <div class="shop-result-bar"><p class="catalog-count">{{ products|length }} {{ 'design' if products|length == 1 else 'designs' }}</p>
+  {% if filters_active %}<a class="text-link" href="{{ shop_path }}" data-shop-filter>Clear filters</a>{% endif %}</div>
+  <div class="catalog-grid" data-result-count="{{ products|length }}">{% for product in products %}{% with priority_card=loop.first %}{% include 'product-card.html' %}{% endwith %}{% endfor %}</div>
   {% if not products %}
   <p class="empty-store">{{ 'Save a piece from the collection to find it here.' if wishlist_page else 'No designs match these filters.' }} <a class="text-link" href="/shop">{{ 'Browse the collection' if wishlist_page else 'Clear the filters' }}</a></p>
   {% endif %}
+  {% if not wishlist_page and collections and not collection_page %}
+  <nav class="shop-collections" aria-label="Browse collections">
+    {% for item in collections %}<a class="text-link" href="{{ url_for('cms.public_collection',slug=item.slug) }}">{{ item.name }}</a>{% endfor %}
+  </nav>{% endif %}
+  </div>
 </main>
 {% include 'site-footer.html' %}
 </body>

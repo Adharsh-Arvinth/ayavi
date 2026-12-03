@@ -1,6 +1,7 @@
 <!doctype html>
 {% from 'price.html' import price with context %}
 {% from 'seo.html' import social %}
+{% from 'responsive-photo.html' import candidates, fingerprinted with context %}
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -8,7 +9,7 @@
 <meta name="description" content="{{ product.seo_description or product.description or store.seo_description }}">
 <title>{{ product.seo_title or (name ~ ' | ' ~ store.brand) }}</title>
 {% set cover = gallery_variants.get(images[0][0]) if images else none %}
-{% if cover %}<link rel="preload" as="image" type="image/avif" imagesrcset="{{ cover.avif|map('join',' ')|join('w, ') }}w" imagesizes="(max-width:620px) 100vw, (max-width:800px) 75vw, (max-width:1100px) 50vw, 600px" fetchpriority="high">{% endif %}
+{% if cover %}<link rel="preload" as="image" type="image/avif" imagesrcset="{{ candidates(cover.avif) }}" imagesizes="(max-width:620px) 100vw, (max-width:800px) 75vw, (max-width:1100px) 50vw, 600px" fetchpriority="high">{% endif %}
 <link rel="stylesheet" href="{{ asset_url('style.css') }}">
 <script src="{{ asset_url('photo-viewer.js') }}" defer></script>
 {% if structured_product and images %}
@@ -82,8 +83,8 @@
       <figure class="piece-detail-card" data-piece-reveal>
         <div class="piece-detail-mount" data-piece-tilt>
           <picture>
-            <source type="image/avif" srcset="{{ crop.avif|map('join',' ')|join('w, ') }}w" sizes="(max-width:620px) calc(100vw - 36px), (max-width:800px) 55vw, 420px">
-            <img class="piece-detail-image" src="{{ crop.webp[0][0] }}" srcset="{{ crop.webp|map('join',' ')|join('w, ') }}w" sizes="(max-width:620px) calc(100vw - 36px), (max-width:800px) 55vw, 420px" width="{{ crop.width }}" height="{{ crop.height }}" alt="{{ crop.caption }}" loading="lazy" decoding="async">
+            <source type="image/avif" srcset="{{ candidates(crop.avif) }}" sizes="(max-width:620px) calc(100vw - 36px), (max-width:800px) 55vw, 420px">
+            <img class="piece-detail-image" src="{{ fingerprinted(crop.webp[0][0]) }}" srcset="{{ candidates(crop.webp) }}" sizes="(max-width:620px) calc(100vw - 36px), (max-width:800px) 55vw, 420px" width="{{ crop.width }}" height="{{ crop.height }}" alt="{{ crop.caption }}" loading="lazy" decoding="async">
           </picture>
         </div>
         <figcaption>{{ crop.caption }}</figcaption>

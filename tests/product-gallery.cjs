@@ -50,6 +50,8 @@ async function gesture(cdp, start, end) {
         await page.locator('.piece-track').press('Home');
         await assertPhoto(page, 1, total);
         if (width === 390) {
+          await page.waitForFunction(() => document.querySelector('.piece-track').scrollLeft === 0);
+          await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
           const cdp = await page.context().newCDPSession(page);
           const rect = await page.locator('.piece-track').boundingBox();
           const y = Math.round(rect.y + 170);

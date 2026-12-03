@@ -36,7 +36,7 @@
   <aside class="cms-sidebar">
     <a class="cms-brand" href="/admin"><img src="{{ store.logo_url }}" width="42" height="42" alt="">{{ store.brand }} Studio</a>
     <nav aria-label="Studio navigation">
-      {% for label,path in [('Overview','/admin'),('Orders','/studio-admin'),('Products','/admin/products'),('Collections','/admin/collections'),('Inventory','/admin/inventory'),('Media library','/admin/media'),('Homepage','/admin/content'),('Navigation','/admin/navigation'),('Instagram enquiries','/admin/enquiries'),('Store and SEO','/admin/settings'),('Payment planning','/admin/payments')] %}
+      {% for label,path in [('Overview','/admin'),('Orders','/studio-admin'),('Products','/admin/products'),('Collections','/admin/collections'),('Inventory','/admin/inventory'),('Media library','/admin/media'),('Homepage','/admin/content'),('Navigation','/admin/navigation'),('Instagram enquiries','/admin/enquiries'),('Subscriptions','/admin/audience'),('Store and SEO','/admin/settings'),('Payment planning','/admin/payments')] %}
       <a href="{{ path }}"{% if request.path==path or (view=='product' and path=='/admin/products') %} aria-current="page"{% endif %}>{{ label }}</a>
       {% endfor %}
     </nav>
@@ -50,7 +50,9 @@
     </header>
     {% for category,message in get_flashed_messages(with_categories=true) %}<p class="cms-notice{% if category=='error' %} cms-error{% endif %}" role="{{ 'alert' if category=='error' else 'status' }}">{{ message }}</p>{% endfor %}
 
-    {% if view=='overview' %}
+    {% if view=='audience' %}
+      {% include 'admin-audience.html' %}
+    {% elif view=='overview' %}
     <div class="cms-metrics">{% for metric,count in metrics.items() %}<section><span>{{ metric }}</span><strong>{{ count }}</strong></section>{% endfor %}</div>
     <section class="cms-panel"><h2>Recent changes</h2><ul class="cms-events">{% for event in history %}<li><strong>{{ event.action }}</strong> <span>{{ event.subject }} · {{ event.created }} UTC</span></li>{% else %}<li>Studio activity will appear here.</li>{% endfor %}</ul></section>
 

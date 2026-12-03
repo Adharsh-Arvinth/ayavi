@@ -82,18 +82,32 @@ if (screenshots) mkdirSync(screenshots, { recursive: true });
     await record.locator('select[name=status]').selectOption('Contacted');
     await record.getByLabel('Internal notes').fill('Requested fitting details');
     await record.getByRole('button', { name: 'Save enquiry' }).click();
+    await owner.getByText('Enquiry status updated.', { exact: true }).waitFor();
     await owner.reload();
     assert.equal(await record.locator('select[name=status]').inputValue(), 'Contacted');
     assert.equal(await record.getByLabel('Internal notes').inputValue(), 'Requested fitting details');
     for (const route of ['/admin', '/admin/products', '/admin/content', '/admin/navigation', '/admin/collections',
-      '/admin/settings', '/admin/payments', '/admin/media', '/admin/inventory', '/admin/enquiries']) {
+      '/admin/settings', '/admin/payments', '/admin/media', '/admin/inventory', '/admin/enquiries', '/admin/audience']) {
       assert.equal((await owner.goto(origin + route)).status(), 200, route);
       await owner.evaluate(() => document.fonts.ready);
       assert.equal(await owner.evaluate(() => document.documentElement.scrollWidth), 390, route);
-      if (screenshots && ['/admin', '/admin/content', '/admin/enquiries'].includes(route)) {
+      if (screenshots && ['/admin', '/admin/content', '/admin/enquiries', '/admin/audience'].includes(route)) {
         await owner.screenshot({ path: screenshots + '/' + route.slice(1).replaceAll('/', '-') + '-mobile.jpg', type: 'jpeg', quality: 82 });
       }
     }
+    await owner.goto(origin + '/admin/content');
+    await owner.locator('input[name=heading_fabrics]').fill('Fabric chapter QA');
+    await owner.getByRole('button', { name: 'Save homepage draft' }).click();
+    await owner.getByText('Draft saved. Preview before publishing.', { exact: true }).waitFor();
+    await owner.getByRole('link', { name: 'Preview saved draft' }).click();
+    await owner.getByRole('heading', { name: 'Fabric chapter QA' }).waitFor();
+    await visitor.goto(origin + '/');
+    assert.equal(await visitor.getByRole('heading', { name: 'Fabric chapter QA' }).count(), 0);
+    await owner.goto(origin + '/admin/content');
+    await owner.getByRole('button', { name: 'Publish site changes', exact: true }).click();
+    await owner.getByText('Storefront published.', { exact: true }).waitFor();
+    await visitor.reload();
+    await visitor.getByRole('heading', { name: 'Fabric chapter QA' }).waitFor();
     assert.deepEqual(errors, []);
     console.log('Mobile owner onboarding and login, upload, private draft, publishing, public enquiry, copy action, status persistence, and admin page layouts passed.');
   } finally {

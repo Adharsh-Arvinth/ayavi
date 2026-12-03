@@ -1,17 +1,33 @@
-{% from 'price.html' import price with context %}<article class="catalog-card">
-  <a class="catalog-image portrait-preview" href="{{ url_for('piece_page',slug=product.slug) }}" aria-label="View {{ product.name }}">
-    <span class="portrait-frame"><img src="{{ '/assets/catalog/' ~ product.code ~ '-01-800.webp' if product.original_primary else product.image }}" {% if product.original_primary %}srcset="/assets/catalog/{{ product.code }}-01-480.webp 480w, /assets/catalog/{{ product.code }}-01-800.webp 800w" sizes="(max-width:650px) 50vw, (max-width:900px) 45vw, 32vw"{% endif %} alt="{{ product.images[0][3] or product.name }}" width="{{ product.images[0][1] }}" height="{{ product.images[0][2] }}" loading="lazy" decoding="async"></span>
-  </a>
-  <div class="catalog-caption"><div>
-    {% set heading = 'h3' if compact_card else 'h2' %}<{{ heading }}><a href="{{ url_for('piece_page',slug=product.slug) }}">{{ product.name }}</a></{{ heading }}>
-    <p>{{ product.fabric }} · {{ product.color }}</p>
-    <small>{{ 'In stock' if product.availability == 'Available' else product.availability }}{% if product.new_arrival %} · New arrival{% endif %}</small>
-    <p>{{ price(product,store) }}</p>
+{% from 'price.html' import price with context %}
+{% from 'responsive-photo.html' import photograph with context %}
+{% set target = url_for('cms.preview_product',code=product.code) if preview else url_for('piece_page',slug=product.slug) %}
+{% set sizes = '(max-width:650px) 90vw, (max-width:800px) 45vw, 32vw' if priority_card else '(max-width:800px) 43vw, 30vw' %}
+{% set alternate = product.images[1] if product.images|length > 1 and not editorial_card else none %}
+<article class="catalog-card">
+  {% if product.images %}
+  <div class="catalog-media{% if alternate %} has-second-view{% endif %}">
+    <div class="catalog-views">
+      <a class="catalog-image" href="{{ target }}" aria-label="View {{ product.name }}">
+        {{ photograph(product.images[0], gallery_variants.get(product.images[0][0]), sizes, eager=priority_card, class_name='catalog-primary') }}
+      </a>
+      {% if alternate %}<a class="catalog-image catalog-secondary" href="{{ target }}" tabindex="-1" aria-hidden="true">
+        {% set option = photograph(alternate, gallery_variants.get(alternate[0]), sizes, class_name='catalog-alt', decorative=true) %}
+        {% if shop_path %}<template>{{ option }}</template><noscript>{{ option }}</noscript>{% else %}{{ option }}{% endif %}
+      </a>{% endif %}
+    </div>
+    {% if not catalog_only and not compact_card %}<form class="catalog-save" method="post" action="{{ url_for('toggle_saved',code=product.code) }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="origin" value="{{ 'saved' if wishlist_page else 'shop' }}">
+      {% if not wishlist_page %}{% for key in filter_keys if request.args.get(key) %}<input type="hidden" name="{{ key }}" value="{{ request.args.get(key) }}">{% endfor %}{% endif %}
+      <button class="save-button" type="submit" aria-pressed="{{ 'true' if product.code in saved else 'false' }}" aria-label="{{ 'Remove' if product.code in saved else 'Save' }} {{ product.name }}{{ ' from saved designs' if product.code in saved else '' }}">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M12 20.2 4.7 13a4.6 4.6 0 0 1 6.5-6.5l.8.8.8-.8a4.6 4.6 0 0 1 6.5 6.5Z" fill="{{ 'currentColor' if product.code in saved else 'none' }}" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+      </button>
+    </form>{% endif %}
   </div>
-  {% if not catalog_only and not compact_card %}<form method="post" action="{{ url_for('toggle_saved',code=product.code) }}">
-    <input type="hidden" name="csrf" value="{{ csrf }}">
-    <input type="hidden" name="origin" value="{{ 'saved' if wishlist_page else 'shop' }}">
-    {% if not wishlist_page %}{% for key in filter_keys if request.args.get(key) %}<input type="hidden" name="{{ key }}" value="{{ request.args.get(key) }}">{% endfor %}{% endif %}
-    <button class="save-button" type="submit" aria-pressed="{{ 'true' if product.code in saved else 'false' }}" aria-label="{{ 'Remove' if product.code in saved else 'Save' }} {{ product.name }}{{ ' from saved designs' if product.code in saved else '' }}">{{ '♥' if product.code in saved else '♡' }}</button>
-  </form>{% endif %}</div>
+  {% endif %}
+  <div class="catalog-caption">
+    {% set heading = 'h3' if compact_card else 'h2' %}<{{ heading }}><a href="{{ target }}">{{ product.name }}</a></{{ heading }}>
+    {% if product.fabric or product.color %}<p>{{ product.fabric }}{% if product.fabric and product.color %} <span aria-hidden="true">/</span> {% endif %}{{ product.color }}</p>{% endif %}
+    <div class="catalog-card-meta"><small>{{ 'In stock' if product.availability == 'Available' else product.availability }}</small><p>{{ price(product,store) }}</p></div>
+  </div>
 </article>

@@ -13,7 +13,7 @@ temporary_data = tempfile.TemporaryDirectory()
 os.environ['AYAVI_DATA'] = temporary_data.name
 os.environ['AYAVI_PUBLIC_URL'] = 'https://ayavi.example'
 os.environ['AYAVI_INDEXING_ENABLED'] = '1'
-from server import PRIVATE, app
+from server import PRIVATE, app, asset_url
 
 
 class StoreTests(unittest.TestCase):
@@ -104,6 +104,13 @@ class StoreTests(unittest.TestCase):
                     response = self.get(src)
                     self.assertEqual(response.status_code, 200)
                     response.close()
+
+    def test_campaign_asset_versions_are_immutable_only_for_matching_content(self):
+        asset = 'assets/catalog/product-gallery/DgUCJYjkyoT-02-480.avif'
+        for path, immutable in (('/' + asset, False), ('/' + asset + '?v=111111111111', False), (asset_url(asset), True)):
+            with self.get(path) as response:
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual('immutable' in response.headers['Cache-Control'], immutable)
 
     def test_product_page_preserves_sold_out_enquiry_form(self):
         path = '/pieces/manjal-veyil'
