@@ -1283,8 +1283,8 @@
           480
         ],
         [
-          "/assets/catalog/product-gallery/DgUCJYjkyoT-order-561.webp",
-          561
+          "/assets/catalog/product-gallery/DgUCJYjkyoT-order-800.webp",
+          800
         ]
       ],
       "avif": [
@@ -1297,14 +1297,14 @@
           480
         ],
         [
-          "/assets/catalog/product-gallery/DgUCJYjkyoT-order-561.avif",
-          561
+          "/assets/catalog/product-gallery/DgUCJYjkyoT-order-800.avif",
+          800
         ]
       ],
       "source": "/assets/instagram/DgUCJYjkyoT-01.webp",
-      "caption": "Ivory Kota kurta with a patterned indigo dupatta",
-      "width": 561,
-      "height": 706
+      "caption": "Standing portrait in an ivory Kota kurta and patterned indigo dupatta",
+      "width": 1080,
+      "height": 1350
     },
     "Df909jZE3UU": {
       "webp": [
@@ -1317,8 +1317,8 @@
           480
         ],
         [
-          "/assets/catalog/product-gallery/Df909jZE3UU-order-713.webp",
-          713
+          "/assets/catalog/product-gallery/Df909jZE3UU-order-800.webp",
+          800
         ]
       ],
       "avif": [
@@ -1331,14 +1331,14 @@
           480
         ],
         [
-          "/assets/catalog/product-gallery/Df909jZE3UU-order-713.avif",
-          713
+          "/assets/catalog/product-gallery/Df909jZE3UU-order-800.avif",
+          800
         ]
       ],
       "source": "/assets/instagram/Df909jZE3UU-06.webp",
-      "caption": "Red Tussar kurta neckline, sleeves and draped dupatta",
-      "width": 713,
-      "height": 893
+      "caption": "Standing portrait in a red Tussar kurta with a draped dupatta",
+      "width": 1080,
+      "height": 1350
     },
     "Dfv5y0ak-ak": {
       "webp": [
@@ -1369,10 +1369,10 @@
           800
         ]
       ],
-      "source": "/assets/instagram/Dfv5y0ak-ak-03.webp",
-      "caption": "Yellow Chanderi neckline, floral embroidery and dupatta",
-      "width": 843,
-      "height": 1065
+      "source": "/assets/instagram/Dfv5y0ak-ak-09.webp",
+      "caption": "Standing portrait in a yellow Chanderi suit with floral embroidery",
+      "width": 1080,
+      "height": 1350
     }
   }
 }

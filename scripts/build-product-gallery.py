@@ -30,9 +30,9 @@ DETAILS = {
     ),
 }
 ORDER_PHOTOS = {
-    'DgUCJYjkyoT': ('01', (.22, .36, .74, .85), 'Ivory Kota kurta with a patterned indigo dupatta'),
-    'Df909jZE3UU': ('06', (.31, .30, .97, .92), 'Red Tussar kurta neckline, sleeves and draped dupatta'),
-    'Dfv5y0ak-ak': ('03', (.14, .09, .92, .83), 'Yellow Chanderi neckline, floral embroidery and dupatta'),
+    'DgUCJYjkyoT': ('01', (0, .0625, 1, 1), 'Standing portrait in an ivory Kota kurta and patterned indigo dupatta'),
+    'Df909jZE3UU': ('06', (0, .0375, 1, .975), 'Standing portrait in a red Tussar kurta with a draped dupatta'),
+    'Dfv5y0ak-ak': ('09', (0, .05625, 1, .99375), 'Standing portrait in a yellow Chanderi suit with floral embroidery'),
 }
 
 
