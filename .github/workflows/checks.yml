@@ -20,4 +20,9 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests -v
       - run: python -m compileall -q server.py catalog.py cms.py tests
-      - run: for file in *.js tests/*.cjs scripts/*.mjs; do node --check "$file" || exit 1; done
+      - shell: bash
+        run: |
+          shopt -s nullglob
+          for file in *.js tests/*.cjs scripts/*.mjs; do
+            node --check "$file"
+          done
