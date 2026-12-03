@@ -36,6 +36,22 @@ The starting revision was `9a2055f` on the local commercial-review branch. It al
 
 Verify commercial hosting eligibility, a backup and restore rehearsal, account recovery, owner MFA, and approved data and privacy policies before a commercial launch. The local demonstration uses synthetic data. Payments remain inactive.
 
+## Implementation matrix
+
+| Area | Starting point | Candidate | Evidence and limitations |
+| --- | --- | --- | --- |
+| Product data | Optional prices and variant stock, but no unknown-stock state or owner-managed dispatch range | Preserves integer minor units, adds absence of stock data distinct from zero, dispatch and measurements across drafts and publication | `cms.py`, `admin-cms.html`, `piece.html`; synthetic pricing, stock and publish tests. Owner approval is needed for actual values. |
+| Restocks and fit | Instagram and protected website enquiries | Account-free restock interest in database mode, with separate per-product consent and uniqueness. Native size guide plus focus-restoring dialog. | `server.py`, `size-guide.html`, `piece.html`; no claim of email delivery. No-JavaScript forms and guide tested. |
+| Discovery | Working shop filters and featured campaign | Compact current-catalogue filters, header search and counts, consistent related cards, editorial photographs and keyboard-aware mobile navigation | `shop.html`, `index.html`, `navigation.js`; Chromium and GET filtering. |
+| Owner | Drafts, publishing, uploads, enquiries | Media search and dimensions, optional public copy, publish timestamp, private restock inbox | `cms.py`, `admin-cms.html`, `admin-settings.html`; isolated Studio publish and upload scenario. Archive remains the safe product removal operation. |
+| Performance | Responsive image previews and revalidation | Validated immutable CSS/JS versions, cookie-free catalogue homepage caching, native responsive editorial images | `server.py`, `style.css`, photo templates; authenticated state isolation and static response tests. Original image and font URLs are still mutable and revalidated. |
+| SEO | Public origin implied indexability | Explicit opt-in, canonical collection page, full image arrays, approved price and availability offers, breadcrumbs, expanded sitemap | `server.py`, `seo.html`, route templates; synthetic production mode only, live indexing left as-is. |
+| Security | Sessions, protected Studio, CSRF, trusted file decoding | Reuses the existing security controls for restocks, CMS fields and cache eligibility | Unit and isolated PostgreSQL tests. Backup, account recovery, MFA, a production security review, and retention operations remain business and operational gates. |
+
+## Deferred product gallery
+
+The subsequent swipeable product gallery request is queued separately at the user's direction. The existing photo viewer, thumbnail links, keyboard browsing and original images are retained for this release candidate.
+
 ## Phase log
 
 ### Phase 0 · Baseline

@@ -2,6 +2,7 @@
 {% from 'seo.html' import social %}
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Size guide | {{ store.brand }}</title><meta name="description" content="How to take body measurements for an AYAVI enquiry.">
+<link rel="icon" href="{{ store.favicon_url }}">
 {% if public_url %}{{ social('Size guide | ' ~ store.brand,'How to take body measurements for an enquiry.',public_url ~ request.path,public_url ~ store.logo_url) }}{% endif %}<link rel="stylesheet" href="{{ asset_url('style.css') }}"></head>
 <body>{% include 'site-header.html' %}<main id="main-content" class="editorial-page">
 <header class="editorial-heading"><h1>Size guide</h1></header><section class="size-guide-copy" aria-label="Measurement guidance">{% include 'size-guide-copy.html' %}</section>

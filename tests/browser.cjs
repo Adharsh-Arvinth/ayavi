@@ -37,7 +37,8 @@ if (screenshotDir) mkdirSync(screenshotDir, { recursive: true });
       if (width <= 800) {
         await page.getByText('Menu', { exact: true }).click();
         assert.ok(await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'Saved designs' }).isVisible());
-        await page.getByText('Menu', { exact: true }).click();
+        await page.keyboard.press('Escape');
+        assert.equal(await page.locator('.mobile-menu').evaluate(menu => menu.open), false);
       }
       if (width <= 650) await page.getByText('Search and filter', { exact: true }).click();
       await page.getByLabel('Search', { exact: true }).fill('yellow');
@@ -61,6 +62,12 @@ if (screenshotDir) mkdirSync(screenshotDir, { recursive: true });
         assert.equal(await page.locator('#photo-count').textContent(), '3 of 10');
       }
       await page.keyboard.press('Escape');
+      const sizeGuide = page.getByRole('link', { name: 'Size guide', exact: true });
+      await sizeGuide.focus();
+      await page.keyboard.press('Enter');
+      assert.equal(await page.locator('#size-guide-dialog').evaluate(dialog => dialog.open), true);
+      await page.keyboard.press('Escape');
+      assert.equal(await sizeGuide.evaluate(link => document.activeElement === link), true);
       const orderLink = page.getByRole('link', { name: 'Request a restock on AYAVI' });
       assert.equal(await orderLink.getAttribute('href'), '/order.html?design=Dfv5y0ak-ak');
       await page.locator('#piece-variant').selectOption('MANJAL-VEYIL-M');

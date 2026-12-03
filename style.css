@@ -314,6 +314,7 @@ footer>a:last-child{font-size:13px}
 .size-guide-dialog{width:min(92vw,580px);max-height:90dvh;padding:24px;border:0;background:var(--paper);color:var(--ink)}
 .size-guide-dialog::backdrop{background:#202620bd}
 .size-guide-dialog h2{font-size:clamp(36px,7vw,58px)}
+.cms-media-grid details>summary{min-height:var(--control-target);padding-block:12px;cursor:pointer}
 .piece-mobile-bar{display:none}
 @media(max-width:650px){
  body:has(.piece-mobile-bar){padding-bottom:calc(86px + env(safe-area-inset-bottom))}

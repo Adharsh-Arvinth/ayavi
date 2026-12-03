@@ -1,0 +1,661 @@
+{
+  "axe": [
+    {
+      "width": 390,
+      "path": "/",
+      "violations": []
+    },
+    {
+      "width": 390,
+      "path": "/shop",
+      "violations": []
+    },
+    {
+      "width": 390,
+      "path": "/pieces/vellai-pura",
+      "violations": []
+    },
+    {
+      "width": 390,
+      "path": "/about",
+      "violations": []
+    },
+    {
+      "width": 390,
+      "path": "/support",
+      "violations": []
+    },
+    {
+      "width": 390,
+      "path": "/size-guide",
+      "violations": []
+    },
+    {
+      "width": 390,
+      "path": "/order.html",
+      "violations": []
+    },
+    {
+      "width": 390,
+      "path": "/saved",
+      "violations": []
+    },
+    {
+      "width": 390,
+      "path": "/bag",
+      "violations": []
+    },
+    {
+      "width": 390,
+      "path": "/profile",
+      "violations": []
+    },
+    {
+      "width": 390,
+      "path": "/studio-admin/sign-in",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/shop",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/pieces/vellai-pura",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/about",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/support",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/size-guide",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/order.html",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/saved",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/bag",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/profile",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/studio-admin/sign-in",
+      "violations": []
+    },
+    {
+      "width": 390,
+      "path": "/admin",
+      "violations": []
+    },
+    {
+      "width": 390,
+      "path": "/admin/products/DgUCJYjkyoT",
+      "violations": []
+    },
+    {
+      "width": 390,
+      "path": "/admin/media",
+      "violations": []
+    },
+    {
+      "width": 390,
+      "path": "/admin/enquiries",
+      "violations": []
+    },
+    {
+      "width": 390,
+      "path": "/admin/settings",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/admin",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/admin/products/DgUCJYjkyoT",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/admin/media",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/admin/enquiries",
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "path": "/admin/settings",
+      "violations": []
+    }
+  ],
+  "widths": [
+    {
+      "width": 320,
+      "path": "/",
+      "scroll": 320
+    },
+    {
+      "width": 320,
+      "path": "/shop",
+      "scroll": 320
+    },
+    {
+      "width": 320,
+      "path": "/pieces/vellai-pura",
+      "scroll": 320
+    },
+    {
+      "width": 320,
+      "path": "/about",
+      "scroll": 320
+    },
+    {
+      "width": 320,
+      "path": "/support",
+      "scroll": 320
+    },
+    {
+      "width": 320,
+      "path": "/size-guide",
+      "scroll": 320
+    },
+    {
+      "width": 320,
+      "path": "/order.html",
+      "scroll": 320
+    },
+    {
+      "width": 320,
+      "path": "/saved",
+      "scroll": 320
+    },
+    {
+      "width": 320,
+      "path": "/bag",
+      "scroll": 320
+    },
+    {
+      "width": 320,
+      "path": "/profile",
+      "scroll": 320
+    },
+    {
+      "width": 320,
+      "path": "/studio-admin/sign-in",
+      "scroll": 320
+    },
+    {
+      "width": 360,
+      "path": "/",
+      "scroll": 360
+    },
+    {
+      "width": 360,
+      "path": "/shop",
+      "scroll": 360
+    },
+    {
+      "width": 360,
+      "path": "/pieces/vellai-pura",
+      "scroll": 360
+    },
+    {
+      "width": 360,
+      "path": "/about",
+      "scroll": 360
+    },
+    {
+      "width": 360,
+      "path": "/support",
+      "scroll": 360
+    },
+    {
+      "width": 360,
+      "path": "/size-guide",
+      "scroll": 360
+    },
+    {
+      "width": 360,
+      "path": "/order.html",
+      "scroll": 360
+    },
+    {
+      "width": 360,
+      "path": "/saved",
+      "scroll": 360
+    },
+    {
+      "width": 360,
+      "path": "/bag",
+      "scroll": 360
+    },
+    {
+      "width": 360,
+      "path": "/profile",
+      "scroll": 360
+    },
+    {
+      "width": 360,
+      "path": "/studio-admin/sign-in",
+      "scroll": 360
+    },
+    {
+      "width": 390,
+      "path": "/",
+      "scroll": 390
+    },
+    {
+      "width": 390,
+      "path": "/shop",
+      "scroll": 390
+    },
+    {
+      "width": 390,
+      "path": "/pieces/vellai-pura",
+      "scroll": 390
+    },
+    {
+      "width": 390,
+      "path": "/about",
+      "scroll": 390
+    },
+    {
+      "width": 390,
+      "path": "/support",
+      "scroll": 390
+    },
+    {
+      "width": 390,
+      "path": "/size-guide",
+      "scroll": 390
+    },
+    {
+      "width": 390,
+      "path": "/order.html",
+      "scroll": 390
+    },
+    {
+      "width": 390,
+      "path": "/saved",
+      "scroll": 390
+    },
+    {
+      "width": 390,
+      "path": "/bag",
+      "scroll": 390
+    },
+    {
+      "width": 390,
+      "path": "/profile",
+      "scroll": 390
+    },
+    {
+      "width": 390,
+      "path": "/studio-admin/sign-in",
+      "scroll": 390
+    },
+    {
+      "width": 430,
+      "path": "/",
+      "scroll": 430
+    },
+    {
+      "width": 430,
+      "path": "/shop",
+      "scroll": 430
+    },
+    {
+      "width": 430,
+      "path": "/pieces/vellai-pura",
+      "scroll": 430
+    },
+    {
+      "width": 430,
+      "path": "/about",
+      "scroll": 430
+    },
+    {
+      "width": 430,
+      "path": "/support",
+      "scroll": 430
+    },
+    {
+      "width": 430,
+      "path": "/size-guide",
+      "scroll": 430
+    },
+    {
+      "width": 430,
+      "path": "/order.html",
+      "scroll": 430
+    },
+    {
+      "width": 430,
+      "path": "/saved",
+      "scroll": 430
+    },
+    {
+      "width": 430,
+      "path": "/bag",
+      "scroll": 430
+    },
+    {
+      "width": 430,
+      "path": "/profile",
+      "scroll": 430
+    },
+    {
+      "width": 430,
+      "path": "/studio-admin/sign-in",
+      "scroll": 430
+    },
+    {
+      "width": 768,
+      "path": "/",
+      "scroll": 768
+    },
+    {
+      "width": 768,
+      "path": "/shop",
+      "scroll": 768
+    },
+    {
+      "width": 768,
+      "path": "/pieces/vellai-pura",
+      "scroll": 768
+    },
+    {
+      "width": 768,
+      "path": "/about",
+      "scroll": 768
+    },
+    {
+      "width": 768,
+      "path": "/support",
+      "scroll": 768
+    },
+    {
+      "width": 768,
+      "path": "/size-guide",
+      "scroll": 768
+    },
+    {
+      "width": 768,
+      "path": "/order.html",
+      "scroll": 768
+    },
+    {
+      "width": 768,
+      "path": "/saved",
+      "scroll": 768
+    },
+    {
+      "width": 768,
+      "path": "/bag",
+      "scroll": 768
+    },
+    {
+      "width": 768,
+      "path": "/profile",
+      "scroll": 768
+    },
+    {
+      "width": 768,
+      "path": "/studio-admin/sign-in",
+      "scroll": 768
+    },
+    {
+      "width": 1024,
+      "path": "/",
+      "scroll": 1024
+    },
+    {
+      "width": 1024,
+      "path": "/shop",
+      "scroll": 1024
+    },
+    {
+      "width": 1024,
+      "path": "/pieces/vellai-pura",
+      "scroll": 1024
+    },
+    {
+      "width": 1024,
+      "path": "/about",
+      "scroll": 1024
+    },
+    {
+      "width": 1024,
+      "path": "/support",
+      "scroll": 1024
+    },
+    {
+      "width": 1024,
+      "path": "/size-guide",
+      "scroll": 1024
+    },
+    {
+      "width": 1024,
+      "path": "/order.html",
+      "scroll": 1024
+    },
+    {
+      "width": 1024,
+      "path": "/saved",
+      "scroll": 1024
+    },
+    {
+      "width": 1024,
+      "path": "/bag",
+      "scroll": 1024
+    },
+    {
+      "width": 1024,
+      "path": "/profile",
+      "scroll": 1024
+    },
+    {
+      "width": 1024,
+      "path": "/studio-admin/sign-in",
+      "scroll": 1024
+    },
+    {
+      "width": 1280,
+      "path": "/",
+      "scroll": 1280
+    },
+    {
+      "width": 1280,
+      "path": "/shop",
+      "scroll": 1280
+    },
+    {
+      "width": 1280,
+      "path": "/pieces/vellai-pura",
+      "scroll": 1280
+    },
+    {
+      "width": 1280,
+      "path": "/about",
+      "scroll": 1280
+    },
+    {
+      "width": 1280,
+      "path": "/support",
+      "scroll": 1280
+    },
+    {
+      "width": 1280,
+      "path": "/size-guide",
+      "scroll": 1280
+    },
+    {
+      "width": 1280,
+      "path": "/order.html",
+      "scroll": 1280
+    },
+    {
+      "width": 1280,
+      "path": "/saved",
+      "scroll": 1280
+    },
+    {
+      "width": 1280,
+      "path": "/bag",
+      "scroll": 1280
+    },
+    {
+      "width": 1280,
+      "path": "/profile",
+      "scroll": 1280
+    },
+    {
+      "width": 1280,
+      "path": "/studio-admin/sign-in",
+      "scroll": 1280
+    },
+    {
+      "width": 1440,
+      "path": "/",
+      "scroll": 1440
+    },
+    {
+      "width": 1440,
+      "path": "/shop",
+      "scroll": 1440
+    },
+    {
+      "width": 1440,
+      "path": "/pieces/vellai-pura",
+      "scroll": 1440
+    },
+    {
+      "width": 1440,
+      "path": "/about",
+      "scroll": 1440
+    },
+    {
+      "width": 1440,
+      "path": "/support",
+      "scroll": 1440
+    },
+    {
+      "width": 1440,
+      "path": "/size-guide",
+      "scroll": 1440
+    },
+    {
+      "width": 1440,
+      "path": "/order.html",
+      "scroll": 1440
+    },
+    {
+      "width": 1440,
+      "path": "/saved",
+      "scroll": 1440
+    },
+    {
+      "width": 1440,
+      "path": "/bag",
+      "scroll": 1440
+    },
+    {
+      "width": 1440,
+      "path": "/profile",
+      "scroll": 1440
+    },
+    {
+      "width": 1440,
+      "path": "/studio-admin/sign-in",
+      "scroll": 1440
+    },
+    {
+      "width": 1920,
+      "path": "/",
+      "scroll": 1920
+    },
+    {
+      "width": 1920,
+      "path": "/shop",
+      "scroll": 1920
+    },
+    {
+      "width": 1920,
+      "path": "/pieces/vellai-pura",
+      "scroll": 1920
+    },
+    {
+      "width": 1920,
+      "path": "/about",
+      "scroll": 1920
+    },
+    {
+      "width": 1920,
+      "path": "/support",
+      "scroll": 1920
+    },
+    {
+      "width": 1920,
+      "path": "/size-guide",
+      "scroll": 1920
+    },
+    {
+      "width": 1920,
+      "path": "/order.html",
+      "scroll": 1920
+    },
+    {
+      "width": 1920,
+      "path": "/saved",
+      "scroll": 1920
+    },
+    {
+      "width": 1920,
+      "path": "/bag",
+      "scroll": 1920
+    },
+    {
+      "width": 1920,
+      "path": "/profile",
+      "scroll": 1920
+    },
+    {
+      "width": 1920,
+      "path": "/studio-admin/sign-in",
+      "scroll": 1920
+    }
+  ]
+}
