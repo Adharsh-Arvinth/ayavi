@@ -14,7 +14,7 @@ The starting revision was `9a2055f` on the local commercial-review branch. It al
 | 1 · Conversion | Verified | Restock consent and deduplication, size/price guidance, request links |
 | 2 · Design system | Implemented | AYAVI tokens and reference principles |
 | 3 · Storefront | Implemented | Gallery, layout, discovery, motion, no-script fallback |
-| 4 · Studio | Pending | Owner editing and publishing on isolated data |
+| 4 · Studio | Verified | Owner editing and publishing on isolated data |
 | 5 · Performance | Pending | Validated caching and cache isolation, local metrics |
 | 6 · SEO | Pending | Explicit opt-in, accurate structured data and indexable sitemap |
 | 7 · Accessibility | Pending | Representative widths, focus, axe and reduced motion |
@@ -45,3 +45,7 @@ Python 3.12 ran all 16 unittest cases in 1.660 seconds with no failures or skips
 ### Phase 1 · Conversion
 
 Added an account-free size guide with native navigation and optional dialog, mobile enquiry shortcuts, intentional unknown prices, owner-entered dispatch and measurements, and distinct unknown and zero inventory. A product-specific consent form records restock interest separately from newsletter subscriptions. It provides no delivery guarantee. The Studio inbox lists restock interest. Product routes, Instagram preparation, and protected website requests retain their roles. Eighteen server tests passed, including restock CSRF, email and consent validation, deduplication, and persistence of approved price, dispatch and stock fields.
+
+### Phases 2–4 · Design, storefront and Studio
+
+Centralized editorial tokens, removed skew from the campaign and product entrance, differentiated the lookbook with secondary original photos, aligned related items with shop cards, and improved filter discovery and mobile menu dismissal. The owner can search the media library by title, alt text and folder, see stored upload sizes and photo dimensions, and edit optional care, service and studio copy. Draft/publish protections and existing media storage remain in place. Eighteen unit tests and the isolated Chromium Studio scenario passed. A test locator was updated to match the new stock label and to distinguish the mobile shortcut from the account order link.

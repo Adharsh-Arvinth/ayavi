@@ -25,7 +25,7 @@
   <input type="hidden" name="restock_policy" value="1">
   <label class="cms-check"><input type="checkbox" name="restock_enquiries"{% if draft.restock_enquiries %} checked{% endif %}> Allow enquiries about sold-out pieces</label></div></section>
   <section class="cms-panel"><h2>Website content and policies</h2><div class="cms-fields">
-  {% for label,name in [('About page','about'),('Size guide and approved measurements','size_guide'),('Shipping information','shipping'),('Returns','returns'),('Privacy notice','privacy'),('Terms and conditions','terms')] %}{{ textarea(label,name,draft[name]) }}{% endfor %}</div></section>
+  {% for label,name in [('About page','about'),('Approved studio and team story','studio_notes'),('Approved textile and design notes','textile_notes'),('Size guide and approved measurements','size_guide'),('Care guidance','care_guide'),('Client services and common questions','service_faq'),('Shipping information','shipping'),('Returns','returns'),('Privacy notice','privacy'),('Terms and conditions','terms')] %}{{ textarea(label,name,draft[name]) }}{% endfor %}</div></section>
   <section class="cms-panel"><h2>Search and sharing</h2><div class="cms-fields">
   {{ input('Default SEO title','seo_title',draft.seo_title) }}{{ textarea('Default SEO description','seo_description',draft.seo_description) }}</div></section>
   <button class="button">Save store draft</button>

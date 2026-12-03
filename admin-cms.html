@@ -79,12 +79,12 @@
       {{ csrf_input() }}
       <section class="cms-panel"><h2>Product details</h2><div class="cms-fields">
       {{ input('Product name','name',submitted.get('name','') if submitted else product.name|default(''),required=true) }}
-      {% if not product %}{{ input('URL slug','slug',submitted.get('slug','') if submitted else '',required=true) }}{% else %}<p class="cms-path">Product URL <code>/pieces/{{ product.slug }}</code></p>{% endif %}
+      {% if not product %}{{ input('URL slug','slug',submitted.get('slug','') if submitted else '',required=true) }}{% else %}<p class="cms-path">Product URL <code>/pieces/{{ product.slug }}</code>{% if product.published and product.published_at %}<br>Published {{ product.published_at }} UTC{% endif %}</p>{% endif %}
       {{ input('Fabric','fabric',submitted.get('fabric','') if submitted else product.fabric|default('')) }}{{ input('Display colour','color',submitted.get('color','') if submitted else product.color|default('')) }}
       {{ input('Category','category',submitted.get('category','') if submitted else product.category|default('')) }}
       <label>Availability<select name="availability">{% for state in availability %}<option{% if state==(submitted.get('availability') if submitted else product.availability|default('Sold out')) %} selected{% endif %}>{{ state }}</option>{% endfor %}</select></label>
-      {{ input('Regular price','price',submitted.get('price','') if submitted else (('%.2f'|format(product.price_cents/100)) if product and product.price_cents is not none else '')) }}
-      {{ input('Sale price','sale_price',submitted.get('sale_price','') if submitted else (('%.2f'|format(product.sale_cents/100)) if product and product.sale_cents is not none else '')) }}
+      {{ input('Regular price','price',submitted.get('price','') if submitted else price_input(product.price_cents if product else none)) }}
+      {{ input('Sale price','sale_price',submitted.get('sale_price','') if submitted else price_input(product.sale_cents if product else none)) }}
       {{ textarea('Description','description',submitted.get('description','') if submitted else product.description|default('')) }}{{ textarea('Specifications','specifications',submitted.get('specifications','') if submitted else product.specifications|default('')) }}
       {{ input('Dispatch days','dispatch_min',submitted.get('dispatch_min','') if submitted else product.dispatch_min|default(''),'number') }}
       {{ input('Upper dispatch estimate in days (optional)','dispatch_max',submitted.get('dispatch_max','') if submitted else product.dispatch_max|default(''),'number') }}
@@ -134,15 +134,16 @@
     <form method="post" enctype="multipart/form-data" class="cms-form">{{ csrf_input() }}<div class="cms-fields">
       <label>Images or MP4 videos<input name="files" type="file" accept="image/jpeg,image/png,image/webp,image/avif,video/mp4" multiple required data-upload></label>
       {{ input('Folder','folder','Studio') }}{{ input('Image description','alt') }}
-      <label>Replace file (optional)<select name="replace"><option value="">Upload new files</option>{% for file in rows %}<option value="{{ file.id }}">{{ file.title }}</option>{% endfor %}</select></label>
+      <label>Replace file (optional)<select name="replace"><option value="">Upload new files</option>{% for file in media_options %}<option value="{{ file.id }}">{{ file.title }}</option>{% endfor %}</select></label>
     </div><p>Up to {{ upload_file_mb }} MB per file and {{ upload_request_mb }} MB per submission. Replacing a file updates every placement using it.</p>
     <div class="cms-upload-preview" data-upload-preview></div><button class="button">Save files</button></form></section>
-    <div class="cms-actions"><a href="/admin/media" class="cms-secondary">All folders</a>{% for name in folders %}<a href="{{ url_for('cms.media_library',folder=name) }}" class="cms-secondary">{{ name }}</a>{% endfor %}</div>
+    <form class="cms-actions" method="get" action="{{ url_for('cms.media_library') }}"><label>Search media <input type="search" name="q" maxlength="100" value="{{ media_search }}"></label>{% if folder %}<input type="hidden" name="folder" value="{{ folder }}">{% endif %}<button class="cms-secondary">Search</button></form>
+    <div class="cms-actions"><a href="{{ url_for('cms.media_library',q=media_search) }}" class="cms-secondary">All folders</a>{% for name in folders %}<a href="{{ url_for('cms.media_library',folder=name,q=media_search) }}" class="cms-secondary">{{ name }}</a>{% endfor %}</div>
     <div class="cms-media-grid">
     {% for file in rows %}<article class="cms-panel">
       {% if file.mime.startswith('image/') %}<img src="{{ url_for('cms.media_file',media_id=file.id) }}" alt="{{ file.alt }}" width="220" height="190" loading="lazy">
       {% else %}<video src="{{ url_for('cms.media_file',media_id=file.id) }}" controls playsinline preload="none"></video>{% endif %}
-      <h3>{{ file.title }}</h3><p>{{ file.folder }}</p>
+      <h3>{{ file.title }}</h3><p>{{ file.folder }}{% if file.width and file.height %} · {{ file.width }} × {{ file.height }} px{% endif %}{% if file.bytes is not none %} · {{ ((file.bytes + 999) // 1000) }} KB{% endif %}</p>
       <details><summary>Edit file details</summary>
         <form method="post" action="{{ url_for('cms.media_details',media_id=file.id) }}" class="cms-form">{{ csrf_input() }}
         {{ input('Title','title',file.title,required=true) }}{{ input('Folder','folder',file.folder,required=true) }}

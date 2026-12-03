@@ -135,7 +135,7 @@ DEFAULTS = {
     'store_open': True, 'restock_enquiries': True, 'footer': '', 'about': 'AYAVI makes clothing for everyday celebrations.',
     'planned_mode': 'Instagram', 'provider': 'None', 'gateway_enabled': False, 'gateway_environment': 'Test',
     'checkout_cta': 'Continue to checkout', 'featured_collection': '', 'featured_products': [],
-    'size_guide': '',
+    'size_guide': '', 'studio_notes': '', 'textile_notes': '', 'service_faq': '', 'care_guide': '',
 }
 SECTIONS = {
     'hero': {'heading': 'Soft by nature.', 'subtitle': 'Kota, Tussar and Chanderi sets for the days you want to dress up a little.',
@@ -327,6 +327,10 @@ def money(cents, currency):
     return '' if cents is None else f'{currency} {Decimal(cents) / 100:,.2f}'
 
 
+def price_input(cents):
+    return '' if cents is None else f'{Decimal(cents) / 100:.2f}'
+
+
 def csv_cell(value):
     if isinstance(value, str) and (value.startswith(('\t', '\r', '\n'))
                                    or value.lstrip().startswith(('=', '+', '-', '@', '＝', '＋', '－', '＠'))):
@@ -355,6 +359,7 @@ def valid_slug(name):
 def get_draft(code):
     row = connection().execute("""
         SELECT r.*,p.slug,p.archived,d.dispatch_min,d.dispatch_max,d.measurements,
+          (SELECT max(a.created) FROM cms_audit a WHERE a.action='publish' AND a.subject=r.code) AS published_at,
           EXISTS(SELECT 1 FROM cms_product_revisions live WHERE live.code=p.code AND live.stage='live') AS published
         FROM cms_product_revisions r JOIN cms_products p ON p.code=r.code
         LEFT JOIN cms_product_details d ON d.revision_id=r.id
@@ -700,9 +705,12 @@ def media_library():
         else:
             flash('Media library updated.')
         return redirect(url_for('cms.media_library'), code=303)
-    rows = db.execute('SELECT id,title,alt,folder,mime FROM cms_library ORDER BY folder,title').fetchall()
+    rows = db.execute('SELECT id,title,alt,folder,mime,width,height,length(content) AS bytes FROM cms_library ORDER BY folder,title').fetchall()
     folder = request.args.get('folder', '')
-    return cms_page('Media library', 'media', rows=[row for row in rows if not folder or row['folder'] == folder],
+    search = request.args.get('q', '').strip()[:100]
+    matching = [row for row in rows if (not folder or row['folder'] == folder)
+                and search.casefold() in ' '.join((row['title'], row['alt'], row['folder'])).casefold()]
+    return cms_page('Media library', 'media', rows=matching, media_options=rows, media_search=search,
                     folders=sorted({row['folder'] for row in rows}), folder=folder)
 
 
@@ -791,6 +799,7 @@ def parse_settings(scope, values):
             'brand': 64, 'email': 254, 'phone': 60, 'address': 400, 'shipping': 1800, 'returns': 1800,
             'privacy': 5000, 'terms': 5000, 'announcement': 160, 'footer': 400, 'about': 4000,
             'seo_title': 100, 'seo_description': 200, 'social_label': 45, 'size_guide': 2400,
+            'studio_notes': 2400, 'textile_notes': 2400, 'service_faq': 2400, 'care_guide': 2400,
         }.items():
             values[key] = field(key, length, key == 'brand')
         if values['email'] and not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', values['email']):
@@ -958,7 +967,7 @@ def public_information(policy=None):
         abort(404)
     if not body:
         abort(404)
-    return render_template('cms-info.html', title=title, body=body)
+    return render_template('cms-info.html', title=title, body=body, about_page=policy is None)
 
 
 def enquiry_is_open(product, settings):

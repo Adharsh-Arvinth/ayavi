@@ -213,7 +213,7 @@ def template_values():
     if not CATALOG_ONLY and 'csrf' not in session and request.endpoint != 'home':
         session['csrf'] = secrets.token_urlsafe(32)
     return {'csrf': session.get('csrf'), 'designs': display_titles(), 'sizes': SIZES, 'states': STATES,
-            'store': cms.site_content(), 'money': cms.money, 'asset_url': asset_url,
+            'store': cms.site_content(), 'money': cms.money, 'price_input': cms.price_input, 'asset_url': asset_url,
             'public_url': PUBLIC_URL, 'catalog_only': CATALOG_ONLY,
             'upload_file_mb': app.config['MAX_UPLOAD_FILE_MB'],
             'upload_request_mb': app.config['MAX_CONTENT_LENGTH'] // (1024 * 1024),

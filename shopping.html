@@ -58,6 +58,7 @@
       <button class="button" type="submit">Find request</button></form>
     {% if order %}<article class="order-record"><h2>{{ order.status }}</h2><p>{{ order.reference }}</p>{% include 'request-items.html' %}</article>{% endif %}</section>
   {% elif view == 'support' %}
+    {% for label,copy in [('Client services',store.service_faq),('Care guidance',store.care_guide)] if copy %}<section class="size-guide-copy"><h2>{{ label }}</h2><p class="cms-public-copy">{{ copy }}</p></section>{% endfor %}
     <div class="commerce-layout"><section class="inquiry" aria-labelledby="support-title">
       <h2 id="support-title">Contact the studio</h2>
       {% if store.email %}<p><a class="text-link" href="mailto:{{ store.email }}">{{ store.email }}</a></p>{% endif %}
