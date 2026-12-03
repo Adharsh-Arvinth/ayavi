@@ -17,6 +17,26 @@
       const media = track.closest('.catalog-media');
       const toggle = media.querySelector('.catalog-view-toggle');
       if (!toggle) continue;
+      async function loadAlternate() {
+        activate();
+        const image = track.querySelector('.catalog-secondary img');
+        image.loading = 'eager';
+        await image.decode();
+      }
+      let hoverTimer;
+      track.addEventListener('pointerenter', event => {
+        if (event.pointerType !== 'mouse' || !matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)').matches) return;
+        hoverTimer = setTimeout(async () => {
+          try {
+            await loadAlternate();
+            if (track.matches(':hover')) media.setAttribute('data-hover-view', '');
+          } catch { /* Keep the first photograph if the alternate is unavailable. */ }
+        }, 140);
+      });
+      track.addEventListener('pointerleave', () => {
+        clearTimeout(hoverTimer);
+        media.removeAttribute('data-hover-view');
+      });
       toggle.hidden = false;
       toggle.addEventListener('click', async () => {
         const show = toggle.getAttribute('aria-pressed') !== 'true';
@@ -25,11 +45,8 @@
           media.removeAttribute('data-second-view');
           return;
         }
-        activate();
-        const image = track.querySelector('.catalog-secondary img');
-        image.loading = 'eager';
         try {
-          await image.decode();
+          await loadAlternate();
           if (toggle.getAttribute('aria-pressed') === 'true') media.setAttribute('data-second-view', '');
         } catch {
           toggle.setAttribute('aria-pressed', 'false');

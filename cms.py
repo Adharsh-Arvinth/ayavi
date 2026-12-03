@@ -140,7 +140,7 @@ DEFAULTS = {
     'email': '', 'phone': '', 'address': '', 'social_label': '', 'social_url': '', 'currency': 'INR',
     'shipping': 'AYAVI lists dispatch within 12–15 days for made-to-order pieces. Confirm the estimate with the studio.',
     'returns': 'Confirm the applicable exchange and return terms with the studio before ordering.',
-    'privacy': '', 'terms': '', 'announcement': '', 'seo_title': 'AYAVI | Made-to-order clothing',
+    'privacy': '', 'terms': '', 'announcement': '', 'seo_title': 'AYAVI',
     'seo_description': 'Explore AYAVI’s original Kota, Tussar and Chanderi sets.',
     'store_open': True, 'restock_enquiries': True, 'footer': '', 'about': 'AYAVI makes clothing for everyday celebrations.',
     'planned_mode': 'Instagram', 'provider': 'None', 'gateway_enabled': False, 'gateway_environment': 'Test',
@@ -332,6 +332,8 @@ def site_content(stage='live'):
     db = connection()
     values = json.loads(db.execute('SELECT content FROM cms_settings WHERE stage=?', (stage,)).fetchone()['content'])
     values = {**DEFAULTS, **values}
+    if values['seo_title'] == 'AYAVI | Made-to-order clothing':
+        values['seo_title'] = values['brand']
     values['instagram_profile'] = f"https://www.instagram.com/{values['instagram']}/"
     values['instagram_link'] = values['instagram_destination'] or f"https://ig.me/m/{values['instagram']}"
     values['active_mode'] = 'Instagram'

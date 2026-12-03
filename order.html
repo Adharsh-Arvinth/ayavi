@@ -1,4 +1,5 @@
 <!doctype html>
+{% from 'responsive-photo.html' import photograph with context %}
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -11,27 +12,35 @@
 </head>
 <body>
 {% include 'site-header.html' %}
+{% set card_sizes = '(max-width:600px) 44vw, (max-width:1530px) 31vw, 460px' %}
+{% set preview_sizes = '(max-width:650px) 100vw, (max-width:1530px) 40vw, 590px' %}
 <main id="main-content" class="order-page">
   <div class="order-heading"><p class="eyebrow">Made to order</p><h1>Find your fit.</h1><p class="lede">Ask about a restock or tell AYAVI what you’d like made.</p></div>
   <section class="order-collection" aria-labelledby="choose-design">
     <h2 id="choose-design">Choose a design</h2>
     <ul class="order-pieces">
       {% for slug, (code, fabric) in pieces.items() %}
-      <li>
-        <a href="{{ url_for('order_page', design=code) }}" {% if code == selected %}aria-current="true"{% endif %}>
-          <img src="{{ catalog[code].image }}" alt="" width="480" height="600">
-          <strong>{{ designs[code] }}</strong>
-          <span>{{ fabric }}</span>
+      <li data-order-design="{{ code }}">
+        <a href="{{ url_for('order_page', design=code) }}#inquiry-title" {% if code == selected %}aria-current="true"{% endif %}>
+          {% if code in order_photos %}
+          {% set photo, variants = order_photos[code] %}
+          {{ photograph(photo, variants, card_sizes, class_name='order-design-photo') }}
+          {% endif %}
+          <div class="order-design-name"><strong>{{ designs[code] }}</strong><span>{{ fabric }}</span></div>
         </a>
-        <a class="text-link" href="{{ url_for('piece_page', slug=slug) }}">View photos <span class="sr-only">of {{ designs[code] }}</span> ↗</a>
+        <a class="text-link" href="{{ url_for('piece_page', slug=slug) }}">View photos<span class="sr-only"> of {{ designs[code] }}</span><span aria-hidden="true"> ↗</span></a>
       </li>
       {% endfor %}
     </ul>
   </section>
   <div class="order-layout">
-    <figure class="order-image">
-      <img id="order-image" src="{{ current.image if current else store.logo_url }}" alt="{{ designs[selected] if selected != 'custom' else 'AYAVI collection reference' }}" width="800" height="1000">
-      <figcaption id="order-caption">{{ designs[selected] }}</figcaption>
+    {% set preview_code = order_photos|first|default('') if selected == 'custom' else selected %}
+    <figure class="order-image" data-image-sizes="{{ preview_sizes }}"{% if preview_code not in order_photos %} hidden{% endif %}>
+      {% if preview_code in order_photos %}
+      {% set photo, variants = order_photos[preview_code] %}
+      {{ photograph(photo, variants, preview_sizes, class_name='order-design-photo') }}
+      {% endif %}
+      <figcaption id="order-caption" aria-live="polite">{% if preview_code in order_photos %}{% if selected == 'custom' %}Collection reference · {% endif %}{{ designs[preview_code] }}{% endif %}</figcaption>
     </figure>
     <section class="inquiry" aria-labelledby="inquiry-title">
       <h2 id="inquiry-title">Start an enquiry</h2>
@@ -44,7 +53,7 @@
         <div class="form-fields">
           <div><label for="piece">Design</label><select id="piece" name="piece">
             {% for slug, (code, fabric) in pieces.items() %}
-            <option value="{{ code }}" data-label="{{ designs[code] }} · {{ fabric }}" data-image="{{ catalog[code].image }}"{% if code == selected %} selected{% endif %}>{{ designs[code] }}</option>
+            <option value="{{ code }}"{% if code == selected %} selected{% endif %}>{{ designs[code] }}</option>
             {% endfor %}
             <option value="custom"{% if selected == 'custom' %} selected{% endif %}>Custom piece or another design</option>
           </select></div>

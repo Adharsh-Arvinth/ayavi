@@ -25,6 +25,7 @@ const routes = ['/', '/shop', '/pieces/vellai-pura', '/order.html', '/about', '/
       }
       if (width === 390) {
         await page.goto(origin + '/');
+        assert.equal(await page.title(), 'AYAVI');
         assert.equal(await page.locator('.campaign-frame:visible').count(), 1);
         assert.equal(await page.getByRole('button', { name: 'Pause campaign photographs' }).count(), 0);
         await page.getByRole('link', { name: 'Chanderi', exact: true }).click();
@@ -80,7 +81,9 @@ const routes = ['/', '/shop', '/pieces/vellai-pura', '/order.html', '/about', '/
           return new DOMMatrixReadOnly(getComputedStyle(image).transform).a > 1.01;
         });
         assert.deepEqual(await card.locator('.catalog-views').boundingBox(), bounds);
-        assert.equal(await card.locator('.catalog-secondary').evaluate(el => getComputedStyle(el).opacity), '0');
+        await card.locator('.catalog-media[data-hover-view]').waitFor();
+        await page.mouse.move(5, 5);
+        assert.equal(await card.locator('.catalog-media[data-hover-view]').count(), 0);
       }
       assert.deepEqual(errors, []);
       await context.close();

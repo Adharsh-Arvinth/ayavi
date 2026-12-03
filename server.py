@@ -604,8 +604,20 @@ def order_page():
     picked = request.args.get('design', '')
     pieces = {item['slug']: (item['code'], item['fabric']) for item in catalog.values()}
     selected = picked if picked in catalog or picked == 'custom' else next(iter(catalog), 'custom')
+    variants = gallery_variants(card_photos(catalog.values()))
+    order_photos = {}
+    for code, product in catalog.items():
+        images = product['images']
+        if not images:
+            continue
+        crop = PRODUCT_GALLERY['order'].get(code)
+        if crop and any(image[0] == crop['source'] for image in images):
+            photo = [crop['webp'][0][0], crop['width'], crop['height'], crop['caption']]
+            order_photos[code] = (photo, crop)
+        else:
+            order_photos[code] = (images[0], variants.get(images[0][0]))
     return render_template('order.html', submission=secrets.token_urlsafe(24), selected=selected, pieces=pieces,
-                           current=catalog.get(selected), catalog=catalog)
+                           order_photos=order_photos)
 
 
 @app.route('/studio-admin/setup', methods=['GET', 'POST'])
