@@ -8,6 +8,12 @@ The first photo appears immediately on mobile. The home campaign reveals each de
 
 ## Reference principles
 
+For the commercial refinement, use a consistent reading measure and deliberate space between content groups. `style.css` centralizes the page width and gutter, type and spacing, focus ring, motion timing, and control targets alongside AYAVI's existing palette and typography. The storefront uses the original photography and a restrained hierarchy. The Studio uses the same typography without campaign motion.
+
+- Apple’s image-led hierarchy and the clear shop entry points used by Nike and Adidas informed how product information and actions are grouped. [Apple](https://www.apple.com/) · [Nike](https://www.nike.com/) · [Adidas](https://www.adidas.com/)
+- Zara’s editorial layouts, COS’s whitespace, Fear of God’s measured typography, and ARKET’s category structure inform predictable grids and concise copy. [Zara](https://www.zara.com/) · [COS](https://www.cos.com/) · [Fear of God](https://fearofgod.com/) · [ARKET](https://www.arket.com/)
+- Raw Mango, Nicobar, and Sabyasachi inform the textile-led story hierarchy and independent editorial voice. Claims on AYAVI stay grounded in its own products and owner-approved information. [Raw Mango](https://rawmango.com/pages/raw-mango) · [Nicobar](https://www.nicobar.com/) · [Sabyasachi](https://sabyasachi.com/collections)
+
 - Nike and adidas put campaign imagery ahead of secondary content and keep collection and bag entry points close. AYAVI uses one clear collection link and a bag link visible on touch layouts. [Nike](https://www.nike.com/) · [adidas](https://www.adidas.com/)
 - Apple’s headline-and-image hierarchy and Fear of God’s editorial collection framing informed the pared-back hero. [Apple](https://www.apple.com/) · [Fear of God](https://fearofgod.com/)
 - Zara and ARKET informed restrained listing typography and scannable catalog entry points. Stone Island’s material-led presentation reinforced labeling the Kota, Tussar and Chanderi sets with the terms AYAVI actually published. [Zara India](https://www.zara.com/in/) · [ARKET](https://www.arket.com/en-ww/women/) · [Stone Island](https://www.stoneisland.com/en-gb/about-us.html)

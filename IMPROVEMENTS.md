@@ -12,7 +12,7 @@ The starting revision was `9a2055f` on the local commercial-review branch. It al
 | --- | --- | --- |
 | 0 · Audit | Verified | Baseline tests, route captures, network and lab metrics |
 | 1 · Conversion | Verified | Restock consent and deduplication, size/price guidance, request links |
-| 2 · Design system | Pending | AYAVI tokens and reference principles |
+| 2 · Design system | Implemented | AYAVI tokens and reference principles |
 | 3 · Storefront | Pending | Gallery, layout, discovery, motion, no-script fallback |
 | 4 · Studio | Pending | Owner editing and publishing on isolated data |
 | 5 · Performance | Pending | Validated caching and cache isolation, local metrics |
