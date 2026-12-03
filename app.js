@@ -45,12 +45,9 @@
     const template = frame.querySelector('template');
     if (template) template.replaceWith(template.content);
     const image = frame.querySelector('.campaign-portrait img');
-    const companion = frame.querySelector('.campaign-companion img');
     image.loading = 'eager';
-    if (companion) companion.loading = 'eager';
     try {
       await image.decode();
-      if (companion) await companion.decode().catch(() => companion.closest('picture').remove());
     } catch {
       failures.add(target);
       if (ticket === sequence && mayPlay()) prepare(deadline, ticket);
@@ -68,9 +65,6 @@
     frame.classList.add('campaign-entering');
     frame.hidden = false;
     transition = frame.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1100, easing });
-    const companionSettle = frame.querySelector('.campaign-companion')?.animate(
-      [{ transform: 'translateY(8px)' }, { transform: 'translateY(0)' }], { duration: 1100, easing }
-    );
     try {
       await transition.finished;
       outgoing.hidden = true;
@@ -80,7 +74,6 @@
     } catch {
       frame.hidden = true;
     } finally {
-      companionSettle?.cancel();
       transition = undefined;
       frame.classList.remove('campaign-entering');
       if (mayPlay()) schedule(ticket === sequence ? nextDeadline : performance.now() + period);

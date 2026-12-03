@@ -348,16 +348,15 @@ def render_home(stage='live'):
         featured = [item for item in catalog.values() if item['featured']] or list(catalog.values())
     hero = next(section for section in site['sections'] if section['key'] == 'hero')
     configured = [image for image in [hero['image'], *hero['campaign_images']] if image]
-    pairs = {'DgUCJYjkyoT': ('03', '05'), 'Df909jZE3UU': ('06', '02'), 'Dfv5y0ak-ak': ('09', '01')}
-    campaign = {image[0]: (image, None) for image in configured}
+    portraits = {'DgUCJYjkyoT': '03', 'Df909jZE3UU': '06', 'Dfv5y0ak-ak': '09'}
+    campaign = {image[0]: image for image in configured}
     if not campaign:
         for item in (product for product in featured if product['images']):
             code, images = item['code'], item['images']
             by_path = {image[0]: image for image in images}
-            portrait_id, detail_id = pairs.get(code, ('01', '02'))
+            portrait_id = portraits.get(code, '01')
             portrait = by_path.get(f'/assets/instagram/{code}-{portrait_id}.webp', images[0])
-            detail = by_path.get(f'/assets/instagram/{code}-{detail_id}.webp')
-            campaign[portrait[0]] = (portrait, detail if detail != portrait else None)
+            campaign[portrait[0]] = portrait
     campaign_names = {photo[0]: item['name'] for item in catalog.values() for photo in item['images']}
     campaign_positions = {
         '/assets/instagram/DgUCJYjkyoT-03.webp': ('upper', 'upper'),
@@ -365,11 +364,11 @@ def render_home(stage='live'):
         '/assets/instagram/Dfv5y0ak-ak-09.webp': ('top', 'upper'),
     }
     frames = []
-    for photo, detail in campaign.values():
+    for photo in campaign.values():
         path = photo[0]
         settings = hero['campaign_settings'].get(path, {})
         desktop, mobile = campaign_positions.get(path, ('', ''))
-        frames.append({'image': photo, 'detail': detail, 'caption': settings.get('caption') or campaign_names.get(path),
+        frames.append({'image': photo, 'caption': settings.get('caption') or campaign_names.get(path),
                        'desktop': settings.get('desktop') or desktop, 'mobile': settings.get('mobile') or mobile})
     fabrics = []
     for name in ('Kota', 'Tussar', 'Chanderi'):
@@ -384,7 +383,7 @@ def render_home(stage='live'):
         styling = item['images'][min(4, len(item['images']) - 1)]
         fabrics.append((name, item, styling, crop))
     photos = [section['image'] for section in site['sections'] if section['image']] + card_photos(featured[:6])
-    photos.extend(photo for pair in campaign.values() for photo in pair if photo)
+    photos.extend(campaign.values())
     photos.extend(styling for _, _, styling, _ in fabrics)
     story_photo = None
     if fabrics:
@@ -394,7 +393,7 @@ def render_home(stage='live'):
             photos.append(story_photo)
     variants = gallery_variants(photos)
     campaign_variants = {}
-    for (path, width, _, _), _ in campaign.values():
+    for path, width, _, _ in campaign.values():
         smaller = [(url, size) for url, size in variants.get(path, {}).get('webp', []) if size < width]
         campaign_variants[path] = {'webp': [*smaller, (path, width)]}
     return render_template('index.html', store=site, featured=featured[:6], campaign=frames, fabrics=fabrics,
