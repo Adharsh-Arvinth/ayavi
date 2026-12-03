@@ -31,7 +31,7 @@
       <h1 id="hero-title">{{ section.heading }}</h1>
       {% if section.subtitle %}<p>{{ section.subtitle }}</p>{% endif %}
       {% if section.cta %}<a class="button campaign-cta" href="{{ section.url }}">{{ section.cta }} <span aria-hidden="true">↗</span></a>{% endif %}
-      {% if campaign|length > 1 %}<label class="campaign-motion" hidden><input type="checkbox" checked> Auto-rotate campaign photos</label>{% endif %}
+      {% if campaign|length > 1 %}<button type="button" class="campaign-motion sr-only" hidden>Pause campaign motion</button>{% endif %}
     </div>
     {% if hero_photo %}<div class="campaign-media" data-campaign>
       {% for frame in campaign %}
@@ -39,7 +39,7 @@
       <figure class="campaign-frame" data-campaign-frame data-desktop-focal="{{ frame.desktop }}" data-mobile-focal="{{ frame.mobile }}"{% if not loop.first %} hidden aria-hidden="true"{% endif %}>
         {% if loop.first %}{{ photograph(photo, campaign_variants.get(photo[0]), hero_sizes, true) }}
         {% else %}<template>{{ photograph(photo, campaign_variants.get(photo[0]), hero_sizes) }}</template>{% endif %}
-        {% if frame.caption %}<figcaption class="campaign-caption">{{ frame.caption }}</figcaption>{% endif %}
+        {% if frame.caption %}<figcaption class="sr-only">{{ frame.caption }}</figcaption>{% endif %}
       </figure>
       {% endfor %}
     </div>{% endif %}

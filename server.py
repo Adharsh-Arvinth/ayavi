@@ -374,7 +374,10 @@ def render_home(stage='live'):
         if not item:
             continue
         known = {image[0]: image for image in item['images']}
-        crop = next((crop for crop in PRODUCT_GALLERY['details'].get(item['code'], []) if crop['source'] in known), None)
+        crop = PRODUCT_GALLERY['fabric'].get(item['code'])
+        if not crop or crop['source'] not in known:
+            crop = next((detail for detail in PRODUCT_GALLERY['details'].get(item['code'], [])
+                         if detail['source'] in known), None)
         styling = item['images'][min(4, len(item['images']) - 1)]
         fabrics.append((name, item, styling, crop))
     photos = [section['image'] for section in site['sections'] if section['image']] + card_photos(featured[:6])

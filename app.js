@@ -1,8 +1,7 @@
 (() => {
   const media = document.querySelector('[data-campaign]');
-  const setting = document.querySelector('.campaign-motion');
-  if (!media || !setting || !('IntersectionObserver' in window) || !Element.prototype.animate) return;
-  const toggle = setting.querySelector('input');
+  const toggle = document.querySelector('.campaign-motion');
+  if (!media || !toggle || !('IntersectionObserver' in window) || !Element.prototype.animate) return;
   const frames = [...media.querySelectorAll('[data-campaign-frame]')];
   const hero = media.closest('.campaign-hero');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -14,11 +13,12 @@
   const easing = getComputedStyle(media).getPropertyValue('--ease-settle').trim();
   let current = 0;
   let visible = false;
+  let paused = false;
   let timer;
   let sequence = 0;
   let transition;
 
-  const mayPlay = () => visible && !document.hidden && toggle.checked && !reduced.matches &&
+  const mayPlay = () => visible && !document.hidden && !paused && !reduced.matches &&
     !hero.querySelector('a:focus-visible') && failures.size < frames.length - 1;
 
   function refresh() {
@@ -65,13 +65,6 @@
     frame.classList.add('campaign-entering');
     frame.hidden = false;
     transition = frame.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1100, easing });
-    const captions = [
-      outgoing.querySelector('.campaign-caption')?.animate([{ opacity: 1 }, { opacity: 0 }],
-        { delay: 150, duration: 450, easing, fill: 'both' }),
-      frame.querySelector('.campaign-caption')?.animate([
-        { opacity: 0, transform: 'translateY(3px)' }, { opacity: 1, transform: 'translateY(0)' }
-      ], { delay: 460, duration: 520, easing, fill: 'both' }),
-    ];
     try {
       await transition.finished;
       outgoing.hidden = true;
@@ -81,7 +74,6 @@
     } catch {
       frame.hidden = true;
     } finally {
-      captions.forEach(animation => animation?.cancel());
       transition = undefined;
       frame.classList.remove('campaign-entering');
       if (mayPlay()) schedule(ticket === sequence ? nextDeadline : performance.now() + period);
@@ -89,10 +81,15 @@
   }
 
   function describe() {
-    setting.hidden = reduced.matches;
+    toggle.hidden = reduced.matches;
+    toggle.textContent = paused ? 'Resume campaign motion' : 'Pause campaign motion';
   }
 
-  toggle.addEventListener('change', refresh, options);
+  toggle.addEventListener('click', () => {
+    paused = !paused;
+    describe();
+    refresh();
+  }, options);
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     refresh();

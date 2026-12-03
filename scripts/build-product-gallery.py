@@ -34,6 +34,9 @@ ORDER_PHOTOS = {
     'Df909jZE3UU': ('06', (0, .0375, 1, .975), 'Standing portrait in a red Tussar kurta with a draped dupatta'),
     'Dfv5y0ak-ak': ('09', (0, .05625, 1, .99375), 'Standing portrait in a yellow Chanderi suit with floral embroidery'),
 }
+FABRIC_DETAILS = {
+    'Dfv5y0ak-ak': ('01', (.38, .60, .76, .885), 'Embroidered yellow Chanderi dupatta and scalloped edge'),
+}
 
 
 def variant_set(image, stem, widths, formats, profile):
@@ -72,7 +75,7 @@ def build():
             (ROOT / 'instagram.js').read_text().removeprefix('const instagramPosts = ').strip().removesuffix(';')
         )
     }
-    manifest = {'photos': {}, 'details': {}, 'order': {}}
+    manifest = {'photos': {}, 'details': {}, 'order': {}, 'fabric': {}}
     for code, product in PRODUCTS.items():
         photos = posts[f'p/{code}']['images'] + posts[f"reel/{product['reel']}"]['images'][:1]
         for original, *_ in photos:
@@ -86,6 +89,8 @@ def build():
         manifest['details'][code] = [crop_variants(code, entry, f'detail-{index}', (480, 800))
                                      for index, entry in enumerate(DETAILS[code], 1)]
         manifest['order'][code] = crop_variants(code, ORDER_PHOTOS[code], 'order', (240, 480, 800))
+        if code in FABRIC_DETAILS:
+            manifest['fabric'][code] = crop_variants(code, FABRIC_DETAILS[code], 'fabric', (240, 480))
     (OUTPUT.parent / 'product-gallery.json').write_text(json.dumps(manifest, indent=2) + '\n')
 
 

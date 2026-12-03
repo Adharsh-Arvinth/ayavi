@@ -1374,5 +1374,33 @@
       "width": 1080,
       "height": 1350
     }
+  },
+  "fabric": {
+    "Dfv5y0ak-ak": {
+      "webp": [
+        [
+          "/assets/catalog/product-gallery/Dfv5y0ak-ak-fabric-240.webp",
+          240
+        ],
+        [
+          "/assets/catalog/product-gallery/Dfv5y0ak-ak-fabric-411.webp",
+          411
+        ]
+      ],
+      "avif": [
+        [
+          "/assets/catalog/product-gallery/Dfv5y0ak-ak-fabric-240.avif",
+          240
+        ],
+        [
+          "/assets/catalog/product-gallery/Dfv5y0ak-ak-fabric-411.avif",
+          411
+        ]
+      ],
+      "source": "/assets/instagram/Dfv5y0ak-ak-01.webp",
+      "caption": "Embroidered yellow Chanderi dupatta and scalloped edge",
+      "width": 411,
+      "height": 410
+    }
   }
 }
