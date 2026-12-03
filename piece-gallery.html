@@ -1,0 +1,45 @@
+{% macro gallery_picture(image, variant, alt, sizes, first) %}
+<picture>
+  {% if variant %}<source type="image/avif" srcset="{{ variant.avif|map('join',' ')|join('w, ') }}w" sizes="{{ sizes }}">{% endif %}
+  <img src="{{ variant.webp[0][0] if variant else image[0] }}"{% if variant %} srcset="{{ variant.webp|map('join',' ')|join('w, ') }}w" sizes="{{ sizes }}"{% endif %} width="{{ image[1] }}" height="{{ image[2] }}" alt="{{ alt }}" draggable="false"{% if first %} fetchpriority="high"{% else %} loading="lazy" decoding="async"{% endif %}>
+</picture>
+{% endmacro %}
+<div class="piece-stage" data-photo-group="{{ {'title': name, 'images': images, 'source': product.source}|tojson|forceescape }}">
+  <div class="piece-gallery" role="region" aria-roledescription="carousel" aria-label="{{ name }} photographs">
+    <div class="piece-track" data-piece-track>
+      {% for image in images %}
+      {% set variant = gallery_variants.get(image[0]) %}
+      {% set alt = image[3] or product.description or (name ~ ' ' ~ fabric) %}
+      {% set sizes = '(max-width:620px) 100vw, (max-width:800px) 75vw, (max-width:1100px) 50vw, 600px' %}
+      <div class="piece-slide-cell" role="group" aria-roledescription="slide" aria-label="{{ loop.index }} of {{ images|length }}">
+        <a class="piece-slide" href="{{ image[0] }}" data-photo-index="{{ loop.index0 }}" aria-label="Open {{ name }} {% if loop.first %}photos{% else %}photo {{ loop.index }}{% endif %}">
+          <div class="piece-slide-mount" data-piece-tilt>
+            {% if loop.first %}{{ gallery_picture(image, variant, alt, sizes, true) }}
+            {% else %}
+            <template>{{ gallery_picture(image, variant, alt, sizes, false) }}</template>
+            <noscript>{{ gallery_picture(image, variant, alt, sizes, false) }}</noscript>
+            {% endif %}
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+    {% if images|length > 1 %}
+    <div class="piece-gallery-tools" hidden>
+      <button type="button" data-piece-step="-1" aria-label="Previous product photo" aria-disabled="true"><span aria-hidden="true">←</span></button>
+      <div class="piece-gallery-position">
+        <span class="piece-gallery-count" role="status" aria-atomic="true">1 / {{ images|length }}</span>
+        <span class="piece-gallery-dots" aria-hidden="true">{% for image in images %}<i{% if loop.first %} class="current"{% endif %}></i>{% endfor %}</span>
+      </div>
+      <button type="button" data-piece-step="1" aria-label="Next product photo"><span aria-hidden="true">→</span></button>
+    </div>
+    <div class="piece-thumbnails" aria-label="Jump to a photograph" role="group" hidden>
+      {% for image in images %}
+      {% set variant = gallery_variants.get(image[0]) %}
+      <button type="button" data-piece-jump="{{ loop.index0 }}" aria-label="Show photo {{ loop.index }} of {{ images|length }}"{% if loop.first %} aria-current="true"{% endif %}>{% if variant %}<img src="{{ variant.thumb }}" width="48" height="48" loading="lazy" alt="">{% else %}{{ loop.index }}{% endif %}</button>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  <div class="piece-reading-progress" aria-hidden="true"><i></i></div>
+</div>

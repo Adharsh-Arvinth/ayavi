@@ -88,6 +88,37 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(self.post('/bag', {**data, 'action': 'remove'}).status_code, 303)
         self.assertIn(b'Your bag is empty', self.get('/bag').data)
 
+    def test_product_gallery_has_native_links_and_distinct_detail_crops(self):
+        for slug, count in (('vellai-pura', 8), ('sevvanam', 10), ('manjal-veyil', 10)):
+            with self.subTest(slug=slug):
+                page = self.get('/pieces/' + slug).get_data(as_text=True)
+                slides = re.findall(r'<a class="piece-slide" href="([^"]+)"', page)
+                crops = re.findall(r'<img class="piece-detail-image" src="([^"]+)"', page)
+                self.assertEqual(len(set(slides)), count)
+                self.assertEqual(len(slides), count)
+                self.assertEqual(len(crops), 3)
+                self.assertEqual(len(set(crops)), 3)
+                self.assertTrue(set(slides).isdisjoint(crops))
+                self.assertNotIn('A closer look', page)
+                for src in crops:
+                    response = self.get(src)
+                    self.assertEqual(response.status_code, 200)
+                    response.close()
+
+    def test_product_page_preserves_sold_out_enquiry_form(self):
+        path = '/pieces/manjal-veyil'
+        page = self.get(path).get_data(as_text=True)
+        self.assertIn('Request a restock on AYAVI', page)
+        self.assertIn('method="post" action="/enquire/manjal-veyil"', page)
+        self.assertIn('name="sku"', page)
+        self.assertIn('name="quantity"', page)
+        fields = {'sku': 'MANJAL-VEYIL-M', 'quantity': '2', 'enquiry_nonce': self.token(path, 'enquiry_nonce')}
+        self.assertEqual(self.post('/enquire/manjal-veyil', fields).status_code, 400)
+        reply = self.post('/enquire/manjal-veyil', {**fields, 'csrf': self.token(path)})
+        self.assertEqual(reply.status_code, 200)
+        self.assertIn(b'SKU: MANJAL-VEYIL-M', reply.data)
+        self.assertIn(b'Quantity: 2', reply.data)
+
     def test_wishlist_survives_customer_signin(self):
         csrf = self.token('/pieces/vellai-pura')
         self.assertEqual(self.post('/saved/DgUCJYjkyoT', {'csrf': csrf}).status_code, 303)

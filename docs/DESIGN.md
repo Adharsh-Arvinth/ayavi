@@ -4,7 +4,7 @@ The earlier storefront paired brand copy with an arched image carousel, then led
 
 The visual system uses AYAVI’s evergreen, unbleached paper and marigold. Instrument Serif leads campaign and product titles. DM Sans handles navigation, fit choices and order details. The campaign pairs an oversized headline with a layered photograph; the gallery and checkout use lighter backgrounds so product descriptions, size selection and form states are easy to scan. Mobile uses a compact campaign, two-column catalog, a collapsible filter panel, and a single-column checkout.
 
-The first photo appears immediately on mobile. The home campaign reveals each design once, product pages unfold into depth, and product cards reveal alternate views. The photo viewer supports keyboard arrows, touch swipes, and zoom. Motion uses CSS perspective and opacity with progressive enhancement. There are no garment meshes to justify a WebGL download, and all navigational and transactional controls work without WebGL. The catalog remains readable if JavaScript is unavailable.
+The home campaign reveals the designs and product cards reveal alternate views. Motion uses CSS perspective and opacity with progressive enhancement. The catalog remains readable if JavaScript is unavailable.
 
 ## Reference principles
 
@@ -24,3 +24,19 @@ For the commercial refinement, use a consistent reading measure and deliberate s
 Collection search accepts product, color and fabric terms, provides product-name suggestions, and supports category, color, listed size and sorting. The catalog is in `catalog.py`. Saved designs persist in the browser for guests and are merged into a signed-in account. The request bag supports quantities and removal. Guests receive a private tracking code, while signed-in customers also see the request in their order history. Both the new requests and earlier enquiries appear in the studio dashboard. The studio can add images, edit status, manage its profile, and review contact and newsletter submissions.
 
 Price filtering, coupons, purchasable variants, and paid checkout require merchant prices, stock information and terms. The site only requests availability for the three designs that AYAVI marked sold out. Product color names describe the original items and imply no additional variants.
+
+## Product photography
+
+- Use a single stage for full photographs in Studio gallery order. The first frame is gently arched. The remaining frames have squared edges. The shallow mount and fine brass rule frame the photo, whose original proportions stay intact.
+- At desktop widths above 800 px, keep the stage sticky through the product story and details. Use a compact progress line below the gallery. Below that width, put the stage above the story. At 620 px and below, use full-width 4:5 photographs and the existing fixed enquiry bar.
+- Use native horizontal snap scrolling for touch and trackpad. On pointer and keyboard devices, provide drag, arrow-key navigation, previous and next controls, a live position counter and labeled thumbnail buttons. A single image has only its original-image link. No photograph rotates automatically.
+- Open the full-image dialog from a deliberate tap or click. Keep its position in sync with the stage. Preserve native modal focus and Escape, return focus to the selected image, and support pinch, double-tap and pan in the viewer. Render a static grid with ordinary image links when scripts are disabled.
+- Use one editorial crop once per “In detail” entry. Build against the known originals and caption the visible textile, drape and shape. A crop only renders if the source remains in that product's Studio gallery. For products without approved crops, the product story and original gallery still work.
+- Keep animation keyed to interaction. Use a few degrees of pointer depth, a short photographic settle, and a view-timeline reveal on editorial content. The IntersectionObserver fallback leaves text visible throughout. Honor reduced motion for scrolling, reveal, tilt and progress.
+- Keep the first responsive AVIF source high priority. Other slides use lazy loading and are attached as they approach the stage or are selected. Full-resolution files load from the original image links and zoom viewer. Studio uploads use their existing media endpoint until a responsive variant is available.
+
+Regenerate checked-in derivatives with `python scripts/build-product-gallery.py` using the pinned Pillow dependency. The script emits responsive AVIF and WebP widths up to the source dimensions and keeps the original files intact. [Critique and interaction notes](../DESIGN-NOTES.md)
+
+## Reproduce product gallery checks
+
+Run the Flask site with an isolated SQLite directory and install Playwright and axe in a separate test environment. Set `AYAVI_TEST_ORIGIN`, `AYAVI_PLAYWRIGHT`, `AYAVI_CHROMIUM` and `AYAVI_AXE` if dependencies are outside the repository, then run `node tests/product-gallery.cjs`. The test uses real Chromium touch events, pointer drag, horizontal wheel, keyboard, the original image link with JavaScript disabled, and the modal's zoom and focus behavior. Test storefront transactions only against isolated data.

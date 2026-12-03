@@ -70,6 +70,7 @@ STATES = ('Submitted', 'Under review', 'Confirmed', 'In production', 'Dispatched
 SHOP_FILTERS = ('q', 'category', 'color', 'size', 'sort', 'collection', 'fabric', 'availability', 'min_price', 'max_price')
 DUMMY_PASSWORD = generate_password_hash(secrets.token_urlsafe(32))
 BASE_POSTS = json.loads((ROOT / 'instagram.js').read_text().removeprefix('const instagramPosts = ').strip().removesuffix(';'))
+PRODUCT_GALLERY = json.loads((ROOT / 'assets/catalog/product-gallery.json').read_text())
 MAX_PHOTO_PIXELS = 24_000_000
 Image.MAX_IMAGE_PIXELS = MAX_PHOTO_PIXELS
 PUBLIC_URL = os.environ.get('AYAVI_PUBLIC_URL', '').rstrip('/')
@@ -477,8 +478,12 @@ def product_metadata(product, store):
 
 def render_product(product, preview=False):
     store = cms.site_content('draft' if preview else 'live')
+    images = list({image[0]: image for image in product['images']}.values())
+    originals = {image[0] for image in images}
+    detail_crops = [crop for crop in PRODUCT_GALLERY['details'].get(product['code'], []) if crop['source'] in originals]
     return render_template('piece.html', code=product['code'], name=product['name'], fabric=product['fabric'],
-                           images=product['images'], product=product, preview=preview,
+                           images=images, gallery_variants=PRODUCT_GALLERY['photos'], detail_crops=detail_crops,
+                           product=product, preview=preview,
                            enquiry_nonce=secrets.token_urlsafe(24),
                            store=store, can_enquire=cms.enquiry_is_open(product, store),
                            structured_product=product_metadata(product, store) if indexing_enabled() and not preview else None,

@@ -8,7 +8,7 @@ OUTPUT = ROOT / 'dist' / 'AYAVI-storefront.zip'
 source = [*ROOT.glob('*.py'), *ROOT.glob('*.js'), *ROOT.glob('*.html')]
 source += [ROOT / name for name in (
     'style.css', 'requirements.txt', '.env.example', '.gitignore', '.dockerignore', 'Dockerfile', 'vercel.json',
-    'supabase-root-ca.crt', 'IMPROVEMENTS.md',
+    'supabase-root-ca.crt', 'IMPROVEMENTS.md', 'DESIGN-NOTES.md', 'assets/catalog/product-gallery.json',
 )]
 source.extend((ROOT / 'docs').glob('*.md'))
 source.extend((ROOT / 'assets').glob('*-license.txt'))
