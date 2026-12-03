@@ -398,10 +398,9 @@ footer>a:last-child{font-size:13px}
   .campaign .hero-showcase .stack{animation:none}
   .campaign .intro{animation-duration:320ms}
 }
-.filter-panel>summary{display:none}
+.filter-panel>summary{display:list-item;min-height:var(--control-target);padding:13px 0;cursor:pointer;font-size:14px;font-weight:600}
 @media(max-width:650px){
  .filter-panel{border-bottom:1px solid var(--line)}
- .filter-panel>summary{display:list-item;padding:13px 0;cursor:pointer;font-size:14px;font-weight:600}
  .filter-panel .catalog-filters{padding:0 0 15px;border-bottom:0}
 }
 @media(max-width:650px){

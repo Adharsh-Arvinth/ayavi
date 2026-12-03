@@ -20,7 +20,7 @@
     <p>{{ 'Keep the pieces you’d like to come back to.' if wishlist_page else collection_page.description if collection_page and collection_page.description else 'Browse designs from the studio.' }}</p>
   </header>
   {% if not wishlist_page %}
-  <details class="filter-panel" open data-active="{{ 'true' if filters_active else 'false' }}"><summary>Search and filter</summary>
+  <details class="filter-panel"{% if filters_active or 'q' in request.args %} open{% endif %}><summary>Search and filter</summary>
   <form class="catalog-filters" method="get" action="{{ shop_path }}" aria-label="Browse collection">
     <div><label for="q">Search</label><input id="q" name="q" type="search" list="design-suggestions" value="{{ request.args.get('q','') }}" maxlength="100" placeholder="Name, fabric or color"></div>
     <datalist id="design-suggestions">{% for item in all_products %}<option value="{{ item.name }}">{% endfor %}</datalist>

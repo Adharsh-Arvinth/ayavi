@@ -40,7 +40,7 @@ if (screenshotDir) mkdirSync(screenshotDir, { recursive: true });
         await page.keyboard.press('Escape');
         assert.equal(await page.locator('.mobile-menu').evaluate(menu => menu.open), false);
       }
-      if (width <= 650) await page.getByText('Search and filter', { exact: true }).click();
+      await page.getByText('Search and filter', { exact: true }).click();
       await page.getByLabel('Search', { exact: true }).fill('yellow');
       await page.getByLabel('Color', { exact: true }).selectOption('Yellow');
       await page.getByRole('button', { name: 'Apply' }).click();

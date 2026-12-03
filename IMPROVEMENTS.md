@@ -19,7 +19,7 @@ The starting revision was `9a2055f` on the local commercial-review branch. It al
 | 6 · SEO | Verified locally | Explicit opt-in, accurate structured data and indexable sitemap |
 | 7 · Accessibility | Verified in Chromium | Representative widths, focus, axe and reduced motion |
 | 8 · Security and QA | Verified locally | Authorization, CSRF, checkout regression, database compatibility |
-| 9 · Visual and lab review | Pending | Before/after screenshots and measurements |
+| 9 · Visual and lab review | Verified with targets outstanding | Before/after screenshots and measurements |
 | 10 · Packaging | Pending | Owner guide, deployment guide, validated archive and local Git log |
 
 ## Decisions needed
@@ -83,3 +83,17 @@ Chromium checked 11 public views across 320, 360, 390, 430, 768, 1024, 1280, 144
 All 18 Python unit tests passed in 2.086 seconds on Python 3.12. Python compilation, JavaScript syntax and Git whitespace checks passed. Both existing Playwright Chromium suites passed, including customer journeys, role restrictions, draft privacy, product and media publishing, and enquiry updates. The loopback PostgreSQL test upgraded an existing synthetic database, preserved its prior enquiry count, rejected unauthenticated Studio access, and deduplicated product restock interest. The SQLite suites independently exercised CSRF, order states, uploads, session isolation and cache restrictions.
 
 Firefox failed at launch with a browser profile error. WebKit and physical Android and iOS devices were unavailable. The live GET-only checks are evidence of route availability only. No live forms or messages were submitted. Local media persistence does not verify permissions or durability on the intended production storage and database.
+
+### Phase 9 · Visual and lab review
+
+Matched 390 and 1440 px captures are in `docs/audit/`. The comparison sheets show homepage, collection and product. The first mobile collection pass captured a layout shift of 0.200 when JavaScript closed the initially open filters. Search now starts as a native server-rendered disclosure unless a search or filter is active. The final repeated measurement was 0.002 in direct Chromium and 0.001 in Lighthouse.
+
+| Page | Mobile Lighthouse performance | Mobile Lighthouse LCP | Direct mobile transfer | Direct image transfer | Direct requests |
+| --- | --- | --- | --- | --- | --- |
+| Home | 95 → 83 | 2.80 s → 2.89 s | 332 → 375 kB | 186 → 226 kB | 15 → 17 |
+| Shop | 98 → 99 | 2.26 s → 2.19 s | 225 → 227 kB | 117 → 117 kB | 11 → 12 |
+| Vellai Pura | 95 → 93 | 2.93 s → 3.08 s | 573 → 522 kB | 456 → 398 kB | 16 → 16 |
+
+Desktop performance scored 100 on all three before and after. Mobile and desktop accessibility and best-practices scores were 100 on the audited pages. Demo SEO was 66 with deliberate noindex. Vellai Pura scored 100 in the separate, index-enabled, synthetic production-equivalent SEO check. Lighthouse measured about 701 kB on the mobile product page. Its request window and device profile differ from the 522 kB direct 390 px capture. Captured homepage and Vellai Pura LCP exceeded the 2.5 s target. Homepage also missed Performance 90. Render-blocking CSS and rendering delay remain optimization opportunities.
+
+`docs/audit/lighthouse.json` records throttling, transfer, request counts, CLS, local server response, and TBT per run. `docs/audit/before-metrics.json` and `docs/audit/after-metrics.json` record per-page browser bytes for images, fonts, JavaScript and CSS, navigation timing and errors. The final 24 direct public viewport captures reported no console errors or failed requests. These are lab measurements using isolated SQLite and Waitress on loopback. The Lighthouse mobile simulation used 150 ms RTT, approximately 1.6 Mbps download and 4× CPU slowdown. Desktop used the Lighthouse desktop preset. Field INP and live customer performance were unavailable.

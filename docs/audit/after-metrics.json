@@ -1,0 +1,510 @@
+{
+  "origin": "http://127.0.0.1:3071",
+  "conditions": "Chromium, local Waitress, fresh browser context per page, no simulated throttle, reduced motion enabled, completed navigation after network idle",
+  "metrics": [
+    {
+      "label": "home",
+      "device": "mobile",
+      "url": "http://127.0.0.1:3071/",
+      "status": 200,
+      "transfer": 374614,
+      "bytes": {
+        "image": 225538,
+        "css": 39676,
+        "script": 10211,
+        "font": 84940,
+        "other": 0
+      },
+      "requests": 17,
+      "ttfb": 9.299999999813735,
+      "lcp": 300,
+      "cls": 0.003875925881131289,
+      "overflow": false,
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "label": "shop",
+      "device": "mobile",
+      "url": "http://127.0.0.1:3071/shop",
+      "status": 200,
+      "transfer": 226998,
+      "bytes": {
+        "image": 116500,
+        "css": 39676,
+        "script": 1268,
+        "font": 62512,
+        "other": 0
+      },
+      "requests": 12,
+      "ttfb": 30.399999999906868,
+      "lcp": 192,
+      "cls": 0.001530673511031095,
+      "overflow": false,
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "label": "product",
+      "device": "mobile",
+      "url": "http://127.0.0.1:3071/pieces/vellai-pura",
+      "status": 200,
+      "transfer": 521965,
+      "bytes": {
+        "image": 397970,
+        "css": 39676,
+        "script": 5624,
+        "font": 62512,
+        "other": 0
+      },
+      "requests": 16,
+      "ttfb": 12.100000000093132,
+      "lcp": 256,
+      "cls": 0.0005509925469484582,
+      "overflow": false,
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "label": "sevvanam",
+      "device": "mobile",
+      "url": "http://127.0.0.1:3071/pieces/sevvanam",
+      "status": 200,
+      "transfer": 331218,
+      "bytes": {
+        "image": 206018,
+        "css": 39676,
+        "script": 5624,
+        "font": 62512,
+        "other": 0
+      },
+      "requests": 16,
+      "ttfb": 9.600000000093132,
+      "lcp": 240,
+      "cls": 0.0005481124980670315,
+      "overflow": false,
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "label": "manjal",
+      "device": "mobile",
+      "url": "http://127.0.0.1:3071/pieces/manjal-veyil",
+      "status": 200,
+      "transfer": 413285,
+      "bytes": {
+        "image": 287895,
+        "css": 39676,
+        "script": 5624,
+        "font": 62512,
+        "other": 0
+      },
+      "requests": 16,
+      "ttfb": 7.5,
+      "lcp": 260,
+      "cls": 0.0006831046023224995,
+      "overflow": false,
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "label": "about",
+      "device": "mobile",
+      "url": "http://127.0.0.1:3071/about",
+      "status": 200,
+      "transfer": 107552,
+      "bytes": {
+        "image": 1944,
+        "css": 39676,
+        "script": 833,
+        "font": 62512,
+        "other": 0
+      },
+      "requests": 8,
+      "ttfb": 18.100000000093132,
+      "lcp": 184,
+      "cls": 0.0008210688819278024,
+      "overflow": false,
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "label": "support",
+      "device": "mobile",
+      "url": "http://127.0.0.1:3071/support",
+      "status": 200,
+      "transfer": 109867,
+      "bytes": {
+        "image": 1944,
+        "css": 39676,
+        "script": 833,
+        "font": 62512,
+        "other": 0
+      },
+      "requests": 8,
+      "ttfb": 28.600000000093132,
+      "lcp": 224,
+      "cls": 0.020933401350788652,
+      "overflow": false,
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "label": "order",
+      "device": "mobile",
+      "url": "http://127.0.0.1:3071/order.html",
+      "status": 200,
+      "transfer": 819602,
+      "bytes": {
+        "image": 710024,
+        "css": 39676,
+        "script": 1812,
+        "font": 62512,
+        "other": 0
+      },
+      "requests": 12,
+      "ttfb": 5.2000000001862645,
+      "lcp": 304,
+      "cls": 0.0032099696253971763,
+      "overflow": false,
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "label": "saved",
+      "device": "mobile",
+      "url": "http://127.0.0.1:3071/saved",
+      "status": 200,
+      "transfer": 108232,
+      "bytes": {
+        "image": 1944,
+        "css": 39676,
+        "script": 1268,
+        "font": 62512,
+        "other": 0
+      },
+      "requests": 9,
+      "ttfb": 8.099999999627471,
+      "lcp": 164,
+      "cls": 0.000993459439192913,
+      "overflow": false,
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "label": "bag",
+      "device": "mobile",
+      "url": "http://127.0.0.1:3071/bag",
+      "status": 200,
+      "transfer": 107481,
+      "bytes": {
+        "image": 1944,
+        "css": 39676,
+        "script": 833,
+        "font": 62512,
+        "other": 0
+      },
+      "requests": 8,
+      "ttfb": 10.399999999906868,
+      "lcp": 132,
+      "cls": 0.016361252406941782,
+      "overflow": false,
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "label": "profile",
+      "device": "mobile",
+      "url": "http://127.0.0.1:3071/sign-in",
+      "status": 200,
+      "transfer": 108128,
+      "bytes": {
+        "image": 1944,
+        "css": 39676,
+        "script": 833,
+        "font": 62512,
+        "other": 0
+      },
+      "requests": 8,
+      "ttfb": 16.699999999720603,
+      "lcp": 124,
+      "cls": 0.005838644857310207,
+      "overflow": false,
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "label": "login",
+      "device": "mobile",
+      "url": "http://127.0.0.1:3071/studio-admin/sign-in",
+      "status": 200,
+      "transfer": 108072,
+      "bytes": {
+        "image": 1944,
+        "css": 39676,
+        "script": 833,
+        "font": 62512,
+        "other": 0
+      },
+      "requests": 8,
+      "ttfb": 20.5,
+      "lcp": 236,
+      "cls": 0.004826590044801675,
+      "overflow": false,
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "label": "home",
+      "device": "desktop",
+      "url": "http://127.0.0.1:3071/",
+      "status": 200,
+      "transfer": 445104,
+      "bytes": {
+        "image": 296028,
+        "css": 39676,
+        "script": 10211,
+        "font": 84940,
+        "other": 0
+      },
+      "requests": 18,
+      "ttfb": 43,
+      "lcp": 312,
+      "cls": 0.0014485966435185183,
+      "overflow": false,
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "label": "shop",
+      "device": "desktop",
+      "url": "http://127.0.0.1:3071/shop",
+      "status": 200,
+      "transfer": 226998,
+      "bytes": {
+        "image": 116500,
+        "css": 39676,
+        "script": 1268,
+        "font": 62512,
+        "other": 0
+      },
+      "requests": 12,
+      "ttfb": 25,
+      "lcp": 256,
+      "cls": 0.0019016396604938273,
+      "overflow": false,
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "label": "product",
+      "device": "desktop",
+      "url": "http://127.0.0.1:3071/pieces/vellai-pura",
+      "status": 200,
+      "transfer": 574013,
+      "bytes": {
+        "image": 450018,
+        "css": 39676,
+        "script": 5624,
+        "font": 62512,
+        "other": 0
+      },
+      "requests": 16,
+      "ttfb": 11.700000000186265,
+      "lcp": 276,
+      "cls": 0.0052042129629629634,
+      "overflow": false,
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "label": "sevvanam",
+      "device": "desktop",
+      "url": "http://127.0.0.1:3071/pieces/sevvanam",
+      "status": 200,
+      "transfer": 364763,
+      "bytes": {
+        "image": 239563,
+        "css": 39676,
+        "script": 5624,
+        "font": 62512,
+        "other": 0
+      },
+      "requests": 16,
+      "ttfb": 7.5,
+      "lcp": 308,
+      "cls": 0.005894618055555556,
+      "overflow": false,
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "label": "manjal",
+      "device": "desktop",
+      "url": "http://127.0.0.1:3071/pieces/manjal-veyil",
+      "status": 200,
+      "transfer": 442790,
+      "bytes": {
+        "image": 317400,
+        "css": 39676,
+        "script": 5624,
+        "font": 62512,
+        "other": 0
+      },
+      "requests": 16,
+      "ttfb": 17,
+      "lcp": 328,
+      "cls": 0.005895946180555556,
+      "overflow": false,
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "label": "about",
+      "device": "desktop",
+      "url": "http://127.0.0.1:3071/about",
+      "status": 200,
+      "transfer": 107552,
+      "bytes": {
+        "image": 1944,
+        "css": 39676,
+        "script": 833,
+        "font": 62512,
+        "other": 0
+      },
+      "requests": 8,
+      "ttfb": 9.200000000186265,
+      "lcp": 172,
+      "cls": 0.0019190383873456788,
+      "overflow": false,
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "label": "support",
+      "device": "desktop",
+      "url": "http://127.0.0.1:3071/support",
+      "status": 200,
+      "transfer": 109867,
+      "bytes": {
+        "image": 1944,
+        "css": 39676,
+        "script": 833,
+        "font": 62512,
+        "other": 0
+      },
+      "requests": 8,
+      "ttfb": 9.5,
+      "lcp": 196,
+      "cls": 0.008936342592592593,
+      "overflow": false,
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "label": "order",
+      "device": "desktop",
+      "url": "http://127.0.0.1:3071/order.html",
+      "status": 200,
+      "transfer": 819602,
+      "bytes": {
+        "image": 710024,
+        "css": 39676,
+        "script": 1812,
+        "font": 62512,
+        "other": 0
+      },
+      "requests": 12,
+      "ttfb": 29.299999999813735,
+      "lcp": 364,
+      "cls": 0.00339728443287037,
+      "overflow": false,
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "label": "saved",
+      "device": "desktop",
+      "url": "http://127.0.0.1:3071/saved",
+      "status": 200,
+      "transfer": 108232,
+      "bytes": {
+        "image": 1944,
+        "css": 39676,
+        "script": 1268,
+        "font": 62512,
+        "other": 0
+      },
+      "requests": 9,
+      "ttfb": 8.900000000372529,
+      "lcp": 180,
+      "cls": 0.002170439649040316,
+      "overflow": false,
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "label": "bag",
+      "device": "desktop",
+      "url": "http://127.0.0.1:3071/bag",
+      "status": 200,
+      "transfer": 107481,
+      "bytes": {
+        "image": 1944,
+        "css": 39676,
+        "script": 833,
+        "font": 62512,
+        "other": 0
+      },
+      "requests": 8,
+      "ttfb": 9.100000000093132,
+      "lcp": 192,
+      "cls": 0.002080427276234568,
+      "overflow": false,
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "label": "profile",
+      "device": "desktop",
+      "url": "http://127.0.0.1:3071/sign-in",
+      "status": 200,
+      "transfer": 108128,
+      "bytes": {
+        "image": 1944,
+        "css": 39676,
+        "script": 833,
+        "font": 62512,
+        "other": 0
+      },
+      "requests": 8,
+      "ttfb": 14.599999999627471,
+      "lcp": 228,
+      "cls": 0.0034939091435185186,
+      "overflow": false,
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "label": "login",
+      "device": "desktop",
+      "url": "http://127.0.0.1:3071/studio-admin/sign-in",
+      "status": 200,
+      "transfer": 108072,
+      "bytes": {
+        "image": 1944,
+        "css": 39676,
+        "script": 833,
+        "font": 62512,
+        "other": 0
+      },
+      "requests": 8,
+      "ttfb": 9.800000000279397,
+      "lcp": 172,
+      "cls": 0.0032406524884259257,
+      "overflow": false,
+      "consoleErrors": [],
+      "failedRequests": []
+    }
+  ]
+}

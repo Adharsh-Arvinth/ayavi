@@ -1,0 +1,857 @@
+{
+  "lighthouseVersion": "12.8.2",
+  "environment": "Loopback Waitress and isolated SQLite, Chromium headless, independent Lighthouse navigation per page. Indexed run uses synthetic production-equivalent configuration. Some runs shared the host with browser QA. These are lab results. TBT is not field INP.",
+  "runs": {
+    "after-home-desktop": {
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 66
+      },
+      "lab": {
+        "lcpMs": 536.794,
+        "cls": 0.004,
+        "tbtMs": 0,
+        "transferBytes": 451677,
+        "serverResponseMs": 5.604
+      },
+      "resources": {
+        "total": {
+          "requests": 18,
+          "transferBytes": 451677
+        },
+        "image": {
+          "requests": 8,
+          "transferBytes": 299249
+        },
+        "font": {
+          "requests": 4,
+          "transferBytes": 86547
+        },
+        "stylesheet": {
+          "requests": 1,
+          "transferBytes": 40059
+        },
+        "document": {
+          "requests": 1,
+          "transferBytes": 14454
+        },
+        "script": {
+          "requests": 3,
+          "transferBytes": 11368
+        },
+        "media": {
+          "requests": 0,
+          "transferBytes": 0
+        },
+        "other": {
+          "requests": 1,
+          "transferBytes": 0
+        },
+        "third-party": {
+          "requests": 0,
+          "transferBytes": 0
+        }
+      },
+      "viewport": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      }
+    },
+    "after-home-mobile": {
+      "scores": {
+        "performance": 83,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 66
+      },
+      "lab": {
+        "lcpMs": 2885.284,
+        "cls": 0.0,
+        "tbtMs": 498.5,
+        "transferBytes": 484970,
+        "serverResponseMs": 13.004
+      },
+      "resources": {
+        "total": {
+          "requests": 17,
+          "transferBytes": 484970
+        },
+        "image": {
+          "requests": 7,
+          "transferBytes": 332542
+        },
+        "font": {
+          "requests": 4,
+          "transferBytes": 86547
+        },
+        "stylesheet": {
+          "requests": 1,
+          "transferBytes": 40059
+        },
+        "document": {
+          "requests": 1,
+          "transferBytes": 14454
+        },
+        "script": {
+          "requests": 3,
+          "transferBytes": 11368
+        },
+        "media": {
+          "requests": 0,
+          "transferBytes": 0
+        },
+        "other": {
+          "requests": 1,
+          "transferBytes": 0
+        },
+        "third-party": {
+          "requests": 0,
+          "transferBytes": 0
+        }
+      },
+      "viewport": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      }
+    },
+    "after-product-desktop": {
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 66
+      },
+      "lab": {
+        "lcpMs": 633.258,
+        "cls": 0.002,
+        "tbtMs": 0,
+        "transferBytes": 701021,
+        "serverResponseMs": 5.308
+      },
+      "resources": {
+        "total": {
+          "requests": 19,
+          "transferBytes": 701021
+        },
+        "image": {
+          "requests": 11,
+          "transferBytes": 574298
+        },
+        "font": {
+          "requests": 3,
+          "transferBytes": 63709
+        },
+        "stylesheet": {
+          "requests": 1,
+          "transferBytes": 40059
+        },
+        "document": {
+          "requests": 1,
+          "transferBytes": 16555
+        },
+        "script": {
+          "requests": 2,
+          "transferBytes": 6400
+        },
+        "media": {
+          "requests": 0,
+          "transferBytes": 0
+        },
+        "other": {
+          "requests": 1,
+          "transferBytes": 0
+        },
+        "third-party": {
+          "requests": 0,
+          "transferBytes": 0
+        }
+      },
+      "viewport": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      }
+    },
+    "after-product-mobile": {
+      "scores": {
+        "performance": 93,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 66
+      },
+      "lab": {
+        "lcpMs": 3084.062,
+        "cls": 0,
+        "tbtMs": 0,
+        "transferBytes": 701021,
+        "serverResponseMs": 5.339
+      },
+      "resources": {
+        "total": {
+          "requests": 19,
+          "transferBytes": 701021
+        },
+        "image": {
+          "requests": 11,
+          "transferBytes": 574298
+        },
+        "font": {
+          "requests": 3,
+          "transferBytes": 63709
+        },
+        "stylesheet": {
+          "requests": 1,
+          "transferBytes": 40059
+        },
+        "document": {
+          "requests": 1,
+          "transferBytes": 16555
+        },
+        "script": {
+          "requests": 2,
+          "transferBytes": 6400
+        },
+        "media": {
+          "requests": 0,
+          "transferBytes": 0
+        },
+        "other": {
+          "requests": 1,
+          "transferBytes": 0
+        },
+        "third-party": {
+          "requests": 0,
+          "transferBytes": 0
+        }
+      },
+      "viewport": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      }
+    },
+    "after-shop-desktop": {
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 66
+      },
+      "lab": {
+        "lcpMs": 487.643,
+        "cls": 0.002,
+        "tbtMs": 0,
+        "transferBytes": 231318,
+        "serverResponseMs": 7.26
+      },
+      "resources": {
+        "total": {
+          "requests": 12,
+          "transferBytes": 231318
+        },
+        "image": {
+          "requests": 4,
+          "transferBytes": 118109
+        },
+        "font": {
+          "requests": 3,
+          "transferBytes": 63709
+        },
+        "stylesheet": {
+          "requests": 1,
+          "transferBytes": 40054
+        },
+        "document": {
+          "requests": 1,
+          "transferBytes": 7413
+        },
+        "script": {
+          "requests": 2,
+          "transferBytes": 2033
+        },
+        "media": {
+          "requests": 0,
+          "transferBytes": 0
+        },
+        "other": {
+          "requests": 1,
+          "transferBytes": 0
+        },
+        "third-party": {
+          "requests": 0,
+          "transferBytes": 0
+        }
+      },
+      "viewport": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      }
+    },
+    "after-shop-mobile": {
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 66
+      },
+      "lab": {
+        "lcpMs": 2186.33,
+        "cls": 0.001,
+        "tbtMs": 0,
+        "transferBytes": 231318,
+        "serverResponseMs": 6.479
+      },
+      "resources": {
+        "total": {
+          "requests": 12,
+          "transferBytes": 231318
+        },
+        "image": {
+          "requests": 4,
+          "transferBytes": 118109
+        },
+        "font": {
+          "requests": 3,
+          "transferBytes": 63709
+        },
+        "stylesheet": {
+          "requests": 1,
+          "transferBytes": 40054
+        },
+        "document": {
+          "requests": 1,
+          "transferBytes": 7413
+        },
+        "script": {
+          "requests": 2,
+          "transferBytes": 2033
+        },
+        "media": {
+          "requests": 0,
+          "transferBytes": 0
+        },
+        "other": {
+          "requests": 1,
+          "transferBytes": 0
+        },
+        "third-party": {
+          "requests": 0,
+          "transferBytes": 0
+        }
+      },
+      "viewport": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      }
+    },
+    "before-home-desktop": {
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 66
+      },
+      "lab": {
+        "lcpMs": 553.54,
+        "cls": 0.0,
+        "tbtMs": 0,
+        "transferBytes": 407900,
+        "serverResponseMs": 5.715
+      },
+      "resources": {
+        "total": {
+          "requests": 16,
+          "transferBytes": 407900
+        },
+        "image": {
+          "requests": 7,
+          "transferBytes": 259400
+        },
+        "font": {
+          "requests": 4,
+          "transferBytes": 86525
+        },
+        "stylesheet": {
+          "requests": 1,
+          "transferBytes": 38176
+        },
+        "document": {
+          "requests": 1,
+          "transferBytes": 14177
+        },
+        "script": {
+          "requests": 2,
+          "transferBytes": 9622
+        },
+        "media": {
+          "requests": 0,
+          "transferBytes": 0
+        },
+        "other": {
+          "requests": 1,
+          "transferBytes": 0
+        },
+        "third-party": {
+          "requests": 0,
+          "transferBytes": 0
+        }
+      },
+      "viewport": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      }
+    },
+    "before-home-mobile": {
+      "scores": {
+        "performance": 95,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 66
+      },
+      "lab": {
+        "lcpMs": 2800.444,
+        "cls": 0.003,
+        "tbtMs": 0,
+        "transferBytes": 473030,
+        "serverResponseMs": 13.477
+      },
+      "resources": {
+        "total": {
+          "requests": 16,
+          "transferBytes": 473030
+        },
+        "image": {
+          "requests": 7,
+          "transferBytes": 324530
+        },
+        "font": {
+          "requests": 4,
+          "transferBytes": 86525
+        },
+        "stylesheet": {
+          "requests": 1,
+          "transferBytes": 38176
+        },
+        "document": {
+          "requests": 1,
+          "transferBytes": 14177
+        },
+        "script": {
+          "requests": 2,
+          "transferBytes": 9622
+        },
+        "media": {
+          "requests": 0,
+          "transferBytes": 0
+        },
+        "other": {
+          "requests": 1,
+          "transferBytes": 0
+        },
+        "third-party": {
+          "requests": 0,
+          "transferBytes": 0
+        }
+      },
+      "viewport": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      }
+    },
+    "before-product-desktop": {
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 66
+      },
+      "lab": {
+        "lcpMs": 596.668,
+        "cls": 0.008,
+        "tbtMs": 39.5,
+        "transferBytes": 693799,
+        "serverResponseMs": 6.406
+      },
+      "resources": {
+        "total": {
+          "requests": 18,
+          "transferBytes": 693799
+        },
+        "image": {
+          "requests": 11,
+          "transferBytes": 574233
+        },
+        "font": {
+          "requests": 3,
+          "transferBytes": 63692
+        },
+        "stylesheet": {
+          "requests": 1,
+          "transferBytes": 38176
+        },
+        "document": {
+          "requests": 1,
+          "transferBytes": 13053
+        },
+        "script": {
+          "requests": 1,
+          "transferBytes": 4645
+        },
+        "media": {
+          "requests": 0,
+          "transferBytes": 0
+        },
+        "other": {
+          "requests": 1,
+          "transferBytes": 0
+        },
+        "third-party": {
+          "requests": 0,
+          "transferBytes": 0
+        }
+      },
+      "viewport": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      }
+    },
+    "before-product-mobile": {
+      "scores": {
+        "performance": 95,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 66
+      },
+      "lab": {
+        "lcpMs": 2934.911,
+        "cls": 0.003,
+        "tbtMs": 0,
+        "transferBytes": 693799,
+        "serverResponseMs": 7.095
+      },
+      "resources": {
+        "total": {
+          "requests": 18,
+          "transferBytes": 693799
+        },
+        "image": {
+          "requests": 11,
+          "transferBytes": 574233
+        },
+        "font": {
+          "requests": 3,
+          "transferBytes": 63692
+        },
+        "stylesheet": {
+          "requests": 1,
+          "transferBytes": 38176
+        },
+        "document": {
+          "requests": 1,
+          "transferBytes": 13053
+        },
+        "script": {
+          "requests": 1,
+          "transferBytes": 4645
+        },
+        "media": {
+          "requests": 0,
+          "transferBytes": 0
+        },
+        "other": {
+          "requests": 1,
+          "transferBytes": 0
+        },
+        "third-party": {
+          "requests": 0,
+          "transferBytes": 0
+        }
+      },
+      "viewport": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      }
+    },
+    "before-shop-desktop": {
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 66
+      },
+      "lab": {
+        "lcpMs": 491.877,
+        "cls": 0.005,
+        "tbtMs": 0,
+        "transferBytes": 228898,
+        "serverResponseMs": 3.855
+      },
+      "resources": {
+        "total": {
+          "requests": 11,
+          "transferBytes": 228898
+        },
+        "image": {
+          "requests": 4,
+          "transferBytes": 118087
+        },
+        "font": {
+          "requests": 3,
+          "transferBytes": 63692
+        },
+        "stylesheet": {
+          "requests": 1,
+          "transferBytes": 38176
+        },
+        "document": {
+          "requests": 1,
+          "transferBytes": 7920
+        },
+        "script": {
+          "requests": 1,
+          "transferBytes": 1023
+        },
+        "media": {
+          "requests": 0,
+          "transferBytes": 0
+        },
+        "other": {
+          "requests": 1,
+          "transferBytes": 0
+        },
+        "third-party": {
+          "requests": 0,
+          "transferBytes": 0
+        }
+      },
+      "viewport": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      }
+    },
+    "before-shop-mobile": {
+      "scores": {
+        "performance": 98,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 66
+      },
+      "lab": {
+        "lcpMs": 2261.18,
+        "cls": 0.005,
+        "tbtMs": 0,
+        "transferBytes": 228898,
+        "serverResponseMs": 8.427
+      },
+      "resources": {
+        "total": {
+          "requests": 11,
+          "transferBytes": 228898
+        },
+        "image": {
+          "requests": 4,
+          "transferBytes": 118087
+        },
+        "font": {
+          "requests": 3,
+          "transferBytes": 63692
+        },
+        "stylesheet": {
+          "requests": 1,
+          "transferBytes": 38176
+        },
+        "document": {
+          "requests": 1,
+          "transferBytes": 7920
+        },
+        "script": {
+          "requests": 1,
+          "transferBytes": 1023
+        },
+        "media": {
+          "requests": 0,
+          "transferBytes": 0
+        },
+        "other": {
+          "requests": 1,
+          "transferBytes": 0
+        },
+        "third-party": {
+          "requests": 0,
+          "transferBytes": 0
+        }
+      },
+      "viewport": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      }
+    },
+    "indexed-product-mobile": {
+      "scores": {
+        "seo": 100
+      },
+      "lab": {},
+      "resources": {},
+      "viewport": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      }
+    }
+  }
+}
