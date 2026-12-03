@@ -22,7 +22,7 @@ const origin = process.env.AYAVI_TEST_ORIGIN || 'http://127.0.0.1:3097';
         }
       }).observe(document, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
     });
-    await page.route(/Df909jZE3UU-02(?:-\d+)?\.webp/, async route => {
+    await page.route(/Df909jZE3UU-06(?:-\d+)?\.webp/, async route => {
       await new Promise(resolve => setTimeout(resolve, 1800));
       await route.continue();
     });
@@ -43,9 +43,10 @@ const origin = process.env.AYAVI_TEST_ORIGIN || 'http://127.0.0.1:3097';
       assert.deepEqual(await page.locator('#hero-title').boundingBox(), headline);
       const caption = page.locator('.campaign-frame:not([aria-hidden]) figcaption.sr-only');
       assert.equal(await caption.textContent(), captions[move % total]);
-      const image = page.locator('.campaign-frame:not([aria-hidden]) img');
+      const image = page.locator('.campaign-frame:not([aria-hidden]) .campaign-portrait img');
       assert.equal(await image.evaluate(node => getComputedStyle(node).objectFit), 'contain');
       assert.match(await image.getAttribute('srcset'), /\/assets\/instagram\/[^ ,]+ 1080w/);
+      assert.ok(await page.locator('.campaign-frame:not([aria-hidden]) .campaign-companion img').isVisible());
     }
     assert.deepEqual(await page.evaluate(() => window.campaignSamples), { blank: false, overlap: true });
     await page.getByRole('button', { name: 'Pause campaign motion' }).press('Space');
@@ -70,7 +71,8 @@ const origin = process.env.AYAVI_TEST_ORIGIN || 'http://127.0.0.1:3097';
     const staticPage = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 850 } });
     await staticPage.goto(origin);
     assert.equal(await staticPage.locator('.campaign-frame:visible').count(), 1);
-    assert.equal(await staticPage.locator('.campaign-frame:visible img').evaluate(image => getComputedStyle(image).objectPosition), '50% 22%');
+    assert.equal(await staticPage.locator('.campaign-frame:visible .campaign-portrait img').evaluate(image => getComputedStyle(image).objectPosition), '50% 22%');
+    assert.equal(await staticPage.locator('.campaign-frame:visible .campaign-companion').isVisible(), false);
     assert.ok(await staticPage.getByRole('link', { name: 'Explore the collection' }).isVisible());
     console.log('Two complete campaign loops, slow image, stable copy, pause, visibility and no-JavaScript passed');
   } finally { await browser.close(); }

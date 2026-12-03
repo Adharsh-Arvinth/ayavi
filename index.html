@@ -4,7 +4,19 @@
 {% set hero = store.sections|selectattr('key','equalto','hero')|first %}
 {% set hero_photo = campaign[0].image if campaign else none %}
 {% set hero_asset = campaign_variants.get(hero_photo[0]) if hero_photo else none %}
-{% set hero_sizes = '(max-width:650px) 100vw, clamp(340px, min(45vw, 57svh), 650px)' %}
+{% set hero_sizes = '(max-width:650px) 100vw, clamp(320px, min(42vw, 58svh), 640px)' %}
+{% macro campaign_photos(frame, eager=false) %}
+  {{ photograph(frame.image, campaign_variants.get(frame.image[0]), hero_sizes, eager, 'campaign-portrait') }}
+  {% if frame.detail %}
+  {% set detail = frame.detail %}
+  {% set variants = gallery_variants.get(detail[0]) %}
+  <picture class="campaign-companion">
+    {% if variants and variants.avif %}<source media="(min-width:1100px)" type="image/avif" srcset="{{ candidates(variants.avif) }}" sizes="clamp(156px, 16vw, 240px)">{% endif %}
+    <source media="(min-width:1100px)" srcset="{{ candidates(variants.webp) if variants else detail[0] }}"{% if variants %} sizes="clamp(156px, 16vw, 240px)"{% endif %}>
+    <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="{{ detail[1] }}" height="{{ detail[2] }}" alt="{{ detail[3] }}" decoding="async"{% if not eager %} loading="lazy"{% endif %}>
+  </picture>
+  {% endif %}
+{% endmacro %}
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -33,12 +45,11 @@
       {% if section.cta %}<a class="button campaign-cta" href="{{ section.url }}">{{ section.cta }} <span aria-hidden="true">↗</span></a>{% endif %}
       {% if campaign|length > 1 %}<button type="button" class="campaign-motion sr-only" hidden>Pause campaign motion</button>{% endif %}
     </div>
-    {% if hero_photo %}<div class="campaign-media" data-campaign>
+    {% if hero_photo %}<div class="campaign-media{% if campaign|selectattr('detail')|list %} campaign-media-paired{% endif %}" data-campaign>
       {% for frame in campaign %}
-      {% set photo = frame.image %}
       <figure class="campaign-frame" data-campaign-frame data-desktop-focal="{{ frame.desktop }}" data-mobile-focal="{{ frame.mobile }}"{% if not loop.first %} hidden aria-hidden="true"{% endif %}>
-        {% if loop.first %}{{ photograph(photo, campaign_variants.get(photo[0]), hero_sizes, true) }}
-        {% else %}<template>{{ photograph(photo, campaign_variants.get(photo[0]), hero_sizes) }}</template>{% endif %}
+        {% if loop.first %}{{ campaign_photos(frame, true) }}
+        {% else %}<template>{{ campaign_photos(frame) }}</template>{% endif %}
         {% if frame.caption %}<figcaption class="sr-only">{{ frame.caption }}</figcaption>{% endif %}
       </figure>
       {% endfor %}
