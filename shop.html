@@ -25,13 +25,15 @@
   <p id="shop-update" class="sr-only" role="status"></p>
   <div id="shop-results" class="shop-results">
   {% if not wishlist_page %}
-  <nav aria-label="Filter by fabric" class="shop-chips">
-    {% for name,href in fabric_links %}<a href="{{ href }}" data-shop-filter{% if request.args.get('fabric','') == name %} aria-current="true"{% endif %}>{{ name or 'All fabrics' }}</a>{% endfor %}
+  <nav aria-label="Collection filters" class="shop-chips">
+    {% for name,href in fabric_links %}<a href="{{ href }}" data-shop-filter{% if not request.args.get('availability') and request.args.get('fabric','') == name %} aria-current="true"{% endif %}>{{ name or 'All fabrics' }}</a>{% endfor %}
+    {% if not collection_page and 'Made to order' in availability_states %}<a href="{{ url_for('shop', availability='Made to order') }}" data-shop-filter{% if request.args.get('availability') == 'Made to order' %} aria-current="true"{% endif %}>Made to order</a>{% endif %}
   </nav>
   <details class="filter-panel"{% if request.args.get('q') or 'q' in request.args or request.args.get('sort') == 'name' or request.args.get('size') or request.args.get('color') or request.args.get('category') or request.args.get('availability') or request.args.get('min_price') or request.args.get('max_price') %} open{% endif %}><summary>Search and filter</summary>
   <form class="catalog-filters" method="get" action="{{ shop_path }}" aria-label="Browse collection">
     <div><label for="q">Search</label><input id="q" name="q" type="search" list="design-suggestions" value="{{ request.args.get('q','') }}" maxlength="100" placeholder="Name, fabric or color"></div>
     <datalist id="design-suggestions">{% for item in all_products %}<option value="{{ item.name }}">{% endfor %}</datalist>
+    {% if not show_advanced and request.args.get('availability') %}<input type="hidden" name="availability" value="{{ request.args.get('availability') }}">{% endif %}
     {% if not show_advanced and request.args.get('fabric') %}<input type="hidden" name="fabric" value="{{ request.args.get('fabric') }}">{% endif %}
     {% if show_advanced %}{% for label, field, options in [('Colour','color',colors),('Listed size','size',product_sizes)] %}
     <div><label for="{{ field }}">{{ label }}</label><select id="{{ field }}" name="{{ field }}"><option value="">All</option>{% for option in options %}<option{% if request.args.get(field) == option %} selected{% endif %}>{{ option }}</option>{% endfor %}</select></div>

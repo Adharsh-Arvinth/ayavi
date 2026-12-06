@@ -67,7 +67,7 @@
         <h2 id="fabric-title">{{ section.heading }}</h2>
         {% if section.subtitle %}<p>{{ section.subtitle }}</p>{% endif %}
         {% if store.textile_notes %}<p>{{ store.textile_notes }}</p>{% endif %}
-        <nav aria-label="Textile and garment stories">{% for name,item,styling,crop in fabrics %}<a href="#fabric-{{ name|lower }}">{{ name }}</a>{% endfor %}</nav>
+        <nav aria-label="Explore fabrics">{% for name,item,styling,crop in fabrics if name != 'Vanam' %}<a href="#fabric-{{ name|lower }}">{{ name }}</a>{% endfor %}</nav>
         {% if section.cta %}<a class="text-link" href="{{ section.url }}">{{ section.cta }}</a>{% endif %}
       </header>
       <div class="fabric-chapters">
@@ -90,12 +90,12 @@
     {% if story_photo %}{{ photograph(story_photo,gallery_variants.get(story_photo[0]),'(max-width:650px) 90vw, 44vw',class_name='campaign-story-photo') }}{% endif %}
     <div><h2 id="studio-title">{{ section.heading }}</h2>{% if section.subtitle %}<p>{{ section.subtitle }}</p>{% endif %}
     <a class="text-link" href="/about">About {{ store.brand }}</a>
-    {% if studio_enquiry.visible and studio_enquiry.cta and store.store_open %}<a class="button" href="{{ studio_enquiry.url }}">{{ studio_enquiry.cta }}</a>{% elif section.cta and store.store_open %}<a class="text-link" href="{{ section.url }}">{{ section.cta }}</a>{% endif %}</div>
+    {% if studio_enquiry.visible and studio_enquiry.cta and store.store_open %}<a class="button" href="{{ url_for('support') }}#support-title">Enquire with the studio</a>{% elif section.cta and store.store_open %}<a class="text-link" href="{{ section.url }}">{{ section.cta }}</a>{% endif %}</div>
   </section>
   {% elif section.key == 'enquiry' and store.store_open and (not studio_story.visible or section.image) %}
   <section class="campaign-enquiry" aria-labelledby="enquiry-title"><div class="campaign-section campaign-enquiry-inner">
     <div><h2 id="enquiry-title">{{ section.heading }}</h2>{% if section.subtitle %}<p>{{ section.subtitle }}</p>{% endif %}</div>
-    <div>{% if section.cta %}<a class="button campaign-cta" href="{{ section.url }}">{{ section.cta }}</a>{% endif %}<a class="text-link" href="/support">Client services</a></div>
+    <div>{% if section.cta %}<a class="button campaign-cta" href="{{ url_for('support') }}#support-title">Enquire with the studio</a>{% endif %}<a class="text-link" href="/support">Client services</a></div>
     {% if section.image %}{{ photograph(section.image,gallery_variants.get(section.image[0]),'80vw',class_name='campaign-section-image') }}{% endif %}
   </div></section>
   {% elif section.key == 'banner' %}

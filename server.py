@@ -392,7 +392,8 @@ def render_home(stage='live'):
         if not detail or detail['source'] not in own_photos:
             detail = next((crop for crop in PRODUCT_GALLERY['details'].get(vanam['code'], [])
                            if crop['source'] in own_photos), None)
-        fabrics.append(('Vanam', vanam, vanam['images'][0], detail))
+        styling = next((image for image in vanam['images'] if image[0] == '/assets/instagram/DgmFlECiJk4-10.webp'), vanam['images'][0])
+        fabrics.append(('Vanam', vanam, styling, detail))
     photos = [section['image'] for section in site['sections'] if section['image']] + card_photos(collection)
     photos.extend(campaign.values())
     photos.extend(styling for _, _, styling, _ in fabrics)
