@@ -9,7 +9,7 @@
 {% set hero_asset = campaign_variants.get(hero_photo[0]) if hero_photo else none %}
 {% set hero_sizes = '(max-width:650px) 100vw, clamp(320px, min(42vw, 58svh), 640px)' %}
 {% macro campaign_photos(frame, eager=false) %}
-  {{ photograph(frame.image, campaign_variants.get(frame.image[0]), hero_sizes, eager, 'campaign-portrait') }}
+  {{ photograph(frame.image, campaign_variants.get(frame.image[0]), hero_sizes, eager, 'campaign-portrait', avif_media='(max-width:650px)') }}
 {% endmacro %}
 <html lang="en">
 <head>
@@ -17,7 +17,7 @@
 <meta name="description" content="{{ store.seo_description }}">
 <title>{{ store.seo_title or store.brand }}</title>
 <link rel="icon" href="{{ store.favicon_url }}">
-{% if hero.visible and hero_asset %}<link rel="preload" as="image" type="image/webp" imagesrcset="{{ candidates(hero_asset.webp) }}" imagesizes="{{ hero_sizes }}" fetchpriority="high">{% endif %}
+{% if hero.visible and hero_asset %}{% if hero_asset.avif %}<link rel="preload" as="image" type="image/avif" media="(max-width:650px)" imagesrcset="{{ candidates(hero_asset.avif) }}" imagesizes="{{ hero_sizes }}" fetchpriority="high">{% endif %}<link rel="preload" as="image" type="image/webp"{% if hero_asset.avif %} media="(width > 650px)"{% endif %} imagesrcset="{{ candidates(hero_asset.webp) }}" imagesizes="{{ hero_sizes }}" fetchpriority="high">{% endif %}
 <link rel="stylesheet" href="{{ asset_url('style.css') }}">
 <script src="{{ asset_url('app.js') }}" defer></script>
 {% if public_url and not preview %}

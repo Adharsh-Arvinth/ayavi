@@ -406,7 +406,7 @@ def render_home(stage='live'):
     campaign_variants = {}
     for path, width, _, _ in campaign.values():
         smaller = [(url, size) for url, size in variants.get(path, {}).get('webp', []) if size < width]
-        campaign_variants[path] = {'webp': [*smaller, (path, width)]}
+        campaign_variants[path] = {'webp': [*smaller, (path, width)], 'avif': variants.get(path, {}).get('avif', [])}
     return render_template('index.html', store=site, featured=collection, campaign=frames, fabrics=fabrics,
                            story_photo=story_photo, gallery_variants=variants, campaign_variants=campaign_variants,
                            preview=stage == 'draft')
@@ -548,7 +548,17 @@ def product_metadata(product, store):
                          'availability': f'https://schema.org/{availability}'}
     return item
 
+def present_collection_piece(product):
+    images = product['images']
+    if not images or images[0][0] != '/assets/instagram/Dfv5y0ak-ak-01.webp':
+        return product
+    front = next((image for image in images if image[0] == '/assets/instagram/Dfv5y0ak-ak-09.webp'), None)
+    return {**product, 'images': [front, *[image for image in images if image != front]]} if front else product
+
+
 def render_product(product, preview=False):
+    if not preview:
+        product = present_collection_piece(product)
     store = cms.site_content('draft' if preview else 'live')
     images = list({image[0]: image for image in product['images']}.values())
     originals = {image[0] for image in images}
@@ -775,6 +785,7 @@ def shop(collection_page=None):
         results.sort(key=lambda item: item['name'])
     else:
         results.sort(key=lambda item: item['post_date'], reverse=True)
+    results = [present_collection_piece(item) for item in results]
     shop_path = url_for('cms.public_collection', slug=selected_collection) if collection_page else url_for('shop')
     trail = [('Home', '/'), ('Collection', '/shop')]
     if collection_page:

@@ -618,6 +618,8 @@ body:has(.piece-page) #viewer-photo{height:min(72dvh,760px)}
 .shop-collections{margin-top:40px;border-top:1px solid var(--line);padding-top:13px;gap:10px 25px;flex-wrap:wrap}
 .shop-results[aria-busy=true] .catalog-views{opacity:.72}
 .catalog-grid{column-gap:clamp(12px,2.2vw,31px)}
+@media(min-width:1050px){.shop-page .catalog-grid[data-result-count="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:651px) and (max-width:1049px){.shop-page .catalog-grid[data-result-count="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .catalog-media{position:relative}
 .catalog-views{display:grid;overflow:hidden;aspect-ratio:3/4;background:#e5e0cd}
 .catalog-views>a{grid-area:1/1;min-width:0;display:block}
