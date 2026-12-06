@@ -28,6 +28,10 @@ DETAILS = {
         ('01', (.39, .39, .77, .80), 'Yellow dupatta drape'),
         ('09', (.30, .19, .77, .99), 'Yellow Chanderi silhouette'),
     ),
+    'DgmFlECiJk4': (
+        ('06', (.37, .32, .77, .62), 'Vanam neckline and burgundy fabric'),
+        ('07', (.57, .36, .88, .78), 'Patterned drape worn with Vanam'),
+    ),
 }
 ORDER_PHOTOS = {
     'DgUCJYjkyoT': ('01', (0, .0625, 1, 1), 'Standing portrait in an ivory Kota kurta and patterned indigo dupatta'),
@@ -88,7 +92,8 @@ def build():
                 manifest['photos'][f'/{source.relative_to(ROOT).as_posix()}'] = photoset
         manifest['details'][code] = [crop_variants(code, entry, f'detail-{index}', (480, 800))
                                      for index, entry in enumerate(DETAILS[code], 1)]
-        manifest['order'][code] = crop_variants(code, ORDER_PHOTOS[code], 'order', (240, 480, 800))
+        if code in ORDER_PHOTOS:
+            manifest['order'][code] = crop_variants(code, ORDER_PHOTOS[code], 'order', (240, 480, 800))
         if code in FABRIC_DETAILS:
             manifest['fabric'][code] = crop_variants(code, FABRIC_DETAILS[code], 'fabric', (240, 480))
     (OUTPUT.parent / 'product-gallery.json').write_text(json.dumps(manifest, indent=2) + '\n')

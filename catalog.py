@@ -19,6 +19,13 @@ PRODUCTS = {
         'description': 'A yellow Chanderi suit set with small floral embroidery.',
         'post_date': '2026-11-14', 'reel': 'Dfv4hnQTHmh',
     },
+    'DgmFlECiJk4': {
+        'code': 'DgmFlECiJk4', 'slug': 'vanam', 'name': 'Vanam',
+        'fabric': 'Two-piece suit set', 'color': 'Burgundy', 'category': 'Suit sets',
+        'description': 'A burgundy two-piece suit set for everyday wear, shown with a patterned drape. Made to fit, in sizes XXS to XXL.',
+        'post_date': '2026-12-05', 'reel': 'DgmEQDxMNdA',
+        'video': '/assets/instagram/DgmEQDxMNdA.mp4', 'availability': 'Made to order',
+    },
 }
 BY_SLUG = {product['slug']: product for product in PRODUCTS.values()}
 PRODUCT_SIZES = ('XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL')

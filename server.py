@@ -102,6 +102,7 @@ def close_db(error):
 def initialize_database():
     if DATABASE_URL and db().execute("SELECT to_regclass('cms_media_variants') IS NOT NULL AND to_regclass('cms_restock_interest') IS NOT NULL").fetchone()[0] and db().execute(
             "SELECT 1 FROM cms_settings WHERE stage='live'").fetchone():
+        cms.append_original_products(app, db(), PRODUCTS, BASE_POSTS, PRODUCT_SIZES)
         return
     db().executescript("""
         PRAGMA journal_mode = WAL;

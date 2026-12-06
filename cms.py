@@ -225,6 +225,7 @@ def copy_revision(db, source, stage):
 def seed_catalog(app, db, originals, posts, sizes):
     db.executescript(SCHEMA)
     if db.execute("SELECT 1 FROM cms_settings WHERE stage='live'").fetchone():
+        append_original_products(app, db, originals, posts, sizes)
         return
     base_posts = {post['path']: post for post in posts}
     with db:
@@ -241,41 +242,66 @@ def seed_catalog(app, db, originals, posts, sizes):
                 (stage, i, label, path) for i, (label, path) in enumerate(NAVIGATION)
             ])
         for original in originals.values():
-            code = original['code']
-            db.execute('INSERT INTO cms_products(code,slug,created) VALUES (?,?,?)',
-                       (code, original['slug'], original['post_date'] + ' 00:00:00'))
-            category = original['category']
-            category_slug = category.lower().replace(' ', '-')
-            db.execute('INSERT INTO cms_collections(slug,name,description,visible) VALUES (?,?,?,1) ON CONFLICT DO NOTHING',
-                       (category_slug, category, ''))
-            collection = db.execute('SELECT id FROM cms_collections WHERE slug=?', (category_slug,)).fetchone()['id']
-            revision_id = db.execute("""
-                INSERT INTO cms_product_revisions
-                (code,stage,name,description,fabric,care,specifications,color,category,availability,
-                 featured,new_arrival,seo_title,seo_description,source)
-                VALUES (?,'draft',?,?,?,'','',?,?,'Sold out',1,1,'','',?) RETURNING id
-            """, (code, original['name'], original['description'], original['fabric'], original['color'], category,
-                  f'https://www.instagram.com/p/{code}/')).fetchone()['id']
-            db.executemany('INSERT INTO cms_variants(revision_id,sku,size,color,stock) VALUES (?,?,?,?,0)',
-                           [(revision_id, f"{original['slug'].upper()}-{size}", size, original['color']) for size in sizes])
-            db.execute('INSERT INTO cms_assignments VALUES (?,?)', (revision_id, collection))
-            photos = [*base_posts[f'p/{code}']['images'], base_posts[f"reel/{original['reel']}"]['images'][0]]
-            for index, (path, width, height, *_) in enumerate(photos):
-                media_id = f'original-{code}-{index + 1}'
-                db.execute('INSERT INTO cms_library VALUES (?,?,?,?,?,NULL,?,?,?)',
-                           (media_id, f"{original['name']} {index + 1}", original['description'],
-                            'Original collection', '/' + path.lstrip('/'), 'image/webp', width, height))
-                db.execute('INSERT INTO cms_gallery VALUES (?,?,?)', (revision_id, media_id, index))
-            photo_order = 'id' if app.extensions['ayavi_postgres'] else 'rowid'
-            for photo in db.execute(f'SELECT * FROM photos WHERE design=? ORDER BY {photo_order}', (code,)).fetchall():
-                media_id = 'legacy-' + photo['id']
-                db.execute('INSERT INTO cms_library VALUES (?,?,?,?,NULL,?,?,?,?)',
-                           (media_id, photo['alt'], photo['alt'], 'Studio uploads', photo['data'],
-                            'image/webp', photo['width'], photo['height']))
-                position = db.execute('SELECT count(*) FROM cms_gallery WHERE revision_id=?', (revision_id,)).fetchone()[0]
-                db.execute('INSERT INTO cms_gallery VALUES (?,?,?)', (revision_id, media_id, position))
-            draft = db.execute('SELECT * FROM cms_product_revisions WHERE id=?', (revision_id,)).fetchone()
-            copy_revision(db, draft, 'live')
+            insert_original_product(app, db, original, base_posts, sizes)
+
+
+def append_original_products(app, db, originals, posts, sizes):
+    additions = [original for original in originals.values() if original.get('availability')]
+    base_posts = {post['path']: post for post in posts}
+    with db:
+        for original in additions:
+            insert_original_product(app, db, original, base_posts, sizes)
+
+
+def insert_original_product(app, db, original, base_posts, sizes):
+    code = original['code']
+    added = db.execute('INSERT INTO cms_products(code,slug,created) VALUES (?,?,?) '
+                       'ON CONFLICT DO NOTHING RETURNING code',
+                       (code, original['slug'], original['post_date'] + ' 00:00:00')).fetchone()
+    if not added:
+        return
+    availability = original.get('availability', 'Sold out')
+    category = original['category']
+    category_slug = category.lower().replace(' ', '-')
+    db.execute('INSERT INTO cms_collections(slug,name,description,visible) VALUES (?,?,?,1) ON CONFLICT DO NOTHING',
+               (category_slug, category, ''))
+    collection = db.execute('SELECT id FROM cms_collections WHERE slug=?', (category_slug,)).fetchone()['id']
+    revision_id = db.execute("""
+        INSERT INTO cms_product_revisions
+        (code,stage,name,description,fabric,care,specifications,color,category,availability,
+         featured,new_arrival,seo_title,seo_description,source)
+        VALUES (?,'draft',?,?,?,'','',?,?,?,?,1,'','',?) RETURNING id
+    """, (code, original['name'], original['description'], original['fabric'], original['color'], category, availability, int('availability' not in original),
+          f'https://www.instagram.com/p/{code}/')).fetchone()['id']
+    db.executemany('INSERT INTO cms_variants(revision_id,sku,size,color,stock) VALUES (?,?,?,?,0)',
+                   [(revision_id, f"{original['slug'].upper()}-{size}", size, original['color']) for size in sizes])
+    if 'availability' in original:
+        db.executemany('INSERT INTO cms_unknown_stock VALUES (?,?)',
+                       [(revision_id, f"{original['slug'].upper()}-{size}") for size in sizes])
+    db.execute('INSERT INTO cms_assignments VALUES (?,?)', (revision_id, collection))
+    photos = [*base_posts[f'p/{code}']['images'], base_posts[f"reel/{original['reel']}"]['images'][0]]
+    for index, (path, width, height, *_) in enumerate(photos):
+        media_id = f'original-{code}-{index + 1}'
+        db.execute('INSERT INTO cms_library VALUES (?,?,?,?,?,NULL,?,?,?)',
+                   (media_id, f"{original['name']} {index + 1}", original['description'],
+                    'Original collection', '/' + path.lstrip('/'), 'image/webp', width, height))
+        db.execute('INSERT INTO cms_gallery VALUES (?,?,?)', (revision_id, media_id, index))
+    if original.get('video'):
+        media_id = f'original-{code}-reel'
+        db.execute('INSERT INTO cms_library VALUES (?,?,?,?,?,NULL,?,?,?)',
+                   (media_id, f"{original['name']} reel", '', 'Original collection',
+                    original['video'], 'video/mp4', 0, 0))
+        db.execute('INSERT INTO cms_gallery VALUES (?,?,?)', (revision_id, media_id, len(photos)))
+    photo_order = 'id' if app.extensions['ayavi_postgres'] else 'rowid'
+    for photo in db.execute(f'SELECT * FROM photos WHERE design=? ORDER BY {photo_order}', (code,)).fetchall():
+        media_id = 'legacy-' + photo['id']
+        db.execute('INSERT INTO cms_library VALUES (?,?,?,?,NULL,?,?,?,?)',
+                   (media_id, photo['alt'], photo['alt'], 'Studio uploads', photo['data'],
+                    'image/webp', photo['width'], photo['height']))
+        position = db.execute('SELECT count(*) FROM cms_gallery WHERE revision_id=?', (revision_id,)).fetchone()[0]
+        db.execute('INSERT INTO cms_gallery VALUES (?,?,?)', (revision_id, media_id, position))
+    draft = db.execute('SELECT * FROM cms_product_revisions WHERE id=?', (revision_id,)).fetchone()
+    copy_revision(db, draft, 'live')
 
 
 def gallery_for(revision_id):

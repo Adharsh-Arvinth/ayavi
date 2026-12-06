@@ -192,5 +192,74 @@ const instagramPosts = [
         1280
       ]
     ]
+  },
+  {
+    "type": "Photo",
+    "date": "December 5",
+    "path": "p/DgmFlECiJk4",
+    "images": [
+      [
+        "assets/instagram/DgmFlECiJk4-03.webp",
+        1080,
+        1440
+      ],
+      [
+        "assets/instagram/DgmFlECiJk4-10.webp",
+        1080,
+        1440
+      ],
+      [
+        "assets/instagram/DgmFlECiJk4-07.webp",
+        1080,
+        1440
+      ],
+      [
+        "assets/instagram/DgmFlECiJk4-06.webp",
+        1080,
+        1440
+      ],
+      [
+        "assets/instagram/DgmFlECiJk4-08.webp",
+        1080,
+        1440
+      ],
+      [
+        "assets/instagram/DgmFlECiJk4-09.webp",
+        1080,
+        1440
+      ],
+      [
+        "assets/instagram/DgmFlECiJk4-01.webp",
+        1080,
+        1440
+      ],
+      [
+        "assets/instagram/DgmFlECiJk4-02.webp",
+        1080,
+        1440
+      ],
+      [
+        "assets/instagram/DgmFlECiJk4-04.webp",
+        1080,
+        1440
+      ],
+      [
+        "assets/instagram/DgmFlECiJk4-05.webp",
+        1080,
+        1440
+      ]
+    ]
+  },
+  {
+    "type": "Video",
+    "date": "December 5",
+    "path": "reel/DgmEQDxMNdA",
+    "images": [
+      [
+        "assets/instagram/DgmEQDxMNdA-01.webp",
+        720,
+        1280
+      ]
+    ]
   }
 ];
