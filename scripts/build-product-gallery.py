@@ -39,6 +39,7 @@ ORDER_PHOTOS = {
     'Dfv5y0ak-ak': ('09', (0, .05625, 1, .99375), 'Standing portrait in a yellow Chanderi suit with floral embroidery'),
 }
 FABRIC_DETAILS = {
+    'DgmFlECiJk4': ('07', (.49, .62, .76, .8225), 'Vanam’s patterned drape beside the burgundy fabric'),
     'Dfv5y0ak-ak': ('01', (.38, .60, .76, .885), 'Embroidered yellow Chanderi dupatta and scalloped edge'),
 }
 

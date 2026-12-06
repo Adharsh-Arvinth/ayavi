@@ -389,8 +389,10 @@ def render_home(stage='live'):
         if vanam not in collection:
             collection = collection[:5] + [vanam]
         own_photos = {image[0] for image in vanam['images']}
-        detail = next((crop for crop in PRODUCT_GALLERY['details'].get(vanam['code'], [])
-                       if crop['source'] in own_photos), None)
+        detail = PRODUCT_GALLERY['fabric'].get(vanam['code'])
+        if not detail or detail['source'] not in own_photos:
+            detail = next((crop for crop in PRODUCT_GALLERY['details'].get(vanam['code'], [])
+                           if crop['source'] in own_photos), None)
         fabrics.append(('Vanam', vanam, vanam['images'][0], detail))
     photos = [section['image'] for section in site['sections'] if section['image']] + card_photos(collection)
     photos.extend(campaign.values())
