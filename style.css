@@ -494,9 +494,9 @@ body:has(.piece-page) #viewer-photo{height:min(72dvh,760px)}
 
 /* Campaign and textile chapters */
 .campaign-home{width:100%;max-width:none}
-.campaign-hero{--portrait-width:clamp(320px,min(42vw,58svh),640px);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(28px,4vw,76px);background:var(--campaign);color:var(--campaign-text);padding:clamp(22px,3.3vw,58px) max(clamp(24px,3.5vw,60px),calc((100% - 1440px)/2));border-bottom:1px solid var(--line)}
+.campaign-hero{--portrait-width:clamp(320px,min(42vw,58svh),640px);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(30px,5vw,80px);background:var(--campaign);color:var(--campaign-text);padding:clamp(22px,3.3vw,58px) max(clamp(24px,3.5vw,60px),calc((100% - 1440px)/2));border-bottom:1px solid var(--line)}
 .campaign-intro{position:relative;min-width:0;padding-block:32px}
-.campaign-intro h1{font-size:clamp(63px,7.8vw,128px);line-height:.89;max-width:8ch;margin:0 0 24px;overflow-wrap:anywhere}
+.campaign-intro h1{font-size:clamp(63px,7.2vw,115px);line-height:.92;max-width:8ch;margin:0 0 24px;overflow-wrap:anywhere}
 .campaign-intro p,.campaign-story p,.campaign-enquiry p{font-size:clamp(16px,1.5vw,19px);line-height:1.58;max-width:40ch}
 .campaign-hero .campaign-cta{background:var(--accent);color:var(--ink);margin-top:25px}
 .campaign-hero .campaign-cta:is(:hover,:active){background:#e2b368}
@@ -518,25 +518,26 @@ body:has(.piece-page) #viewer-photo{height:min(72dvh,760px)}
 .campaign-motion[hidden],.campaign-frame[hidden]{display:none}
 .campaign-text-only{display:block}
 .campaign-text-only .campaign-intro h1{max-width:14ch}
-.campaign-section{width:min(calc(100% - clamp(36px,9vw,150px)),var(--page-width));margin-inline:auto;padding-block:clamp(42px,7vw,102px)}
-.campaign-section h2,.campaign-enquiry h2{font-size:clamp(61px,8vw,115px);line-height:.9}
+.campaign-section{width:min(calc(100% - clamp(36px,9vw,150px)),var(--page-width));margin-inline:auto;padding-block:clamp(36px,6vw,88px)}
+.campaign-section h2,.campaign-enquiry h2{font-size:clamp(48px,6vw,92px);line-height:.94}
 .campaign-section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:clamp(22px,3vw,42px)}
 .campaign-section-head p{margin-top:10px}
 .campaign-section-head>a,.fabric-caption>a{min-height:44px;display:inline-flex;align-items:center}
 .campaign-collection{padding:0;margin:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:clamp(13px,2.7vw,42px)}
-.campaign-collection-four{grid-template-columns:repeat(4,minmax(0,1fr))}
-@media(max-width:900px){.campaign-collection-four{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.campaign-collection li:nth-child(3n+2){margin-top:clamp(20px,4.8vw,70px)}
+.campaign-collection-editorial{grid-template-columns:minmax(0,1.9fr) repeat(2,minmax(0,1fr));align-items:center}
+.campaign-collection .catalog-primary img{aspect-ratio:3/4;object-fit:contain}
 .campaign-section-image{display:block;margin-bottom:26px}
 .campaign-section-image img{width:100%;height:auto;display:block;max-height:68vh;object-fit:contain}
 .fabric-editorial{background:var(--campaign);color:var(--campaign-text)}
-.fabric-layout{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(25px,8vw,120px)}
-.fabric-intro{align-self:start;position:sticky;top:calc(var(--header-height) + 38px)}
-.fabric-intro h2{max-width:8ch}
+.fabric-layout{display:grid;gap:clamp(28px,4vw,56px)}
+.fabric-intro{align-self:start}
+.fabric-intro h2{max-width:18ch}
 .fabric-intro p{line-height:1.55;margin-top:16px;max-width:42ch}
 .fabric-intro nav{margin-top:17px;gap:8px 18px;flex-wrap:wrap}
 .fabric-intro nav a{min-height:44px;display:inline-flex;align-items:center;color:var(--accent);font-size:16px}
-.fabric-chapters{display:grid;gap:clamp(40px,9vw,115px)}
+.fabric-chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(32px,6vw,85px) clamp(20px,3vw,45px)}
+.fabric-chapters>.campaign-section-image{grid-column:1/-1}
+.fabric-chapter{scroll-margin-top:calc(var(--header-height) + 16px)}
 .fabric-plates{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.85fr);align-items:end;gap:clamp(8px,2vw,22px)}
 .fabric-plates:not(:has(.fabric-crop)){grid-template-columns:minmax(0,1fr)}
 .fabric-plates picture,.fabric-plates img{display:block;width:100%}
@@ -548,9 +549,10 @@ body:has(.piece-page) #viewer-photo{height:min(72dvh,760px)}
 .fabric-caption p{font-size:14px;max-width:34ch;line-height:1.5}
 .fabric-caption a,.fabric-intro>a{color:var(--accent)}
 .fabric-caption a:hover,.fabric-intro>a:hover{color:var(--campaign-text)}
-.campaign-story{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1fr);align-items:center;gap:clamp(26px,10vw,160px)}
+.campaign-story{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1fr);align-items:center;gap:clamp(26px,6vw,96px)}
 .campaign-story>div:only-child{grid-column:1/-1}
 .campaign-story h2{margin-bottom:18px}
+.campaign-story-photo{max-width:530px}
 .campaign-story-photo img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:contain;object-position:left}
 .campaign-story .text-link,.campaign-enquiry .text-link{display:inline-flex;min-height:44px;align-items:center;margin:15px 13px 0 0}
 .campaign-enquiry{background:#e8e1c9}
@@ -587,8 +589,8 @@ body:has(.piece-page) #viewer-photo{height:min(72dvh,760px)}
   .campaign-intro .button{margin-top:18px}
   .campaign-section-head{align-items:start;flex-direction:column;gap:2px}
   .campaign-collection{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .campaign-collection li:nth-child(3n+2){margin-top:22px}
-  .campaign-collection li:nth-child(3n+3):last-child{grid-column:1/-1;width:75%;margin-inline:auto}
+  .campaign-collection-editorial>li:first-child{grid-column:1/-1}
+  .fabric-chapters{grid-template-columns:1fr}
   .fabric-layout,.campaign-story,.campaign-enquiry-inner{grid-template-columns:1fr}
   .fabric-intro{position:static}
   .fabric-intro h2{max-width:13ch}

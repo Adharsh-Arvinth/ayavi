@@ -2,6 +2,7 @@
 {% from 'responsive-photo.html' import photograph with context %}
 {% set target = url_for('cms.preview_product',code=product.code) if preview else url_for('piece_page',slug=product.slug) %}
 {% set sizes = '(max-width:650px) 90vw, (max-width:800px) 45vw, 32vw' if priority_card else '(max-width:800px) 43vw, 30vw' %}
+{% if editorial_lead %}{% set sizes = '(max-width:650px) 90vw, 47vw' %}{% elif editorial_card %}{% set sizes = '(max-width:650px) 44vw, 23vw' %}{% endif %}
 {% set alternate = product.images[1] if product.images|length > 1 and not editorial_card else none %}
 <article class="catalog-card">
   {% if product.images %}

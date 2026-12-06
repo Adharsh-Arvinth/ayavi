@@ -48,12 +48,12 @@
   </section>
   {% elif section.key == 'lookbook' %}
   <section class="campaign-section" id="lookbook" aria-labelledby="lookbook-title">
-    <header class="campaign-section-head"><div><h2 id="lookbook-title">{{ 'The collection' if section.heading == 'The lookbook' else section.heading }}</h2>{% if section.subtitle %}<p>{{ section.subtitle }}</p>{% endif %}</div>
+    <header class="campaign-section-head"><div><h2 id="lookbook-title">{{ 'Selected pieces' if section.heading == 'The lookbook' else section.heading }}</h2>{% if section.subtitle %}<p>{{ section.subtitle }}</p>{% endif %}</div>
     {% if section.cta %}<a class="text-link" href="{{ section.url }}">{{ section.cta }}</a>{% endif %}</header>
     {% if section.image %}{{ photograph(section.image, gallery_variants.get(section.image[0]), '90vw', class_name='campaign-section-image') }}{% endif %}
-    <ul id="gallery" class="campaign-collection{% if (featured|selectattr('images')|list|length) == 4 %} campaign-collection-four{% endif %}">
+    <ul id="gallery" class="campaign-collection{% if featured|length == 3 %} campaign-collection-editorial{% endif %}">
       {% for product in featured if product.images %}
-      <li>{% with compact_card=true, editorial_card=true %}{% include 'product-card.html' %}{% endwith %}</li>
+      <li>{% with compact_card=true, editorial_card=true, editorial_lead=loop.first %}{% include 'product-card.html' %}{% endwith %}</li>
       {% endfor %}
     </ul>
   </section>

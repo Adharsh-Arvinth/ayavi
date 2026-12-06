@@ -383,11 +383,10 @@ def render_home(stage='live'):
                          if detail['source'] in known), None)
         styling = item['images'][min(4, len(item['images']) - 1)]
         fabrics.append((name, item, styling, crop))
-    collection = featured[:6]
+    collection = [product for product in featured if product['images']][:3]
     vanam = catalog.get('DgmFlECiJk4')
     if vanam and vanam['images']:
-        if vanam not in collection:
-            collection = collection[:5] + [vanam]
+        collection = [vanam, *[product for product in collection if product['code'] != vanam['code']]][:3]
         own_photos = {image[0] for image in vanam['images']}
         detail = PRODUCT_GALLERY['fabric'].get(vanam['code'])
         if not detail or detail['source'] not in own_photos:
