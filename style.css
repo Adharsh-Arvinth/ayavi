@@ -524,6 +524,8 @@ body:has(.piece-page) #viewer-photo{height:min(72dvh,760px)}
 .campaign-section-head p{margin-top:10px}
 .campaign-section-head>a,.fabric-caption>a{min-height:44px;display:inline-flex;align-items:center}
 .campaign-collection{padding:0;margin:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:clamp(13px,2.7vw,42px)}
+.campaign-collection-four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.campaign-collection-four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .campaign-collection li:nth-child(3n+2){margin-top:clamp(20px,4.8vw,70px)}
 .campaign-section-image{display:block;margin-bottom:26px}
 .campaign-section-image img{width:100%;height:auto;display:block;max-height:68vh;object-fit:contain}

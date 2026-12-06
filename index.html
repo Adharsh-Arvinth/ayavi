@@ -51,7 +51,7 @@
     <header class="campaign-section-head"><div><h2 id="lookbook-title">{{ 'The collection' if section.heading == 'The lookbook' else section.heading }}</h2>{% if section.subtitle %}<p>{{ section.subtitle }}</p>{% endif %}</div>
     {% if section.cta %}<a class="text-link" href="{{ section.url }}">{{ section.cta }}</a>{% endif %}</header>
     {% if section.image %}{{ photograph(section.image, gallery_variants.get(section.image[0]), '90vw', class_name='campaign-section-image') }}{% endif %}
-    <ul id="gallery" class="campaign-collection">
+    <ul id="gallery" class="campaign-collection{% if (featured|selectattr('images')|list|length) == 4 %} campaign-collection-four{% endif %}">
       {% for product in featured if product.images %}
       <li>{% with compact_card=true, editorial_card=true %}{% include 'product-card.html' %}{% endwith %}</li>
       {% endfor %}
@@ -75,7 +75,7 @@
           {{ photograph(styling, gallery_variants.get(styling[0]), '(max-width:650px) 61vw, 390px', class_name='fabric-styling') }}
           {% if crop %}{{ photograph([crop.webp[0][0],crop.width,crop.height,crop.caption],crop,'(max-width:650px) 31vw, 260px',class_name='fabric-crop') }}{% endif %}
         </div>
-        <div class="fabric-caption"><div><h3>{{ name }}</h3><p>{{ item.description }}</p></div><a class="text-link" href="{{ url_for('shop',q=name) }}">Explore {{ name }}</a></div>
+        <div class="fabric-caption"><div><h3>{{ name }}</h3><p>{{ item.description }}</p></div><a class="text-link" href="{{ url_for('piece_page',slug=item.slug) if name == 'Vanam' else url_for('shop',q=name) }}">Explore {{ name }}</a></div>
       </article>
       {% endfor %}
       </div>

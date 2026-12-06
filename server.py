@@ -383,7 +383,16 @@ def render_home(stage='live'):
                          if detail['source'] in known), None)
         styling = item['images'][min(4, len(item['images']) - 1)]
         fabrics.append((name, item, styling, crop))
-    photos = [section['image'] for section in site['sections'] if section['image']] + card_photos(featured[:6])
+    collection = featured[:6]
+    vanam = catalog.get('DgmFlECiJk4')
+    if vanam and vanam['images']:
+        if vanam not in collection:
+            collection = collection[:5] + [vanam]
+        own_photos = {image[0] for image in vanam['images']}
+        detail = next((crop for crop in PRODUCT_GALLERY['details'].get(vanam['code'], [])
+                       if crop['source'] in own_photos), None)
+        fabrics.append(('Vanam', vanam, vanam['images'][0], detail))
+    photos = [section['image'] for section in site['sections'] if section['image']] + card_photos(collection)
     photos.extend(campaign.values())
     photos.extend(styling for _, _, styling, _ in fabrics)
     story_photo = None
@@ -397,7 +406,7 @@ def render_home(stage='live'):
     for path, width, _, _ in campaign.values():
         smaller = [(url, size) for url, size in variants.get(path, {}).get('webp', []) if size < width]
         campaign_variants[path] = {'webp': [*smaller, (path, width)]}
-    return render_template('index.html', store=site, featured=featured[:6], campaign=frames, fabrics=fabrics,
+    return render_template('index.html', store=site, featured=collection, campaign=frames, fabrics=fabrics,
                            story_photo=story_photo, gallery_variants=variants, campaign_variants=campaign_variants,
                            preview=stage == 'draft')
 
