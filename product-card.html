@@ -30,6 +30,6 @@
   <div class="catalog-caption">
     {% set heading = 'h3' if compact_card else 'h2' %}<{{ heading }}><a href="{{ target }}">{{ product.name }}</a></{{ heading }}>
     {% if product.fabric or product.color %}<p>{{ product.fabric }}{% if product.fabric and product.color %} <span aria-hidden="true">/</span> {% endif %}{{ product.color }}</p>{% endif %}
-    <div class="catalog-card-meta"><small>{{ 'In stock' if product.availability == 'Available' else product.availability }}</small><p>{{ price(product,store) }}</p></div>
+    <div class="catalog-card-meta"><small>{{ 'From the archive · Sold out' if editorial_card and product.availability == 'Sold out' else 'In stock' if product.availability == 'Available' else product.availability }}</small>{% if product.availability != 'Sold out' or product.price_cents is not none %}<p>{{ price(product,store) }}</p>{% endif %}</div>
   </div>
 </article>

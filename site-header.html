@@ -6,10 +6,9 @@
   <div class="header-actions">
     <a class="desktop-action" href="{{ url_for('shop',q='') }}#q">Search</a>
     {% if catalog_only %}<a class="desktop-action" href="/support">Client services</a>{% else %}
-    <a class="desktop-action" href="/order.html">Order</a>
-    <a class="desktop-action" href="/saved">Saved{% if saved_count %} ({{ saved_count }}){% endif %}</a>
+
     <a class="desktop-action" href="/bag">Bag{% if bag_count %} ({{ bag_count }}){% endif %}</a>
-    <a class="desktop-action" href="/profile">Account</a>{% endif %}
+    <details class="desktop-utilities"><summary>More</summary><nav aria-label="Shopping utilities"><a href="/order.html">Order</a><a href="/saved">Saved{% if saved_count %} ({{ saved_count }}){% endif %}</a><a href="/profile">Account</a></nav></details>{% endif %}
     <details class="mobile-menu">
       <summary>Menu</summary>
       <nav aria-label="Mobile navigation">

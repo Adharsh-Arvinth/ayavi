@@ -2,6 +2,9 @@
 {% from 'seo.html' import social %}
 {% from 'responsive-photo.html' import photograph, candidates with context %}
 {% set hero = store.sections|selectattr('key','equalto','hero')|first %}
+{% set studio_story = store.sections|selectattr('key','equalto','story')|first %}
+{% set studio_enquiry = store.sections|selectattr('key','equalto','enquiry')|first %}
+{% set textile_notes = {'Kota': 'The patterned indigo dupatta contrasts with the ivory suit.', 'Tussar': 'Soft folds in the red dupatta reveal the fabric’s subtle sheen.', 'Chanderi': 'Small floral motifs continue along the scalloped dupatta edge.', 'Vanam': 'The patterned drape softens the lines of the burgundy two-piece set.'} %}
 {% set hero_photo = campaign[0].image if campaign else none %}
 {% set hero_asset = campaign_variants.get(hero_photo[0]) if hero_photo else none %}
 {% set hero_sizes = '(max-width:650px) 100vw, clamp(320px, min(42vw, 58svh), 640px)' %}
@@ -32,7 +35,7 @@
   <section class="campaign-hero{% if not hero_photo %} campaign-text-only{% endif %}" aria-labelledby="hero-title">
     <div class="campaign-intro">
       <h1 id="hero-title">{{ section.heading }}</h1>
-      {% if section.subtitle %}<p>{{ section.subtitle }}</p>{% endif %}
+      {% if section.subtitle %}<p>{{ 'Distinctive textiles. Effortless silhouettes. Made for everyday moments.' if section.subtitle == 'Kota, Tussar and Chanderi sets for the days you want to dress up a little.' else section.subtitle }}</p>{% endif %}
       {% if section.cta %}<a class="button campaign-cta" href="{{ section.url }}">{{ section.cta }} <span aria-hidden="true">↗</span></a>{% endif %}
       {% if campaign|length > 1 %}<button type="button" class="campaign-motion sr-only" hidden>Pause campaign motion</button>{% endif %}
     </div>
@@ -48,8 +51,8 @@
   </section>
   {% elif section.key == 'lookbook' %}
   <section class="campaign-section" id="lookbook" aria-labelledby="lookbook-title">
-    <header class="campaign-section-head"><div><h2 id="lookbook-title">{{ 'Selected pieces' if section.heading == 'The lookbook' else section.heading }}</h2>{% if section.subtitle %}<p>{{ section.subtitle }}</p>{% endif %}</div>
-    {% if section.cta %}<a class="text-link" href="{{ section.url }}">{{ section.cta }}</a>{% endif %}</header>
+    <header class="campaign-section-head"><div><h2 id="lookbook-title">{{ 'Selected pieces' if section.heading in ('The lookbook', 'The collection') else section.heading }}</h2>{% if section.subtitle %}<p>{{ section.subtitle }}</p>{% endif %}</div>
+    {% if section.cta and (not hero.visible or section.url != hero.url) %}<a class="text-link" href="{{ section.url }}">{{ section.cta }}</a>{% endif %}</header>
     {% if section.image %}{{ photograph(section.image, gallery_variants.get(section.image[0]), '90vw', class_name='campaign-section-image') }}{% endif %}
     <ul id="gallery" class="campaign-collection{% if featured|length == 3 %} campaign-collection-editorial{% endif %}">
       {% for product in featured if product.images %}
@@ -64,7 +67,7 @@
         <h2 id="fabric-title">{{ section.heading }}</h2>
         {% if section.subtitle %}<p>{{ section.subtitle }}</p>{% endif %}
         {% if store.textile_notes %}<p>{{ store.textile_notes }}</p>{% endif %}
-        <nav aria-label="Discover the fabrics">{% for name,item,styling,crop in fabrics %}<a href="#fabric-{{ name|lower }}">{{ name }}</a>{% endfor %}</nav>
+        <nav aria-label="Textile and garment stories">{% for name,item,styling,crop in fabrics %}<a href="#fabric-{{ name|lower }}">{{ name }}</a>{% endfor %}</nav>
         {% if section.cta %}<a class="text-link" href="{{ section.url }}">{{ section.cta }}</a>{% endif %}
       </header>
       <div class="fabric-chapters">
@@ -75,7 +78,7 @@
           {{ photograph(styling, gallery_variants.get(styling[0]), '(max-width:650px) 61vw, 390px', class_name='fabric-styling') }}
           {% if crop %}{{ photograph([crop.webp[0][0],crop.width,crop.height,crop.caption],crop,'(max-width:650px) 31vw, 260px',class_name='fabric-crop') }}{% endif %}
         </div>
-        <div class="fabric-caption"><div><h3>{{ name }}</h3><p>{{ item.description }}</p></div><a class="text-link" href="{{ url_for('piece_page',slug=item.slug) if name == 'Vanam' else url_for('shop',q=name) }}">Explore {{ name }}</a></div>
+        <div class="fabric-caption"><div><h3>{{ 'Vanam in detail' if name == 'Vanam' else name }}</h3><p>{{ textile_notes[name] }}</p></div><a class="text-link" href="{{ url_for('piece_page',slug=item.slug) if name == 'Vanam' else url_for('shop',q=name) }}">Explore {{ name }}</a></div>
       </article>
       {% endfor %}
       </div>
@@ -87,9 +90,9 @@
     {% if story_photo %}{{ photograph(story_photo,gallery_variants.get(story_photo[0]),'(max-width:650px) 90vw, 44vw',class_name='campaign-story-photo') }}{% endif %}
     <div><h2 id="studio-title">{{ section.heading }}</h2>{% if section.subtitle %}<p>{{ section.subtitle }}</p>{% endif %}
     <a class="text-link" href="/about">About {{ store.brand }}</a>
-    {% if section.cta and store.store_open %}<a class="text-link" href="{{ section.url }}">{{ section.cta }}</a>{% endif %}</div>
+    {% if studio_enquiry.visible and studio_enquiry.cta and store.store_open %}<a class="button" href="{{ studio_enquiry.url }}">{{ studio_enquiry.cta }}</a>{% elif section.cta and store.store_open %}<a class="text-link" href="{{ section.url }}">{{ section.cta }}</a>{% endif %}</div>
   </section>
-  {% elif section.key == 'enquiry' and store.store_open %}
+  {% elif section.key == 'enquiry' and store.store_open and (not studio_story.visible or section.image) %}
   <section class="campaign-enquiry" aria-labelledby="enquiry-title"><div class="campaign-section campaign-enquiry-inner">
     <div><h2 id="enquiry-title">{{ section.heading }}</h2>{% if section.subtitle %}<p>{{ section.subtitle }}</p>{% endif %}</div>
     <div>{% if section.cta %}<a class="button campaign-cta" href="{{ section.url }}">{{ section.cta }}</a>{% endif %}<a class="text-link" href="/support">Client services</a></div>

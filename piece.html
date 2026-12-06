@@ -33,7 +33,7 @@
       <p>{{ product.description }}</p>
       <p class="piece-color"><span class="swatch swatch-{{ product.color|lower }}" aria-hidden="true"></span>{{ product.color }}</p>
       <p class="stock-note">{{ 'In stock' if product.availability == 'Available' else product.availability }}</p>
-      <p class="piece-price">{{ price(product,store) }}</p>
+      {% if product.availability != 'Sold out' or product.price_cents is not none %}<p class="piece-price">{{ price(product,store) }}</p>{% endif %}
       {% if product.availability == 'Made to order' and product.dispatch_min is not none %}<p>Dispatch in {{ product.dispatch_min }}{% if product.dispatch_max is not none and product.dispatch_max != product.dispatch_min %}–{{ product.dispatch_max }}{% endif %} days.</p>{% endif %}
       {% set choices = product.variants|selectattr('stock')|list if product.availability == 'Available' else product.variants %}
       {% if not preview and can_enquire and choices %}
@@ -103,7 +103,7 @@
   </section>{% endif %}
 </main>
 {% if not preview and can_enquire and choices %}
-<aside class="piece-mobile-bar" aria-label="Enquire about this design"><div><strong>{{ name }}</strong><span>{{ price(product,store) }}</span></div><a class="button" href="#piece-enquiry">{{ 'Request a restock' if product.availability == 'Sold out' else 'Request this piece' if product.availability in ('Available','Made to order') else 'Enquire about this piece' }}</a></aside>
+<aside class="piece-mobile-bar" aria-label="Enquire about this design"><div><strong>{{ name }}</strong><span>{{ 'Sold out' if product.availability == 'Sold out' else price(product,store) }}</span></div><a class="button" href="#piece-enquiry">{{ 'Request a restock' if product.availability == 'Sold out' else 'Request this piece' if product.availability in ('Available','Made to order') else 'Enquire about this piece' }}</a></aside>
 <dialog id="size-guide-dialog" class="size-guide-dialog" aria-labelledby="size-guide-title"><header class="viewer-bar"><h2 id="size-guide-title">Size guide</h2><form method="dialog"><button class="cms-secondary" autofocus>Close</button></form></header><section class="size-guide-copy">{% include 'size-guide-copy.html' %}</section></dialog>
 {% endif %}
 {% include 'photo-dialog.html' %}

@@ -1,5 +1,4 @@
-const menu = document.querySelector('.mobile-menu');
-if (menu) {
+for (const menu of document.querySelectorAll('.mobile-menu, .desktop-utilities')) {
   const trigger = menu.querySelector('summary');
   document.addEventListener('pointerdown', event => {
     if (menu.open && !menu.contains(event.target)) menu.open = false;

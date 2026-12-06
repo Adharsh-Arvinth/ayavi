@@ -340,7 +340,7 @@ class StudioTests(unittest.TestCase):
         self.assertIn(b'INR 0.00', page)
         self.assertIn(b'Dispatch in 4', page)
         self.assertIn(b'Synthetic garment measurement in cm', page)
-        self.assertIn(b'Enquire for price', self.get(self.guest, '/pieces/vellai-pura').data)
+        self.assertNotIn(b'class="piece-price"', self.get(self.guest, '/pieces/vellai-pura').data)
         with self.app.test_request_context():
             from cms import products
             atlas = next(item for item in products().values() if item['slug']=='test-atlas')
