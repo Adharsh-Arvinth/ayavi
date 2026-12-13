@@ -341,22 +341,26 @@ def card_photos(products):
 def render_home(stage='live'):
     site = cms.site_content(stage)
     catalog = cms.products(stage)
-    latest = max((item for item in catalog.values() if item['images']),
-                 key=lambda item: (item['post_date'], item['id']), default=None)
-    collection = [latest] if latest else []
+    photographed = sorted((item for item in catalog.values() if item['images']),
+                         key=lambda item: (item['post_date'], item['id']), reverse=True)
+    collection = photographed[:1]
     hero = next(section for section in site['sections'] if section['key'] == 'hero')
     configured = [image for image in [hero['image'], *hero['campaign_images']] if image]
     campaign = {image[0]: image for image in configured}
-    if not campaign and latest:
-        images = latest['images']
-        if latest['slug'] == 'nizhal':
-            campaign_photos = [images[index] for index in (0, 1, 5) if index < len(images)]
-        else:
-            campaign_photos = images[:3]
-        campaign = {image[0]: image for image in campaign_photos}
-    campaign_names = {photo[0]: item['name'] for item in catalog.values() for photo in item['images']}
+    portraits = {'DgUCJYjkyoT': '03', 'Df909jZE3UU': '06', 'Dfv5y0ak-ak': '09'}
+    for item in photographed:
+        images = {image[0]: image for image in item['images']}
+        if campaign.keys() & images.keys():
+            continue
+        portrait = f"/assets/instagram/{item['code']}-{portraits.get(item['code'], '')}.webp"
+        photo = images.get(portrait, item['images'][0])
+        campaign[photo[0]] = photo
+    campaign_names = {photo[0]: item['name'] for item in photographed for photo in item['images']}
     campaign_positions = {
         '/assets/instagram/Dg4GGlTE9wp-01.webp': ('upper', 'upper'),
+        '/assets/instagram/DgUCJYjkyoT-03.webp': ('upper', 'upper'),
+        '/assets/instagram/Df909jZE3UU-06.webp': ('center', 'center'),
+        '/assets/instagram/Dfv5y0ak-ak-09.webp': ('top', 'upper'),
     }
     frames = []
     for photo in campaign.values():

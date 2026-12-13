@@ -22,7 +22,7 @@ const origin = process.env.AYAVI_TEST_ORIGIN || 'http://127.0.0.1:3097';
         }
       }).observe(document, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
     });
-    await page.route(/Dg4GGlTE9wp-02(?:-\d+)?\.webp/, async route => {
+    await page.route(/DgmFlECiJk4-03(?:-\d+)?\.webp/, async route => {
       await new Promise(resolve => setTimeout(resolve, 1800));
       await route.continue();
     });
@@ -30,7 +30,7 @@ const origin = process.env.AYAVI_TEST_ORIGIN || 'http://127.0.0.1:3097';
     const total = await page.locator('.campaign-frame').count();
     assert.ok(total >= 3);
     const headline = await page.locator('#hero-title').boundingBox();
-    const captions = ['Nizhal', 'Nizhal', 'Nizhal'];
+    const captions = ['Nizhal', 'Vanam', 'Vellai Pura', 'Sevvanam', 'Manjal Veyil'];
     assert.deepEqual(await page.locator('.campaign-frame figcaption.sr-only').allTextContents(), captions);
     assert.equal(await selected(), 0);
     assert.equal(await page.locator('[data-campaign-step]').count(), 0);
@@ -45,7 +45,7 @@ const origin = process.env.AYAVI_TEST_ORIGIN || 'http://127.0.0.1:3097';
       assert.equal(await caption.textContent(), captions[move % total]);
       const image = page.locator('.campaign-frame:not([aria-hidden]) .campaign-portrait img');
       assert.equal(await image.evaluate(node => getComputedStyle(node).objectFit), 'contain');
-      assert.match(await image.getAttribute('srcset'), /\/assets\/instagram\/[^ ,]+ (?:2268|3072)w/);
+      assert.match(await image.getAttribute('srcset'), /\/assets\/instagram\/[^ ,]+ [1-9][0-9]+w/);
       assert.equal(await page.locator('.campaign-frame:not([aria-hidden]) picture').count(), 1);
     }
     assert.deepEqual(await page.evaluate(() => window.campaignSamples), { blank: false, overlap: true });

@@ -105,7 +105,11 @@ class StudioTests(unittest.TestCase):
         self.assertNotIn(b'/pieces/test-atlas', self.get(self.guest, '/').data)
         self.assertNotIn(b'Atlas set', self.get(self.guest, '/shop?q=Atlas').data)
         self.assertEqual(self.post(self.admin, editor + '/action', {'action': 'publish'}, editor).status_code, 303)
-        homepage = self.get(self.guest, '/').data.split(b'id="gallery"', 1)[1].split(b'</ul>', 1)[0]
+        home = self.get(self.guest, '/').data
+        hero = home.split(b'data-campaign>', 1)[1].split(b'</section>', 1)[0]
+        self.assertIn(b'>Atlas set</figcaption>', hero)
+        self.assertIn(b'>Nizhal</figcaption>', hero)
+        homepage = home.split(b'id="gallery"', 1)[1].split(b'</ul>', 1)[0]
         self.assertIn(b'/pieces/test-atlas', homepage)
         self.assertNotIn(b'/pieces/nizhal', homepage)
         self.assertIn(b'/pieces/nizhal', self.get(self.guest, '/shop').data)
@@ -188,7 +192,7 @@ class StudioTests(unittest.TestCase):
         self.assertIn(b'New studio preview', live.data)
         self.assertIn(b'Demo Atelier', live.data)
         campaign = live.data.split(b'data-campaign>', 1)[1].split(b'</section>', 1)[0]
-        self.assertEqual(campaign.count(b'data-campaign-frame'), 2)
+        self.assertEqual(campaign.count(b'data-campaign-frame'), 7)
         self.assertLess(campaign.index(image.encode()), campaign.index(follow_up.encode()))
         self.assertIn(b'data-desktop-focal="top" data-mobile-focal="right"', campaign)
         self.assertIn(b'data-desktop-focal="center" data-mobile-focal="left"', campaign)
