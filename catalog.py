@@ -26,6 +26,13 @@ PRODUCTS = {
         'post_date': '2026-12-05', 'reel': 'DgmEQDxMNdA',
         'video': '/assets/instagram/DgmEQDxMNdA.mp4', 'availability': 'Made to order',
     },
+    'Dg4GGlTE9wp': {
+        'code': 'Dg4GGlTE9wp', 'slug': 'nizhal', 'name': 'Nizhal',
+        'fabric': 'Chanderi two-piece set', 'color': 'Black', 'category': 'Suit sets',
+        'description': 'A black two-piece Chanderi set styled with a patterned drape. Made to fit, in sizes XXS to XXL.',
+        'post_date': '2026-12-12', 'reel': 'Dg4FZkNzJcc',
+        'video': '/assets/instagram/Dg4FZkNzJcc.mp4', 'availability': 'Made to order',
+    },
 }
 BY_SLUG = {product['slug']: product for product in PRODUCTS.values()}
 PRODUCT_SIZES = ('XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL')

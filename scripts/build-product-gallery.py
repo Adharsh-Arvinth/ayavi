@@ -1,4 +1,5 @@
 """Generate gallery images and editorial crops from AYAVI's catalog photography."""
+import argparse
 import json
 from pathlib import Path
 import sys
@@ -73,15 +74,18 @@ def crop_variants(code, entry, suffix, widths):
             'width': cropped.width, 'height': cropped.height}
 
 
-def build():
+def build(codes):
     OUTPUT.mkdir(parents=True, exist_ok=True)
     posts = {
         post['path']: post for post in json.loads(
             (ROOT / 'instagram.js').read_text().removeprefix('const instagramPosts = ').strip().removesuffix(';')
         )
     }
-    manifest = {'photos': {}, 'details': {}, 'order': {}, 'fabric': {}}
-    for code, product in PRODUCTS.items():
+    manifest_path = OUTPUT.parent / 'product-gallery.json'
+    manifest = (json.loads(manifest_path.read_text()) if codes and manifest_path.exists()
+                else {'photos': {}, 'details': {}, 'order': {}, 'fabric': {}})
+    for code in codes or PRODUCTS:
+        product = PRODUCTS[code]
         photos = posts[f'p/{code}']['images'] + posts[f"reel/{product['reel']}"]['images'][:1]
         for original, *_ in photos:
             source = ROOT / original.lstrip('/')
@@ -92,13 +96,15 @@ def build():
                 photoset['thumb'] = variant_set(image, source.stem, (96,), [('WEBP', 72)], profile)['webp'][0][0]
                 manifest['photos'][f'/{source.relative_to(ROOT).as_posix()}'] = photoset
         manifest['details'][code] = [crop_variants(code, entry, f'detail-{index}', (480, 800))
-                                     for index, entry in enumerate(DETAILS[code], 1)]
+                                     for index, entry in enumerate(DETAILS.get(code, ()), 1)]
         if code in ORDER_PHOTOS:
             manifest['order'][code] = crop_variants(code, ORDER_PHOTOS[code], 'order', (240, 480, 800))
         if code in FABRIC_DETAILS:
             manifest['fabric'][code] = crop_variants(code, FABRIC_DETAILS[code], 'fabric', (240, 480))
-    (OUTPUT.parent / 'product-gallery.json').write_text(json.dumps(manifest, indent=2) + '\n')
+    manifest_path.write_text(json.dumps(manifest, indent=2) + '\n')
 
 
 if __name__ == '__main__':
-    build()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--product', action='append', choices=PRODUCTS, help='Rebuild photos for this product code')
+    build(parser.parse_args().product)

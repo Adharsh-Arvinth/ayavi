@@ -3,7 +3,7 @@ const { AxeBuilder } = require(process.env.AYAVI_AXE || '@axe-core/playwright');
 const assert = require('node:assert/strict');
 
 const origin = process.env.AYAVI_TEST_ORIGIN || 'http://127.0.0.1:3086';
-const routes = ['/', '/shop', '/pieces/vellai-pura', '/order.html', '/about', '/support', '/size-guide', '/saved', '/bag', '/profile', '/studio-admin/sign-in'];
+const routes = ['/', '/shop', '/pieces/vellai-pura', '/pieces/nizhal', '/order.html', '/about', '/support', '/size-guide', '/saved', '/bag', '/profile', '/studio-admin/sign-in'];
 
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.AYAVI_CHROMIUM, args: ['--no-sandbox'] });
@@ -32,18 +32,18 @@ const routes = ['/', '/shop', '/pieces/vellai-pura', '/order.html', '/about', '/
         await page.waitForURL('**/#fabric-chanderi');
         await page.getByRole('link', { name: 'Explore Chanderi', exact: true }).click();
         await page.waitForURL('**/shop?q=Chanderi');
-        assert.equal(await page.locator('.catalog-card').count(), 1);
+        assert.equal(await page.locator('.catalog-card').count(), 2);
         await page.goto(origin + '/shop');
         await page.getByRole('link', { name: 'Kota suit set', exact: true }).click();
         await page.waitForURL('**/shop?fabric=*');
         assert.equal(await page.locator('.catalog-card').count(), 1);
         assert.equal(await page.locator('#shop-update').textContent(), '1 design');
         await page.evaluate(() => history.back());
-        await page.locator('.catalog-grid[data-result-count="3"]').waitFor();
+        await page.locator('.catalog-grid[data-result-count="5"]').waitFor();
         await page.evaluate(() => history.forward());
         await page.locator('.catalog-grid[data-result-count="1"]').waitFor();
         await page.getByRole('link', { name: 'Clear filters' }).click();
-        await page.locator('.catalog-grid[data-result-count="3"]').waitFor();
+        await page.locator('.catalog-grid[data-result-count="5"]').waitFor();
         const card = page.locator('.catalog-views').first();
         await card.scrollIntoViewIfNeeded();
         const box = await card.boundingBox();

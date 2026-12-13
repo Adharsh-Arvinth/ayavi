@@ -341,28 +341,22 @@ def card_photos(products):
 def render_home(stage='live'):
     site = cms.site_content(stage)
     catalog = cms.products(stage)
-    featured = [catalog[code] for code in site['featured_products'] if code in catalog]
-    if not featured and site['featured_collection']:
-        featured = [item for item in catalog.values()
-                    if any(row['slug'] == site['featured_collection'] for row in item['collections'])]
-    if not featured:
-        featured = [item for item in catalog.values() if item['featured']] or list(catalog.values())
+    latest = max((item for item in catalog.values() if item['images']),
+                 key=lambda item: (item['post_date'], item['id']), default=None)
+    collection = [latest] if latest else []
     hero = next(section for section in site['sections'] if section['key'] == 'hero')
     configured = [image for image in [hero['image'], *hero['campaign_images']] if image]
-    portraits = {'DgUCJYjkyoT': '03', 'Df909jZE3UU': '06', 'Dfv5y0ak-ak': '09'}
     campaign = {image[0]: image for image in configured}
-    if not campaign:
-        for item in (product for product in featured if product['images']):
-            code, images = item['code'], item['images']
-            by_path = {image[0]: image for image in images}
-            portrait_id = portraits.get(code, '01')
-            portrait = by_path.get(f'/assets/instagram/{code}-{portrait_id}.webp', images[0])
-            campaign[portrait[0]] = portrait
+    if not campaign and latest:
+        images = latest['images']
+        if latest['slug'] == 'nizhal':
+            campaign_photos = [images[index] for index in (0, 1, 5) if index < len(images)]
+        else:
+            campaign_photos = images[:3]
+        campaign = {image[0]: image for image in campaign_photos}
     campaign_names = {photo[0]: item['name'] for item in catalog.values() for photo in item['images']}
     campaign_positions = {
-        '/assets/instagram/DgUCJYjkyoT-03.webp': ('upper', 'upper'),
-        '/assets/instagram/Df909jZE3UU-06.webp': ('center', 'center'),
-        '/assets/instagram/Dfv5y0ak-ak-09.webp': ('top', 'upper'),
+        '/assets/instagram/Dg4GGlTE9wp-01.webp': ('upper', 'upper'),
     }
     frames = []
     for photo in campaign.values():
@@ -372,9 +366,9 @@ def render_home(stage='live'):
         frames.append({'image': photo, 'caption': settings.get('caption') or campaign_names.get(path),
                        'desktop': settings.get('desktop') or desktop, 'mobile': settings.get('mobile') or mobile})
     fabrics = []
-    for name in ('Kota', 'Tussar', 'Chanderi'):
-        item = next((item for item in catalog.values() if name.lower() in item['fabric'].lower().split() and item['images']), None)
-        if not item:
+    for name, code in (('Kota', 'DgUCJYjkyoT'), ('Tussar', 'Df909jZE3UU'), ('Chanderi', 'Dfv5y0ak-ak')):
+        item = catalog.get(code)
+        if not item or not item['images']:
             continue
         known = {image[0]: image for image in item['images']}
         crop = PRODUCT_GALLERY['fabric'].get(item['code'])
@@ -383,17 +377,6 @@ def render_home(stage='live'):
                          if detail['source'] in known), None)
         styling = item['images'][min(4, len(item['images']) - 1)]
         fabrics.append((name, item, styling, crop))
-    collection = [product for product in featured if product['images']][:3]
-    vanam = catalog.get('DgmFlECiJk4')
-    if vanam and vanam['images']:
-        collection = [vanam, *[product for product in collection if product['code'] != vanam['code']]][:3]
-        own_photos = {image[0] for image in vanam['images']}
-        detail = PRODUCT_GALLERY['fabric'].get(vanam['code'])
-        if not detail or detail['source'] not in own_photos:
-            detail = next((crop for crop in PRODUCT_GALLERY['details'].get(vanam['code'], [])
-                           if crop['source'] in own_photos), None)
-        styling = next((image for image in vanam['images'] if image[0] == '/assets/instagram/DgmFlECiJk4-10.webp'), vanam['images'][0])
-        fabrics.append(('Vanam', vanam, styling, detail))
     photos = [section['image'] for section in site['sections'] if section['image']] + card_photos(collection)
     photos.extend(campaign.values())
     photos.extend(styling for _, _, styling, _ in fabrics)

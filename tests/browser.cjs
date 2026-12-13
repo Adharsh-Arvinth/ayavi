@@ -90,7 +90,7 @@ if (screenshotDir) mkdirSync(screenshotDir, { recursive: true });
     }
     const noScripts = await browser.newPage({ javaScriptEnabled: false });
     await noScripts.goto(origin + '/#lookbook');
-    assert.equal(await noScripts.locator('#gallery>li:visible').count(), 3);
+    assert.equal(await noScripts.locator('#gallery>li:visible').count(), 1);
     console.log('Server-rendered lookbook passed without JavaScript');
     if (process.env.AYAVI_AXE) {
       const { AxeBuilder } = require(process.env.AYAVI_AXE);

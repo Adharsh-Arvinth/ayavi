@@ -725,7 +725,7 @@ def decode_upload(upload: FileStorage) -> tuple[bytes, str, int, int]:
             if image.width * image.height > MAX_PHOTO_PIXELS:
                 raise ValueError('Use images below 24 megapixels.')
             optimized = ImageOps.exif_transpose(image).convert('RGBA' if 'A' in image.getbands() else 'RGB')
-            optimized.thumbnail((1600, 1600))
+            optimized.thumbnail((4096, 4096))
             output = io.BytesIO()
             optimized.save(output, 'WEBP', quality=86)
             return output.getvalue(), 'image/webp', optimized.width, optimized.height

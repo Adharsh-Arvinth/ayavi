@@ -102,8 +102,13 @@ class StudioTests(unittest.TestCase):
         code = editor.rsplit('/', 1)[-1]
         self.assertEqual(self.get(self.guest, '/pieces/test-atlas').status_code, 404)
         self.assertIn(b'Atlas set', self.get(self.admin, '/admin/preview/products/' + code).data)
+        self.assertNotIn(b'/pieces/test-atlas', self.get(self.guest, '/').data)
         self.assertNotIn(b'Atlas set', self.get(self.guest, '/shop?q=Atlas').data)
         self.assertEqual(self.post(self.admin, editor + '/action', {'action': 'publish'}, editor).status_code, 303)
+        homepage = self.get(self.guest, '/').data.split(b'id="gallery"', 1)[1].split(b'</ul>', 1)[0]
+        self.assertIn(b'/pieces/test-atlas', homepage)
+        self.assertNotIn(b'/pieces/nizhal', homepage)
+        self.assertIn(b'/pieces/nizhal', self.get(self.guest, '/shop').data)
         published = self.get(self.guest, '/pieces/test-atlas')
         self.assertIn(b'2,100.00', published.data)
         self.assertIn(second.encode(), published.data)
