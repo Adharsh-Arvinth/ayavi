@@ -8,7 +8,7 @@
   const listeners = new AbortController();
   const options = { signal: listeners.signal };
   const failures = new Set();
-  const period = 5000;
+  const period = 1500;
   const lead = 750;
   const easing = getComputedStyle(media).getPropertyValue('--ease-settle').trim();
   let current = 0;
@@ -64,7 +64,7 @@
     const nextDeadline = performance.now() + period;
     frame.classList.add('campaign-entering');
     frame.hidden = false;
-    transition = frame.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1100, easing });
+    transition = frame.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 650, easing });
     try {
       await transition.finished;
       outgoing.hidden = true;
