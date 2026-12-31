@@ -8,7 +8,7 @@
   const listeners = new AbortController();
   const options = { signal: listeners.signal };
   const failures = new Set();
-  const period = 1500;
+  const period = 2500;
   const lead = 750;
   const easing = getComputedStyle(media).getPropertyValue('--ease-settle').trim();
   let current = 0;
