@@ -315,5 +315,49 @@ const instagramPosts = [
         1280
       ]
     ]
+  },
+  {
+    "type": "Photo",
+    "date": "December 31",
+    "path": "p/DhcLPo-pcBI",
+    "images": [
+      [
+        "assets/instagram/DhcLPo-pcBI-01.webp",
+        2268,
+        3024
+      ],
+      [
+        "assets/instagram/DhcLPo-pcBI-02.webp",
+        2268,
+        3024
+      ],
+      [
+        "assets/instagram/DhcLPo-pcBI-03.webp",
+        2268,
+        3024
+      ],
+      [
+        "assets/instagram/DhcLPo-pcBI-04.webp",
+        2268,
+        3024
+      ],
+      [
+        "assets/instagram/DhcLPo-pcBI-05.webp",
+        2268,
+        3024
+      ]
+    ]
+  },
+  {
+    "type": "Reel",
+    "date": "December 31",
+    "path": "reel/DhcKOqrMGS2",
+    "images": [
+      [
+        "assets/instagram/DhcKOqrMGS2-01.webp",
+        720,
+        1280
+      ]
+    ]
   }
 ];

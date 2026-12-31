@@ -39,11 +39,11 @@ const routes = ['/', '/shop', '/pieces/vellai-pura', '/pieces/nizhal', '/order.h
         assert.equal(await page.locator('.catalog-card').count(), 1);
         assert.equal(await page.locator('#shop-update').textContent(), '1 design');
         await page.evaluate(() => history.back());
-        await page.locator('.catalog-grid[data-result-count="5"]').waitFor();
+        await page.locator('.catalog-grid[data-result-count="6"]').waitFor();
         await page.evaluate(() => history.forward());
         await page.locator('.catalog-grid[data-result-count="1"]').waitFor();
         await page.getByRole('link', { name: 'Clear filters' }).click();
-        await page.locator('.catalog-grid[data-result-count="5"]').waitFor();
+        await page.locator('.catalog-grid[data-result-count="6"]').waitFor();
         const card = page.locator('.catalog-views').first();
         await card.scrollIntoViewIfNeeded();
         const box = await card.boundingBox();

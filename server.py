@@ -561,7 +561,8 @@ def render_product(product, preview=False):
                            breadcrumb_data=breadcrumbs(('Home', '/'), ('Collection', '/shop'),
                                                        (product['name'], url_for('piece_page', slug=product['slug']))),
                            saved=product['code'] in saved_codes(),
-                           related=related)
+                           related=related,
+                           reel=PRODUCTS.get(product['code'], {}).get('reel'))
 
 
 @app.get('/pieces/<slug>')

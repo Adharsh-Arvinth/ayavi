@@ -33,6 +33,13 @@ PRODUCTS = {
         'post_date': '2026-12-12', 'reel': 'Dg4FZkNzJcc',
         'video': '/assets/instagram/Dg4FZkNzJcc.mp4', 'availability': 'Made to order',
     },
+    'DhcLPo-pcBI': {
+        'code': 'DhcLPo-pcBI', 'slug': 'anicham', 'name': 'Anicham',
+        'fabric': 'Salwar set', 'color': 'Coral pink', 'category': 'Suit sets',
+        'description': 'A coral-pink salwar set from AYAVI’s first Pongal collection, styled with a matching drape for festive occasions.',
+        'post_date': '2026-12-31', 'reel': 'DhcKOqrMGS2',
+        'availability': 'Available on enquiry', 'sizes': (),
+    },
 }
 BY_SLUG = {product['slug']: product for product in PRODUCTS.values()}
 PRODUCT_SIZES = ('XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL')

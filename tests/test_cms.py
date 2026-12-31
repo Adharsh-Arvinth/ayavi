@@ -192,7 +192,7 @@ class StudioTests(unittest.TestCase):
         self.assertIn(b'New studio preview', live.data)
         self.assertIn(b'Demo Atelier', live.data)
         campaign = live.data.split(b'data-campaign>', 1)[1].split(b'</section>', 1)[0]
-        self.assertEqual(campaign.count(b'data-campaign-frame'), 7)
+        self.assertEqual(campaign.count(b'data-campaign-frame'), 8)
         self.assertLess(campaign.index(image.encode()), campaign.index(follow_up.encode()))
         self.assertIn(b'data-desktop-focal="top" data-mobile-focal="right"', campaign)
         self.assertIn(b'data-desktop-focal="center" data-mobile-focal="left"', campaign)

@@ -260,6 +260,7 @@ def insert_original_product(app, db, original, base_posts, sizes):
                        (code, original['slug'], original['post_date'] + ' 00:00:00')).fetchone()
     if not added:
         return
+    sizes = original.get('sizes', sizes)
     availability = original.get('availability', 'Sold out')
     category = original['category']
     category_slug = category.lower().replace(' ', '-')

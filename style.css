@@ -634,9 +634,11 @@ body:has(.piece-page) #viewer-photo{height:min(72dvh,760px)}
 .save-button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--paper);border:none}
 .save-button:not([aria-pressed=true]):hover{background:#f9f3e2}
 .catalog-caption{display:block;margin-top:13px}
-.catalog-caption :is(h2,h3){font-size:clamp(29px,4.3vw,55px)}
+.catalog-caption :is(h2,h3){font-size:clamp(29px,4.1vw,53px);line-height:1.05;overflow-wrap:anywhere}
 .catalog-caption p,.catalog-caption small{font-size:14px}
 .catalog-card-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:3px 10px;margin-top:8px}
+.piece-reel-link{margin:16px 0 0}
+.piece-reel-link a{display:inline-flex;align-items:center;gap:.5em;min-height:44px}
 .catalog-card-meta p{margin:0;font-weight:600}
 .empty-store{padding-block:34px 50px;border-top:1px solid var(--line)}
 .empty-store a{display:inline-flex;align-items:center;min-height:44px;margin-left:6px}
